@@ -1,0 +1,91 @@
+{# SPDX-License-Identifier: Apache-2.0 -#}
+{%
+	import { stat } from 'fs';
+	http.prepare_content('text/html; charset=UTF-8');
+
+	function asset(name) {
+		const path = media + '/' + name;
+		const s = stat('/www' + path);
+		return path + '?v=' + (s ? sprintf('%d-%d-%d', s.mtime, s.ctime, s.size) : '0');
+	}
+%}
+<!DOCTYPE html>
+<html lang="{{ entityencode(dispatcher.lang, true) }}" data-theme="qinglan" data-qinglan-mode="normal">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex, nofollow">
+	<meta name="referrer" content="strict-origin-when-cross-origin">
+	<meta name="color-scheme" content="light dark">
+	<title>{{ entityencode(hostname) }}{{ node?.title ? ' - ' + entityencode(striptags(node.title)) : '' }} - LuCI</title>
+	<link rel="icon" type="image/png" sizes="32x32" href="{{ media }}/icon/favicon-32x32.png">
+	<script>
+		try {
+			const mode = localStorage.getItem('luci-theme-qinglan-mode');
+			if (mode === 'light' || mode === 'dark')
+				document.documentElement.dataset.qinglanMode = mode;
+			document.documentElement.dataset.darkmode = String(mode === 'dark' ||
+				(mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches));
+		} catch {}
+	</script>
+	<link rel="stylesheet" href="{{ asset('css/cascade.css') }}">
+	<link rel="stylesheet" href="{{ asset('qinglan.css') }}">
+	{% if (!is_login): %}
+	{% if (is_overview || is_wireless || is_channel_analysis): %}
+	<script defer src="{{ asset('wireless-names.js') }}"></script>
+	{% endif %}
+	{% if (is_wireless || is_channel_analysis): %}
+	<script defer src="{{ asset('wireless-labels.js') }}"></script>
+	{% endif %}
+	<link rel="stylesheet" href="{{ asset('workbench.css') }}">
+	<script type="module" src="{{ asset('navigation.js') }}"></script>
+	<link rel="stylesheet" href="{{ asset('native-icons.css') }}">
+	{% if (core): %}
+	<script defer src="{{ asset('core-layout.js') }}"></script>
+	{% endif %}
+	{% if (workspace): %}
+	<link rel="stylesheet" href="{{ asset(workspace + '.css') }}">
+	<script defer src="{{ asset(workspace + '.js') }}"></script>
+	{% endif %}
+	{% endif %}
+	{% if (!is_login && is_overview): %}
+	<link rel="stylesheet" href="{{ asset('overview.css') }}">
+	<script defer src="{{ asset('overview.js') }}"></script>
+	{% endif %}
+	{% if (node?.css): %}
+	<link rel="stylesheet" href="{{ resource }}/{{ entityencode(node.css, true) }}">
+	{% endif %}
+	{% if (css): %}
+	<style>{{ css }}</style>
+	{% endif %}
+	{% if (!is_login): %}
+	<script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}?v={{ version.luciversion }}"></script>
+	<script src="{{ resource }}/cbi.js?v={{ version.luciversion }}"></script>
+	{% endif %}
+	<link rel="stylesheet" href="{{ asset('controls.css') }}">
+	<link rel="stylesheet" href="{{ asset('choice-controls.css') }}">
+	<link rel="stylesheet" href="{{ asset('action-controls.css') }}">
+	<link rel="stylesheet" href="{{ asset('switches.css') }}">
+	{% if (!is_login): %}
+	<link rel="stylesheet" href="{{ asset('tabs.css') }}">
+	{% if (is_plugin_layout): %}
+	<link rel="stylesheet" href="{{ asset('plugin-layout.css') }}">
+	{% endif %}
+	{% if (is_sqm): %}
+	<script defer src="{{ asset('sqm-labels.js') }}"></script>
+	{% endif %}
+	{% if (is_system_editor): %}
+	<link rel="stylesheet" href="{{ asset('system-editor.css') }}">
+	<script defer src="{{ asset('system-editor.js') }}"></script>
+	{% endif %}
+	{% if (is_network_service): %}
+	<link rel="stylesheet" href="{{ asset('network-services.css') }}">
+	<script defer src="{{ asset('network-services.js') }}"></script>
+	{% endif %}
+	{% if (is_wireless): %}
+	<link rel="stylesheet" href="{{ asset('wireless-editor.css') }}">
+	<link rel="stylesheet" href="{{ asset('wireless-status.css') }}">
+	{% endif %}
+	<script defer src="{{ asset('tabs.js') }}"></script>
+	{% endif %}
+</head>

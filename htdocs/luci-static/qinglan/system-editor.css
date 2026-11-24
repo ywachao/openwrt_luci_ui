@@ -1,0 +1,261 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Only the native System editor loads this sheet. The form owns field
+   visibility, validation, tab activation, and both clock actions. */
+body.ql-theme[data-page="admin-system-system"] #view.qf-view {
+    --qs-inset: clamp(14px, 1.65vw, 24px);
+    --qs-radius: 12px;
+    gap: 0;
+
+    & > .qf-header {
+        align-items: center;
+        gap: 14px;
+        margin: 0;
+        padding: 16px var(--qs-inset);
+        border: 1px solid light-dark(#244e40, #395246);
+        border-radius: var(--qs-radius) var(--qs-radius) 0 0;
+        background: light-dark(#1b493e, #203d34);
+        color: #f1f8f3;
+    }
+    & .qf-title {
+        color: inherit;
+        font-size: clamp(1.45rem, 2vw, 1.9rem);
+        line-height: 1.18;
+    }
+    & .qf-description {
+        margin: 4px 0 0;
+        color: #d3e7db;
+        font-size: .84rem;
+        line-height: 1.45;
+    }
+    & > #cbi-system {
+        --section-gap: 0px;
+        gap: 0;
+        min-inline-size: 0;
+        margin: 0;
+    }
+    & #cbi-system-system {
+        display: block !important;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        overflow: visible;
+    }
+    /* The native section name remains available to heading navigation. */
+    & #cbi-system-system > h3,
+    & #cbi-system-system #localtime:has(+ .qse-clock-value):not(:focus) {
+        position: absolute !important;
+        inline-size: 1px !important;
+        block-size: 1px !important;
+        min-block-size: 0 !important;
+        margin: -1px !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0 !important;
+    }
+    & #cbi-system-system > .cbi-section-node-tabbed {
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+    }
+    & #cbi-system-system .qse-pane[data-tab-active="true"] {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: stretch;
+        gap: 0 16px;
+        margin: 0;
+        padding: 16px 0 0;
+        border: 0;
+        background: transparent;
+    }
+    & #cbi-system-system .qse-pane > .qse-group-title:not([hidden]) {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        grid-column: 1 / -1;
+        box-sizing: border-box;
+        min-width: 0;
+        margin: 0;
+        padding: 13px var(--qs-inset);
+        border: 1px solid var(--ql-line);
+        border-radius: var(--qs-radius) var(--qs-radius) 0 0;
+        background: var(--ql-paper);
+        color: var(--ql-ink);
+        font: 660 1rem/1.4 var(--ql-sans);
+        text-align: start;
+    }
+    & .qse-group-icon { flex: none; color: var(--ql-accent); }
+    & .qse-group-title[hidden] { display: none !important; }
+
+    & #cbi-system-system .qse-pane > .cbi-value[data-qse-group] {
+        grid-column: 1 / -1;
+        align-self: stretch;
+        min-width: 0;
+        margin: 0;
+        padding: 12px var(--qs-inset);
+        border: 1px solid var(--ql-line);
+        border-block-start: 0;
+        background: var(--ql-paper);
+    }
+    & #cbi-system-system .qse-pane > .cbi-value[data-qse-group]:not([hidden],.hidden,.cbi-value-hidden,.cbi-value-inactive) {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: center;
+        gap: 5px;
+    }
+    & #cbi-system-system .qse-pane > .cbi-value[data-qse-group].qse-last {
+        margin-bottom: 14px;
+        border-end-start-radius: var(--qs-radius);
+        border-end-end-radius: var(--qs-radius);
+    }
+    & #cbi-system-system .qse-pane .cbi-value-title {
+        padding: 0;
+        color: var(--ql-ink);
+        font: 610 .86rem/1.45 var(--ql-sans);
+    }
+    & #cbi-system-system .qse-pane .cbi-value-description {
+        color: var(--ql-muted);
+        font-size: .78rem;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+    }
+    & #cbi-system-system .qse-pane .cbi-value-field :is(input.cbi-input-text,select.cbi-input-select,textarea),
+    & #cbi-system-system .qse-pane .cbi-value-field > .cbi-dropdown {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+    & #cbi-system-system .qse-pane .cbi-value-field textarea {
+        height: 5.5rem;
+        min-height: 4.5rem;
+        resize: vertical;
+    }
+    & #cbi-system-system .qse-pane [data-name="notes"] .cbi-value-field > div:has(> textarea) {
+        width: 100% !important;
+    }
+    & #cbi-system-system .qse-pane > .cbi-value[data-qse-group][data-widget="CBI.FlagValue"]:not([hidden],.hidden,.cbi-value-hidden,.cbi-value-inactive) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-content: center;
+        align-items: center;
+        gap: 4px 12px;
+        & > .cbi-value-field { display: contents; }
+        & .cbi-checkbox { grid-column: 2; grid-row: 1; justify-self: end; }
+        & .cbi-value-description { grid-column: 1 / -1; margin: 0; }
+    }
+
+    & #cbi-system-system .qse-pane > .cbi-value[data-qse-group][data-name="_systime"] {
+        background: light-dark(#eef6f1, #21392d);
+        & .cbi-value-title { color: var(--ql-accent); }
+        & .cbi-value-field { min-width: 0; }
+        & .cbi-value-field > br { display: none; }
+        & .qse-clock-value {
+            display: block;
+            max-width: 100%;
+            color: var(--ql-ink);
+            font: 600 clamp(1.15rem, 1.55vw, 1.5rem)/1.35 var(--ql-sans);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -.025em;
+            overflow-wrap: anywhere;
+            user-select: text;
+        }
+        & #localtime:focus { width: 100%; max-width: 100%; }
+        & #localtime:focus + .qse-clock-value { display: none; }
+        & .control-group {
+            display: flex;
+            flex-flow: row wrap;
+            width: 100%;
+            margin: 10px 0 0;
+        }
+    }
+    & > .qf-savebar { margin: 0; border-radius: 10px; }
+}
+
+/* Use the form's space rather than the window width. Each card is a group
+   of native sibling fields, so conditional options keep their LuCI parent. */
+@container (min-width: 46rem) {
+    body.ql-theme #view.qf-view #cbi-system-system .qse-pane[data-tab-active="true"]:has(> .qse-group-title:is([data-qse-group="identity"],[data-qse-group="remote"],[data-qse-group="service"],[data-qse-group="tables"]):not([hidden])) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        & > [data-qse-group]:not([data-qse-group="other"]) {
+            grid-column: var(--qse-column, 1);
+            grid-row: var(--qse-row);
+        }
+        & > :is([data-qse-group="identity"],[data-qse-group="remote"],[data-qse-group="service"],[data-qse-group="tables"]) {
+            --qse-column: 2;
+        }
+        &[data-tab="general"]:has(> [data-name="clock_hourcycle"]) > .cbi-value.qse-last[data-name="notes"] {
+            grid-row-end: span 2;
+        }
+    }
+}
+
+@layer qinglan-controls {
+    body.ql-theme #view.qf-view:has(#cbi-system-system) > .qf-header .qf-action-jump {
+        border-color: #78988a !important;
+        background: transparent !important;
+        color: #f1f8f3 !important;
+        &:hover { background: #355e4c !important; }
+    }
+    body.ql-theme #view.qf-view #cbi-system-system {
+        & .qse-pane [data-name="server"] .cbi-dynlist {
+            align-items: stretch;
+            width: 100%;
+            & > :is(.item,.add-item) { width: 100% !important; max-width: 100% !important; }
+            & > .item > span, & > .add-item > input { flex: 1 1 0 !important; }
+            & > .add-item { --qc-joined-height: var(--qc-height); }
+        }
+        & > ul.cbi-tabmenu:not([hidden],.hidden):has(> li:not([hidden],.hidden,[style*="display: none"])) {
+            display: flex !important;
+            flex-flow: row wrap !important;
+            gap: 4px !important;
+            width: 100% !important;
+            inline-size: 100% !important;
+            margin: 0 !important;
+            padding: 8px var(--qs-inset) !important;
+            border: 1px solid var(--ql-line) !important;
+            border-top: 0 !important;
+            border-radius: 0 0 var(--qs-radius) var(--qs-radius) !important;
+            background: var(--ql-paper) !important;
+            & > li > a { justify-content: center !important; }
+            & > li.cbi-tab > a {
+                border-color: transparent !important;
+                background: var(--ql-tint) !important;
+                color: var(--ql-accent) !important;
+                box-shadow: inset 0 -2px var(--ql-accent) !important;
+            }
+        }
+        & .qse-pane [data-name="_systime"] .control-group {
+            justify-content: flex-start !important;
+            gap: 6px !important;
+            & > .cbi-button {
+                min-inline-size: 0 !important;
+                max-inline-size: 100%;
+                padding-inline: 10px !important;
+                border: 1px solid var(--ql-strong-line) !important;
+                border-radius: 6px !important;
+                background: var(--ql-paper) !important;
+                color: var(--ql-accent) !important;
+                box-shadow: none !important;
+                white-space: normal !important;
+                &:hover:enabled { border-color: var(--ql-accent) !important; }
+                &:disabled { color: var(--ql-muted) !important; background: var(--ql-soft) !important; }
+            }
+        }
+    }
+    @media (max-width: 620px) {
+        body.ql-theme #view.qf-view #cbi-system-system > ul.cbi-tabmenu:not([hidden],.hidden):has(> li:not([hidden],.hidden,[style*="display: none"])) {
+            display: grid !important;
+            grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+            grid-auto-flow: row !important;
+            & > li > a { white-space: normal !important; text-align: center !important; }
+        }
+    }
+}

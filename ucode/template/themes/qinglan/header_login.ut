@@ -1,0 +1,5 @@
+{%
+	const hostname = striptags(ubus.call('system', 'board')?.hostname ?? '?');
+	include('themes/qinglan/head', { hostname, is_login: true, is_overview: false });
+%}
+<body class="ql-theme ql-login">

@@ -1,0 +1,20 @@
+Qinglan theme for LuCI
+
+css/cascade.css and the
+qinglan-compat, qinglan-graphs, qinglan-native-overview and qinglan-sshkeys
+LuCI modules are adapted from luci-theme-argon 3.1.4-r1, by Jerrykuku and
+contributors. The cascade also credits luci-theme-material, Copyright 2015
+Lutty Yang. Their original notice remains in the stylesheet.
+Source: https://github.com/jerrykuku/luci-theme-argon/releases/tag/v3.1.4
+Source APK SHA-256: 7c9cfc8ab119d33856294f0959f2c267fd20471d5a2326218f3b316a6bd82ca1
+License: Apache License, Version 2.0 (Apache-2.0.txt).
+
+Qinglan namespaces and reformats the four native widget helpers, adapts the
+cascade to its own browser appearance preference and system fonts, and removes
+the Argon configuration-page styles. Qinglan's brand icon, login screen styling and appearance
+module are separately maintained. The icons in native-icons/, icon/*.svg, img/*.svg, icons.svg,
+and the overview use Lucide 0.468.0, including adapted state variants, with notices in /www/luci-static/qinglan/LUCIDE-LICENSE.txt.
+
+Geist Latin (variable) and IBM Plex Mono Latin (regular) are bundled locally
+from @fontsource-variable/geist 5.3.0 and @fontsource/ibm-plex-mono 5.3.0.
+Their licenses are OFL-Geist.txt and OFL-IBM-Plex-Mono.txt.

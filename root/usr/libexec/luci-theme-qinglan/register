@@ -1,0 +1,7 @@
+#!/bin/sh
+# Absolute UCI paths edit the persistent file directly. Pending edits in the
+# administrator's default UCI staging directory remain available to their owner.
+config=/etc/config/luci
+[ "$(uci -q get "$config.themes.Qinglan")" != /luci-static/qinglan ] || exit 0
+uci -q get "$config.themes" >/dev/null || uci set "$config.themes=internal" || exit 1
+uci set "$config.themes.Qinglan=/luci-static/qinglan"

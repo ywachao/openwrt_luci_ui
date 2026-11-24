@@ -1,0 +1,110 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* LuCI refreshes both children of this badge in place. Lay out its own
+   translated labels and values, including the inactive state. */
+body.ql-theme #modal_overlay [data-name="_wifistat_modal"] {
+  .cbi-value-field {
+    min-width: 0;
+    container: ql-wifi-status / inline-size;
+  }
+
+  .ifacebadge.large[data-network] {
+    display: grid;
+    grid-template-columns: minmax(82px, max-content) minmax(0, 1fr);
+    align-items: stretch;
+    box-sizing: border-box;
+    width: 100%;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--ql-line);
+    border-radius: 12px;
+    background: var(--ql-rail);
+    color: var(--ql-ink);
+    text-align: start;
+    white-space: normal;
+
+    > small {
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      padding: 12px;
+      border-inline-end: 1px solid var(--ql-line);
+      border-start-start-radius: inherit;
+      border-end-start-radius: inherit;
+      background: var(--ql-soft);
+    }
+
+    > small > div {
+      display: grid;
+      justify-items: center;
+      gap: 4px;
+      color: var(--ql-muted);
+      font: 550 12px/1.4 var(--ql-sans);
+      font-variant-numeric: tabular-nums;
+    }
+
+    > small img { width: 24px; height: 24px; margin: 0; }
+    br { display: none; }
+
+    /* itemlist() interleaves .nowrap spans with <br> and " | " text.
+       Zero-size separators keep the native pair order and poll updates. */
+    > span {
+      display: block;
+      min-width: 0;
+      padding: 8px;
+      font-size: 0;
+      line-height: 0;
+    }
+
+    > span > .nowrap {
+      display: inline-block;
+      vertical-align: top;
+      box-sizing: border-box;
+      width: var(--ql-wifi-stat-width, 20%);
+      max-width: none;
+      padding: 5px 8px;
+      overflow: visible;
+      color: var(--ql-ink);
+      font: 580 13px/1.4 var(--ql-sans);
+      font-variant-numeric: tabular-nums;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    > span > .nowrap > strong {
+      display: block;
+      margin-block-end: 2px;
+      color: var(--ql-muted);
+      font: 500 11px/1.4 var(--ql-sans);
+    }
+
+    > span > em {
+      display: block;
+      padding: 3px 8px;
+      color: var(--ql-muted);
+      font: 500 12px/1.4 var(--ql-sans);
+    }
+  }
+
+  @container ql-wifi-status (max-width: 760px) {
+    .ifacebadge.large[data-network] { --ql-wifi-stat-width: calc(100% / 3); }
+  }
+
+  @container ql-wifi-status (max-width: 520px) {
+    .ifacebadge.large[data-network] {
+      --ql-wifi-stat-width: 50%;
+      grid-template-columns: minmax(0, 1fr);
+
+      > small {
+        justify-items: start;
+        padding: 7px 14px;
+        border-inline-end: 0;
+        border-block-end: 1px solid var(--ql-line);
+        border-start-end-radius: inherit;
+        border-end-start-radius: 0;
+      }
+      > small > div { display: flex; align-items: center; gap: 7px; }
+      > small img { width: 18px; height: 18px; }
+    }
+  }
+}

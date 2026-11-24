@@ -1,0 +1,264 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+@font-face {
+  font-family: "Qinglan Geist"; src: url("fonts/geist-latin.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Qinglan Plex Mono"; src: url("fonts/plex-mono-latin.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+html[data-theme="qinglan"] body.ql-theme {
+  --ql-sans: "Qinglan Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ql-mono: "Qinglan Plex Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --ql-bg: light-dark(#f6f7f4,#15191a);
+  --ql-paper: light-dark(#fff,#1e2424);
+  --ql-rail: light-dark(#fcfcfa,#191e1f);
+  --ql-soft: light-dark(#eff2ee,#2a3030);
+  --ql-rule: light-dark(#e6eae5,#323939);
+  --ql-line: light-dark(#d9dfda,#3b4342);
+  --ql-ink: light-dark(#182923,#eef1ed);
+  --ql-muted: light-dark(#57675f,#aeb9b2);
+  font-family: var(--ql-sans);
+}
+body.ql-theme #mainmenu.main-left:has(.ql-navigation) {
+  height: 100vh; height: 100dvh; display: flex; flex-flow: column; overflow: hidden;
+}
+body.ql-theme #mainmenu .ql-navigation {
+  display: flex; flex-direction: column; min-height: 0; flex: 1;
+  padding: 4px 12px max(12px, env(safe-area-inset-bottom)); overflow: hidden;
+}
+body.ql-theme #mainmenu .ql-search { margin: 2px 2px 18px; flex: none; }
+body.ql-theme #mainmenu .ql-menu-groups {
+  overflow-y: auto; overscroll-behavior-y: contain; min-height: 0; flex: 1;
+  scrollbar-width: thin; scrollbar-color: var(--ql-line) transparent;
+}
+body[data-page="admin-status-channel_analysis"] #maincontent > .container:has(#view .cbi-title-section > h2.cbi-title-field) > .ql-page-title {
+  display: none;
+}
+body[data-page="admin-status-channel_analysis"] #view .cbi-title-section {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 14px;
+}
+body.ql-core[data-page="admin-status-channel_analysis"] #view .cbi-title-section > h2.cbi-title-field {
+  margin: 0; padding: 0; border: 0; background: none; box-shadow: none;
+  color: var(--ql-ink); font: 680 clamp(24px, 2.55vw, 40px)/1.24 var(--ql-sans);
+  letter-spacing: -.035em;
+}
+body[data-page="admin-status-channel_analysis"] #view #channel_graph {
+  box-sizing: border-box;
+  border: 1px solid var(--ql-line) !important; border-radius: 10px;
+  background: var(--ql-paper) !important; overflow: hidden;
+}
+body[data-page="admin-status-channel_analysis"] #channel_graph line[style*="stroke:black"] {
+  stroke: var(--ql-muted) !important; stroke-width: .5 !important;
+}
+body[data-page="admin-status-channel_analysis"] #channel_graph text[style*="fill:#eee"] {
+  fill: var(--ql-ink) !important; text-shadow: none !important;
+}
+body.ql-theme #mainmenu .ql-group { margin: 0 0 10px; }
+body.ql-theme #mainmenu .ql-group-title { margin: 0 0 4px; padding: 0; min-height: 30px; }
+body.ql-theme #mainmenu .ql-group-title:empty { display: none; }
+body.ql-theme #mainmenu .ql-group-toggle {
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  margin: 0; min-height: 34px; padding: 5px 10px; border-radius: 7px; border: 0;
+  font: 630 12px/1.45 var(--ql-sans); color: var(--ql-muted); background: transparent; cursor: pointer;
+}
+body.ql-theme #mainmenu .ql-group-toggle :is(svg,.ql-icon) {width: 14px; height:14px;}
+body.ql-theme #mainmenu .ql-group-toggle[aria-expanded=false] svg {transform: rotate(-90deg);}
+body.ql-theme #mainmenu .ql-group-toggle:hover { background: var(--ql-soft); color: var(--ql-ink); }
+body.ql-theme #mainmenu a.ql-link[aria-current=page] { box-shadow: inset 3px 0 var(--ql-accent); }
+body.ql-theme #mainmenu .ql-logout { flex: none; margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--ql-line); }
+.ql-core #view :is(.qf-header,.qr-head)::after {content:none; display:none;}
+.ql-core #view:not(.ov-overview) :where(h2, h3, h4) {text-align: start; text-wrap: pretty;}
+.ql-core #view:not(.ov-overview) > h2,
+.ql-core #view:not(.ov-overview) > :where(div, .cbi-map) > h2,
+.ql-core #maincontent > .container > h1.ql-page-title {
+  border: 0; background: none; box-shadow: none; padding: 0;
+  color: var(--ql-ink); font: 680 clamp(28px,2.55vw,40px)/1.22 var(--ql-sans); letter-spacing: -.045em;
+}
+.ql-core #view:not(.ov-overview) > :where(p.cbi-section-descr,.cbi-map-descr),
+.ql-core #view > .cbi-map > .cbi-map-descr { color: var(--ql-muted); font: 450 14px/1.65 var(--ql-sans); }
+.ql-core :where(#view, .modal) :is(.cbi-button, .btn) {
+  min-height: 34px; padding: 6px 12px; border: 1px solid var(--ql-line); border-radius: 8px;
+  font: 580 13px/1.4 var(--ql-sans); text-transform: none; letter-spacing: 0;
+  box-shadow: none;
+}
+.ql-core :where(#view, .modal) :is(.cbi-button-apply,.cbi-button-save,.cbi-button-positive,.cbi-button-add,.cbi-button-edit,.cbi-button-reload,.cbi-button-link,.cbi-button-action) {
+  color: var(--ql-on-action); background-color: var(--ql-action); border-color: var(--ql-action);
+}
+.ql-core :where(#view, .modal) :is(.cbi-button-remove,.cbi-button-negative,.cbi-button-reset) {
+  color: var(--ql-danger); background-color: var(--ql-paper); border-color: color-mix(in srgb,var(--ql-danger) 35%,var(--ql-line));
+}
+/* Keep labels legible when LuCI disables an action during a request or in read-only mode. */
+body.ql-core :is(#view, .modal) :is(button,input):is(.btn,.cbi-button):disabled {
+  opacity:1; color:var(--ql-muted)!important; background-color:var(--ql-soft)!important;
+  border-color:var(--ql-line); cursor:default;
+}
+.ql-core :where(#view, .modal) :is(.cbi-button,.btn):hover:enabled { border-color: var(--ql-accent); }
+.ql-core :where(#view,.modal) :is(.cbi-input-text,.cbi-input-password,.cbi-input-select,select:not([multiple]),.cbi-dropdown) {
+  min-height: 36px; border-radius: 7px; border-color: var(--ql-line); font-family: var(--ql-sans);
+}
+.ql-core #view:not(.ov-overview) .table :where(.th,.td):not(.center,.right,.cbi-section-actions) { text-align: start; }
+.ql-core #view:not(.ov-overview) .table :where(.th) { font: 600 12px/1.5 var(--ql-sans); }
+.ql-core #view:not(.ov-overview) :where(.table) :where(.td) { font-variant-numeric: tabular-nums; }
+.ql-core :where(#view,.modal) :where(.cbi-button:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible) {
+  outline: 2px solid var(--ql-focus); outline-offset: 3px;
+}
+.ql-core #tabmenu ul.tabs { width: fit-content; max-width: 100%; flex-wrap: wrap; margin-bottom: 20px; }
+.ql-core #view.qw-firewall .qw-chain-browser {
+  display: grid; grid-template-columns: minmax(165px, .8fr) minmax(0,3fr); gap: 0;
+  border: 1px solid var(--ql-line); border-radius: 16px; overflow: clip; margin: 0 0 24px;
+  background: var(--ql-paper);
+}
+.ql-core #view.qw-firewall .qw-chain-table-title {
+  grid-column: 1/-1; display:flex; align-items:center; margin:0; padding:18px 22px;
+  border: 0; border-bottom: 1px solid var(--ql-line); border-radius:0; background:var(--ql-paper); box-shadow:none;
+}
+.ql-core #view.qw-firewall .qw-chain-table-title h3 { margin:0; padding:0; font:650 19px/1.45 var(--ql-sans); }
+.ql-core #view.qw-firewall .qw-chain-rail {
+  display:flex; flex-direction:column; align-self:stretch; gap:2px; min-width:0;
+  padding:16px 12px; border-inline-end:1px solid var(--ql-line); background:var(--ql-bg);
+}
+.ql-core .qw-chain-caption { display:flex; justify-content:space-between; align-items:center; padding:0 9px 9px; font:600 12px/1.4 var(--ql-sans); color:var(--ql-muted); }
+.ql-core .qw-chain-total { font:12px/1.5 var(--ql-mono); }
+.ql-core #view.qw-firewall .qw-chain-item {
+  display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:33px; padding:6px 10px;
+  border:0; border-radius:6px; background:transparent; color:var(--ql-muted); font:12px/1.45 var(--ql-mono); text-align:start; cursor:pointer;
+}
+.ql-core #view.qw-firewall .qw-chain-name {overflow-wrap:anywhere;}
+.ql-core #view.qw-firewall .qw-chain-item:hover {background:var(--ql-soft);}
+.ql-core #view.qw-firewall .qw-chain-item[aria-pressed=true] { background:var(--ql-tint); color:var(--ql-accent); box-shadow:inset 3px 0 var(--ql-accent); }
+.ql-core #view.qw-firewall .qw-rule-count { font-size:11px; opacity:.9; }
+.ql-core #view.qw-firewall .qw-chain-select {display:none;}
+.ql-core #view.qw-firewall .nft-chains { min-width:0; margin:0; padding:0; }
+.ql-core #view.qw-firewall .qw-chain-browser .nft-chain { display:block; margin:0; padding:clamp(12px,2vw,25px); background:transparent; border:0; box-shadow:none; border-radius:0; overflow-x:auto; }
+.ql-core #view.qw-firewall .qw-chain-browser .nft-chain[hidden] {display:none;}
+.ql-core #view.qw-firewall .nft-chain h4 { margin:0 0 12px; padding:0; background:none; font:640 18px/1.45 var(--ql-sans); }
+.ql-core #view.qw-firewall .nft-chain-hook { margin:0 0 16px; padding:10px 14px; border-inline-start:3px solid var(--ql-accent); background:var(--ql-soft); font:13px/1.6 var(--ql-sans); }
+.ql-core #view.qw-firewall .nft-chain-hook ul {margin:0; padding-inline-start:14px;}
+.ql-core #view.qw-firewall .nft-rules {width:100%; border-collapse:collapse; margin:0;}
+.ql-core #view.qw-firewall .nft-rules :is(td,th) { padding:9px 10px; text-align:start; vertical-align:top; border-bottom:1px solid var(--ql-rule); background:var(--ql-paper); }
+.ql-core #view.qw-firewall .nft-rules th { background:var(--ql-soft); }
+.ql-core #view.qw-firewall .nft-rules .ifacebadge { margin:2px; max-width:100%; white-space:normal; overflow-wrap:anywhere; font-size:12px; }
+.ql-core #view.qw-realtime .qw-telemetry { padding:clamp(12px,2vw,24px); }
+.ql-core #view.qw-realtime .qw-telemetry > br { display:none; }
+.ql-core #view.qw-realtime .qw-plot {border-radius:8px; border:1px solid var(--ql-rule); background:var(--ql-paper); overflow:hidden;}
+.ql-core #view.qw-realtime table.qw-graph-stats {display:block; border:0; background:none; margin:16px 0 0;}
+.ql-core #view.qw-realtime .qw-graph-stats tbody {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr)); gap:10px;
+}
+.ql-core #view.qw-realtime .qw-graph-stats tr {
+  display:grid; grid-template-columns:auto 1fr; align-content:start; align-items:baseline; gap:2px 8px;
+  padding:12px 16px; margin:0; border:1px solid var(--ql-line); border-radius:10px; background:var(--ql-paper);
+}
+.ql-core #view.qw-realtime .qw-graph-stats td {
+  display:block; float:none; min-width:0; width:auto; padding:1px 0; margin:0; background:none; border:0;
+  color:var(--ql-muted); font:12px/1.5 var(--ql-sans); text-align:start; overflow-wrap:anywhere;
+}
+.ql-core #view.qw-realtime .qw-graph-stats td strong {font:inherit;}
+.ql-core #view.qw-realtime .qw-graph-stats td:first-child {grid-column:1/-1;}
+.ql-core #view.qw-realtime .qw-graph-stats td:first-child strong {padding-bottom:2px;}
+.ql-core #view.qw-realtime .qw-graph-stats td:nth-child(2) {grid-column:1/-1; padding:5px 0 8px; font:540 clamp(19px,2vw,28px)/1.3 var(--ql-sans); color:var(--ql-ink);}
+.ql-core #view.qw-realtime .qw-graph-stats td:nth-child(n+3):nth-child(even) {font-family:var(--ql-mono);}
+.ql-core #view.qw-realtime .qw-graph-stats td::before {display:none!important;}
+@media(max-width:760px) {
+  .ql-core #view.qw-firewall .qw-chain-browser {grid-template-columns:minmax(0,1fr);}
+  .ql-core #view.qw-firewall .qw-chain-rail {display:flex; flex-direction:row; gap:8px; align-items:center; border:0; border-bottom:1px solid var(--ql-line); padding:10px 14px;}
+  .ql-core #view.qw-firewall .qw-chain-caption {padding:0; gap:5px;}
+  .ql-core #view.qw-firewall .qw-chain-item {display:none;}
+  .ql-core #view.qw-firewall .qw-chain-select {display:block; width:auto; max-width:65%; margin-inline-start:auto;}
+  .ql-core #view.qw-firewall .nft-rules {display:table;}
+  .ql-core #view.qw-firewall .nft-rules tr { display:table-row; }
+  .ql-core #view.qw-firewall .nft-rules :is(th,td) {display:table-cell; padding:7px 4px;}
+  .ql-core #view.qw-firewall .nft-rules td::before {display:none!important;}
+}
+.ql-core #view.qw-realtime {
+  --qw-series-a:light-dark(#14735a,#7cd8aa);
+  --qw-series-b:light-dark(#4876af,#93bae9);
+  --qw-series-c:light-dark(#a15e1f,#e5ac70);
+}
+.ql-core #view.qw-realtime .qw-telemetry:not([data-tab]),
+.ql-core #view.qw-realtime .qw-telemetry[data-tab-active=true] {
+  display:flex!important; flex-direction:column; align-items:stretch;
+}
+.ql-core #view.qw-realtime .qw-telemetry .qw-graph-stats {order:-1; margin:0 0 15px;}
+.ql-core #view.qw-realtime .qw-plot {
+  overflow:hidden; border:1px solid var(--ql-rule)!important; background:var(--ql-bg)!important;
+}
+.ql-core #view.qw-realtime .qw-plot text {
+  fill:var(--ql-muted)!important; text-shadow:none!important; font-family:var(--ql-mono)!important;
+}
+.ql-core #view.qw-realtime .qw-plot line {stroke:var(--ql-line)!important;stroke-width:.7!important;}
+.ql-core #view.qw-realtime :is(polyline#rx,polyline#load01,polyline#udp) {--qw-series:var(--qw-series-a);}
+.ql-core #view.qw-realtime :is(polyline#tx,polyline#load05,polyline#tcp) {--qw-series:var(--qw-series-b);}
+.ql-core #view.qw-realtime :is(polyline#load15,polyline#other) {--qw-series:var(--qw-series-c);}
+.ql-core #view.qw-realtime :is(#rx,#tx,#load01,#load05,#load15,#tcp,#udp,#other):is(polyline) {
+  fill:var(--qw-series)!important; stroke:var(--qw-series)!important; fill-opacity:.15!important; stroke-width:1.7!important;
+}
+.ql-core #view.qw-realtime tr:has(> :is(#rx_bw_cur,#lb_load01_cur,#lb_udp_cur)) {--qw-series:var(--qw-series-a);}
+.ql-core #view.qw-realtime tr:has(> :is(#tx_bw_cur,#lb_load05_cur,#lb_tcp_cur)) {--qw-series:var(--qw-series-b);}
+.ql-core #view.qw-realtime tr:has(> :is(#lb_load15_cur,#lb_otr_cur)) {--qw-series:var(--qw-series-c);}
+.ql-core #view.qw-realtime .qw-graph-stats tr:has(td[id$="_cur"]) > td:first-child {text-align:start;}
+.ql-core #view.qw-realtime tr:has(> :is(#rx_bw_cur,#tx_bw_cur,#lb_load01_cur,#lb_load05_cur,#lb_load15_cur,#lb_udp_cur,#lb_tcp_cur,#lb_otr_cur)) > td:first-child strong {
+  border:0!important; display:inline-flex; align-items:center; gap:7px;
+}
+.ql-core #view.qw-realtime tr:has(> :is(#rx_bw_cur,#tx_bw_cur,#lb_load01_cur,#lb_load05_cur,#lb_load15_cur,#lb_udp_cur,#lb_tcp_cur,#lb_otr_cur)) > td:first-child strong::before {
+  content:""; width:8px; height:8px; border-radius:50%; background:var(--qw-series);
+}
+@media(max-width:620px){
+  .ql-core #view.qw-realtime .qw-graph-stats tbody{display:flex; flex-direction:column; gap:5px;}
+  .ql-core #view.qw-realtime .qw-graph-stats tr{display:grid;grid-template-columns:minmax(80px,1.3fr) 1fr 1fr;gap:3px 8px;padding:8px 12px;}
+  .ql-core #view.qw-realtime .qw-graph-stats td:first-child{grid-column:1;grid-row:1;}
+  .ql-core #view.qw-realtime .qw-graph-stats td:nth-child(2){grid-column:1;grid-row:2;padding:2px 0;font-size:15px;}
+  .ql-core #view.qw-realtime .qw-graph-stats td:nth-child(3){grid-column:2;grid-row:1;}
+  .ql-core #view.qw-realtime .qw-graph-stats td:nth-child(4){grid-column:2;grid-row:2;}
+  .ql-core #view.qw-realtime .qw-graph-stats td:nth-child(5){grid-column:3;grid-row:1;}
+  .ql-core #view.qw-realtime .qw-graph-stats td:nth-child(6){grid-column:3;grid-row:2;}
+}
+/* The interface belongs to the chart it labels. The hidden native tabs retain
+   LuCI's selection, storage and polling lifecycle on multi-interface routers. */
+.ql-core #view.qw-realtime .qw-bandwidth-map {
+  margin-top:17px; padding:0; min-width:0; border:1px solid var(--ql-line); border-radius:14px;
+  background:var(--ql-paper); overflow:clip;
+}
+.ql-core #view.qw-realtime .qw-bandwidth-map > .qw-native-devices,
+.ql-core #view.qw-realtime .qw-bandwidth-bar [hidden],
+.ql-core #view.qw-realtime .qw-bandwidth-bar[hidden] {display:none!important;}
+.ql-core #view.qw-realtime .qw-bandwidth-bar {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px 16px;
+  padding:14px clamp(14px,2vw,24px); border-bottom:1px solid var(--ql-rule); color:var(--ql-ink);
+}
+.ql-core #view.qw-realtime .qw-bandwidth-title {
+  background:none; border:0; margin:0; padding:0; font:640 clamp(16px,1.35vw,20px)/1.45 var(--ql-sans);
+}
+.ql-core #view.qw-realtime .qw-bandwidth-source {
+  min-width:0; max-width:100%; display:inline-flex; flex-wrap:wrap; gap:8px; align-items:baseline; justify-self:end;
+}
+.ql-core #view.qw-realtime .qw-source-label {color:var(--ql-muted); font:450 13px/1.4 var(--ql-sans);}
+.ql-core #view.qw-realtime .qw-source-name {color:var(--ql-ink); overflow-wrap:anywhere; font:13px/1.5 var(--ql-mono);}
+.ql-core #view.qw-realtime .qw-source-select {
+  width:auto; min-width:5rem; max-width:min(18rem,52vw); padding:4px 27px 4px 10px;
+  margin:0; color:var(--ql-ink); font:13px/1.5 var(--ql-mono);
+}
+.ql-core #view.qw-realtime .qw-bandwidth-map .cbi-section.qw-telemetry {
+  margin:0; border:0; border-radius:0; box-shadow:none; background:transparent;
+}
+
+.ql-core #view.qw-realtime .qw-bandwidth-map .qw-graph-stats :is(#rx_bw_cur,#tx_bw_cur) {
+  font:450 13px/1.5 var(--ql-sans); color:var(--ql-muted); text-align:start;
+}
+.ql-core #view.qw-realtime .qw-bandwidth-map .qw-graph-stats :is(#rx_bw_cur,#tx_bw_cur)::first-line {
+  font:620 clamp(20px,2.1vw,32px)/1.3 var(--ql-sans); color:var(--ql-ink);
+}
+.ql-core #view.qw-realtime .qw-graph-stats td.right {text-align:start!important;}
+@media(max-width:620px) {
+  .ql-core #view.qw-realtime .qw-bandwidth-map .qw-graph-stats :is(#rx_bw_cur,#tx_bw_cur)::first-line {font-size:16px;}
+}
+
+.ql-core[data-page="admin-status-realtime-bandwidth"] #view > .cbi-map-descr {
+  margin:6px 0 16px; padding:0; line-height:1.55;
+}
+@media(max-width:440px) {
+  .ql-core #view.qw-realtime .qw-bandwidth-source {gap:5px;}
+  .ql-core #view.qw-realtime .qw-source-select {max-width:34vw;}
+}

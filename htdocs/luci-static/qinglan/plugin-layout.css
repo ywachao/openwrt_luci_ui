@@ -1,0 +1,86 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* OAF supplies its own components. Map their palette to the active theme so
+   that the feature catalogue, notices, settings and About use the same surfaces. */
+body.ql-theme[data-page^="admin-services-oaf"] #maincontent {
+    --background-color-high: var(--ql-paper);
+    --background-color-medium: var(--ql-rail);
+    --background-color-low: var(--ql-soft);
+    --text-color-high: var(--ql-ink);
+    --text-color-medium: var(--ql-muted);
+    --border-color-high: var(--ql-strong-line);
+    --border-color-medium: var(--ql-line);
+    --border-color-low: var(--ql-rule);
+    --primary-color: var(--ql-accent);
+    --primary-color-high: var(--ql-accent);
+}
+
+/* The letter fallback sets its own inline white foreground and hashed pastel
+   background. Keep real app artwork intact. */
+body.ql-theme[data-page^="admin-services-oaf"] #maincontent .app-icon-letter {
+    background: var(--ql-tint) !important;
+    color: var(--ql-accent) !important;
+}
+
+body.ql-theme[data-page^="admin-services-openclash"] #maincontent
+    :is(.logo-text .mihomo-link, .config-file-name, .cbi-map-descr .oc-txt-good) {
+    color: var(--ql-accent) !important;
+}
+
+body.ql-theme[data-page="admin-services-openclash-client"] #maincontent
+    :is(.stat-unit, .myip-latency-unit, #edit_overwrite .btn-text) {
+    color: var(--ql-muted) !important;
+}
+
+/* These native forms repeat the route title. The status view has a distinct
+   product heading; the configuration page has further independently titled forms. */
+body.ql-theme:is([data-page="admin-services-openclash-settings"],
+        [data-page="admin-services-openclash-config-overwrite"],
+        [data-page="admin-services-openclash-config-subscribe"],
+        [data-page="admin-services-openclash-config"],
+        [data-page="admin-services-openclash-log"]) #maincontent > .container:has(> h1.ql-page-title)
+        > form:first-of-type > :is(#cbi-openclash, #cbi-upload) > h2:first-child {
+    display: none;
+}
+
+@media (max-width: 700px) {
+    /* On an empty list all five headings and its single message fit the card.
+       Populated lists retain the plugin's horizontal table scroll. */
+    body.ql-theme[data-page="admin-services-oaf-whitelist"] #maincontent
+        .oaf-whitelist-table:has(> tbody > tr:only-child > td[colspan]:only-child) {
+        min-width: 0;
+    }
+}
+
+@layer qinglan-controls {
+    /* The overwrite action has both an icon and a label. The other buttons
+       in this toolbar contain icons only. */
+    body.ql-theme[data-page="admin-services-openclash-client"] #maincontent #edit_overwrite {
+        inline-size: max-content !important;
+        max-inline-size: none !important;
+        padding-inline: 7px !important;
+    }
+
+    @media (max-width: 700px) {
+        body.ql-theme:is([data-page^="admin-services-oaf"], [data-page^="admin-services-openclash"])
+            #maincontent :is(
+                #tabmenu > ul.tabs:has(> li:nth-child(5)),
+                ul.cbi-tabmenu:has(> li[data-tab]:nth-child(5)),
+                ul.cbi-tabmenu:has(> li[data-group]:nth-child(3)),
+                ul.tab-list:has(> li.tab-item:nth-child(5))
+            ):not([hidden], .hidden, .oc-hidden, [style*="display:none"], [style*="display: none"]):has(> li:not([hidden], .hidden, .oc-hidden, [style*="display:none"], [style*="display: none"])) {
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-auto-flow: row !important;
+            inline-size: 100% !important;
+
+            > li.tab-item, > li > a {
+                inline-size: 100% !important;
+                min-block-size: 36px !important;
+                padding-inline: 4px !important;
+                white-space: normal !important;
+                overflow-wrap: anywhere;
+                text-align: center;
+            }
+        }
+    }
+}

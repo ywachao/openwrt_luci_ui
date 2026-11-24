@@ -1,0 +1,11 @@
+{# SPDX-License-Identifier: Apache-2.0 -#}
+{% include('themes/qinglan/out_header_login') %}
+<div class="login-page" data-login-style="centered">
+	<main class="login-container" id="maincontent">
+		<div class="login-form">
+			<h1 class="brand">{{ entityencode(striptags(ubus.call('system', 'board')?.hostname ?? 'OpenWrt')) }}</h1>
+			{% include('themes/qinglan/login_form') %}
+		</div>
+	</main>
+</div>
+{% include('themes/qinglan/footer_login') %}

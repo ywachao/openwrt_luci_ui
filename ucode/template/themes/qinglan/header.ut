@@ -1,0 +1,91 @@
+{#
+	Argon is a clean HTML5 theme for LuCI. It is based on luci-theme-material Argon Template
+
+	luci-theme-argon
+	Copyright 2020 Jerrykuku <jerrykuku@qq.com>
+
+	Have a bug? Please create an issue here on GitHub!
+	https://github.com/jerrykuku/luci-theme-argon/issues
+
+	luci-theme-material:
+	Copyright 2015 Lutty Yang <lutty@wcan.in>
+
+	Argon Theme
+	https://demos.creative-tim.com/argon-dashboard/index.html
+
+	Licensed to the public under the Apache License 2.0
+-#}
+
+{# Qinglan modification: retain the LuCI content shell and provide its own navigation landmarks. -#}
+{%
+	import { getuid, getspnam } from 'luci.core';
+
+	const hostname = striptags(ubus.call('system', 'board')?.hostname ?? '?');
+	const page_path = length(ctx.path) > length(ctx.request_path) ? ctx.path : ctx.request_path;
+	const is_overview = join('/', ctx.path) == 'admin/status/overview' || node?.action?.path == 'admin_status/index';
+	const route = join('/', page_path);
+	const core = is_overview || match(route, /^admin\/(status\/(overview|routesj?|realtime|nftables|iptables|logs|processes|channel_analysis|dmesg|syslog)|system\/(system|admin|startup|mounts|leds|flash|reboot|crontab|opkg|package-manager|attendedsysupgrade)|network\/(network|wireless|interfaces|devices|dhcp|dns|routes|switch|firewall|diagnostics))(\/|$)/);
+	let workspace;
+	if (match(route, /^admin\/status\/routesj?$/)) workspace = 'routing';
+	else if (match(route, /^admin\/status\/(processes|logs(\/(dmesg|syslog))?|dmesg|syslog)$/)) workspace = 'diagnostic-pages';
+	else if (match(route, /^admin\/(network\/diagnostics|system\/(flash|reboot|package-manager|opkg))$/)) workspace = 'tool-layout';
+	else if (core && match(route, /^admin\/(system|network)\//)) workspace = 'form-layout';
+	include('themes/qinglan/head', { hostname, is_login: false, is_overview, core, workspace,
+		is_wireless: route == 'admin/network/wireless',
+		is_channel_analysis: route == 'admin/status/channel_analysis',
+		is_sqm: route == 'admin/network/sqm',
+		is_plugin_layout: !!match(route, /^admin\/services\/(oaf|openclash)(\/|$)/),
+		is_system_editor: route == 'admin/system/system',
+		is_network_service: route == 'admin/network/dhcp' || route == 'admin/network/dns' });
+%}
+
+<body
+	class="{{ core ? 'ql-theme ql-core' : 'ql-theme' }} lang_{{ dispatcher.lang }} {{ node?.title ? ' - ' + entityencode(striptags(node.title), true) : '' }} {% if (ctx.authsession): %}logged-in{% endif %}"
+	data-page="{{ entityencode(join('-', page_path), true) }}">
+
+	<a class="skip-link" href="#maincontent">{{ _('Skip to content') }}</a>
+	<div class="main">
+		<div class="main-left" id="mainmenu">
+			<div class="sidenav-header">
+				<a class="ql-brand" href="{{ dispatcher.build_url() }}">
+					<span class="ql-brand-symbol" aria-hidden="true"></span>
+					<span class="ql-brand-name">OpenWrt</span>
+				</a>
+			</div>
+		</div>
+		<div class="main-right">
+			<header class="bg-primary">
+				<div class="fill">
+					<div class="container">
+						<div class="flex1">
+							<button type="button" class="showSide ql-toggle" aria-label="{{ entityencode(_('Toggle navigation'), true) }}" aria-controls="mainmenu" aria-expanded="false"></button>
+							<nav class="ql-breadcrumb" aria-label="{{ entityencode(_('Navigation'), true) }}"></nav>
+						</div>
+						<div class="header-actions">
+							<div class="status" id="indicators"></div>
+							<div id="qinglan-appearance" hidden></div>
+						</div>
+					</div>
+				</div>
+			</header>
+			<div class="darkMask ql-scrim" aria-hidden="true"></div>
+			<main id="maincontent" tabindex="-1">
+				<div class="container">
+					{% if (getuid() == 0 && getspnam('root')?.pwdp === ''): %}
+					<div class="alert-message error">
+						<h4>{{ _('No password set!') }}</h4>
+						<p>{{ _('There is no password set on this router. Please configure a root password to protect the web interface.') }}</p>
+						{% if (dispatcher.lookup("admin/system/admin")): %}
+						<div class="right"><a class="btn" href="{{ dispatcher.build_url("admin/system/admin") }}">{{ _('Go to password configuration...') }}</a></div>
+						{% endif %}
+					</div>
+					{% endif %}
+
+				<noscript>
+					<div class="alert-message error">
+						<h4>{{ _('JavaScript required!') }}</h4>
+						<p>{{ _('You must enable JavaScript in your browser or LuCI will not work properly.') }}</p>
+					</div>
+				</noscript>
+
+					<div id="tabmenu" style="display:none"></div>

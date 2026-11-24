@@ -1,0 +1,211 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Restyle only identified LuCI resources. Keep the original src, access labels,
+ * intrinsic dimensions and load handlers when LuCI clones or updates an image.
+ * Each local SVG selects its own stroke colour using the embedding colour scheme.
+ */
+@supports (content: url("")) {
+  body.ql-theme img:is(
+    [src$="/resources/cbi/add.gif"], [src*="/resources/cbi/add.gif?"], [src*="/resources/cbi/add.gif#"],
+    [data-ql-asset$="/resources/cbi/add.gif"], [data-preview-stock-icon$="/cbi/add.gif"]
+  ) { content: url("native-icons/add.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/alias.svg"], [src*="/resources/icons/alias.svg?"], [src*="/resources/icons/alias.svg#"],
+    [data-ql-asset$="/resources/icons/alias.svg"], [data-preview-stock-icon$="/icons/alias.svg"]
+  ) { content: url("native-icons/alias.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/alias_disabled.svg"], [src*="/resources/icons/alias_disabled.svg?"], [src*="/resources/icons/alias_disabled.svg#"],
+    [data-ql-asset$="/resources/icons/alias_disabled.svg"], [data-preview-stock-icon$="/icons/alias_disabled.svg"]
+  ) { content: url("native-icons/alias_disabled.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/cbi/apply.gif"], [src*="/resources/cbi/apply.gif?"], [src*="/resources/cbi/apply.gif#"],
+    [data-ql-asset$="/resources/cbi/apply.gif"], [data-preview-stock-icon$="/cbi/apply.gif"]
+  ) { content: url("native-icons/apply.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/cbi/arrow.gif"], [src*="/resources/cbi/arrow.gif?"], [src*="/resources/cbi/arrow.gif#"],
+    [data-ql-asset$="/resources/cbi/arrow.gif"], [data-preview-stock-icon$="/cbi/arrow.gif"]
+  ) { content: url("native-icons/arrow.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/bridge.svg"], [src*="/resources/icons/bridge.svg?"], [src*="/resources/icons/bridge.svg#"],
+    [data-ql-asset$="/resources/icons/bridge.svg"], [data-preview-stock-icon$="/icons/bridge.svg"]
+  ) { content: url("native-icons/bridge.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/bridge_disabled.svg"], [src*="/resources/icons/bridge_disabled.svg?"], [src*="/resources/icons/bridge_disabled.svg#"],
+    [data-ql-asset$="/resources/icons/bridge_disabled.svg"], [data-preview-stock-icon$="/icons/bridge_disabled.svg"]
+  ) { content: url("native-icons/bridge_disabled.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/cbi/down.gif"], [src*="/resources/cbi/down.gif?"], [src*="/resources/cbi/down.gif#"],
+    [data-ql-asset$="/resources/cbi/down.gif"], [data-preview-stock-icon$="/cbi/down.gif"]
+  ) { content: url("native-icons/down.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/cbi/download.gif"], [src*="/resources/cbi/download.gif?"], [src*="/resources/cbi/download.gif#"],
+    [data-ql-asset$="/resources/cbi/download.gif"], [data-preview-stock-icon$="/cbi/download.gif"]
+  ) { content: url("native-icons/download.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/cbi/edit.gif"], [src*="/resources/cbi/edit.gif?"], [src*="/resources/cbi/edit.gif#"],
+    [data-ql-asset$="/resources/cbi/edit.gif"], [data-preview-stock-icon$="/cbi/edit.gif"]
+  ) { content: url("native-icons/edit.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/ethernet.svg"], [src*="/resources/icons/ethernet.svg?"], [src*="/resources/icons/ethernet.svg#"],
+    [data-ql-asset$="/resources/icons/ethernet.svg"], [data-preview-stock-icon$="/icons/ethernet.svg"]
+  ) { content: url("native-icons/ethernet.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/ethernet_disabled.svg"], [src*="/resources/icons/ethernet_disabled.svg?"], [src*="/resources/icons/ethernet_disabled.svg#"],
+    [data-ql-asset$="/resources/icons/ethernet_disabled.svg"], [data-preview-stock-icon$="/icons/ethernet_disabled.svg"]
+  ) { content: url("native-icons/ethernet_disabled.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/cbi/fieldadd.gif"], [src*="/resources/cbi/fieldadd.gif?"], [src*="/resources/cbi/fieldadd.gif#"],
+    [data-ql-asset$="/resources/cbi/fieldadd.gif"], [data-preview-stock-icon$="/cbi/fieldadd.gif"]
+  ) { content: url("native-icons/fieldadd.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/cbi/file.gif"], [src*="/resources/cbi/file.gif?"], [src*="/resources/cbi/file.gif#"],
+    [data-ql-asset$="/resources/cbi/file.gif"], [data-preview-stock-icon$="/cbi/file.gif"]
+  ) { content: url("native-icons/file.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/cbi/file.svg"], [src*="/resources/cbi/file.svg?"], [src*="/resources/cbi/file.svg#"],
+    [data-ql-asset$="/resources/cbi/file.svg"], [data-preview-stock-icon$="/cbi/file.svg"]
+  ) { content: url("native-icons/file-svg.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/cbi/find.gif"], [src*="/resources/cbi/find.gif?"], [src*="/resources/cbi/find.gif#"],
+    [data-ql-asset$="/resources/cbi/find.gif"], [data-preview-stock-icon$="/cbi/find.gif"]
+  ) { content: url("native-icons/find.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/cbi/folder.gif"], [src*="/resources/cbi/folder.gif?"], [src*="/resources/cbi/folder.gif#"],
+    [data-ql-asset$="/resources/cbi/folder.gif"], [data-preview-stock-icon$="/cbi/folder.gif"]
+  ) { content: url("native-icons/folder.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/cbi/folder.svg"], [src*="/resources/cbi/folder.svg?"], [src*="/resources/cbi/folder.svg#"],
+    [data-ql-asset$="/resources/cbi/folder.svg"], [data-preview-stock-icon$="/cbi/folder.svg"]
+  ) { content: url("native-icons/folder-svg.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/cbi/help.gif"], [src*="/resources/cbi/help.gif?"], [src*="/resources/cbi/help.gif#"],
+    [data-ql-asset$="/resources/cbi/help.gif"], [data-preview-stock-icon$="/cbi/help.gif"]
+  ) { content: url("native-icons/help.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/cbi/key.gif"], [src*="/resources/cbi/key.gif?"], [src*="/resources/cbi/key.gif#"],
+    [data-ql-asset$="/resources/cbi/key.gif"], [data-preview-stock-icon$="/cbi/key.gif"]
+  ) { content: url("native-icons/key.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/cbi/link.gif"], [src*="/resources/cbi/link.gif?"], [src*="/resources/cbi/link.gif#"],
+    [data-ql-asset$="/resources/cbi/link.gif"], [data-preview-stock-icon$="/cbi/link.gif"]
+  ) { content: url("native-icons/link.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/cbi/link.svg"], [src*="/resources/cbi/link.svg?"], [src*="/resources/cbi/link.svg#"],
+    [data-ql-asset$="/resources/cbi/link.svg"], [data-preview-stock-icon$="/cbi/link.svg"]
+  ) { content: url("native-icons/link-svg.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/loading.svg"], [src*="/resources/icons/loading.svg?"], [src*="/resources/icons/loading.svg#"],
+    [data-ql-asset$="/resources/icons/loading.svg"], [data-preview-stock-icon$="/icons/loading.svg"]
+  ) { content: url("native-icons/loading.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/port_down.svg"], [src*="/resources/icons/port_down.svg?"], [src*="/resources/icons/port_down.svg#"],
+    [data-ql-asset$="/resources/icons/port_down.svg"], [data-preview-stock-icon$="/icons/port_down.svg"]
+  ) { content: url("native-icons/port_down.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/port_pse_down.svg"], [src*="/resources/icons/port_pse_down.svg?"], [src*="/resources/icons/port_pse_down.svg#"],
+    [data-ql-asset$="/resources/icons/port_pse_down.svg"], [data-preview-stock-icon$="/icons/port_pse_down.svg"]
+  ) { content: url("native-icons/port_pse_down.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/port_pse_up.svg"], [src*="/resources/icons/port_pse_up.svg?"], [src*="/resources/icons/port_pse_up.svg#"],
+    [data-ql-asset$="/resources/icons/port_pse_up.svg"], [data-preview-stock-icon$="/icons/port_pse_up.svg"]
+  ) { content: url("native-icons/port_pse_up.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/port_up.svg"], [src*="/resources/icons/port_up.svg?"], [src*="/resources/icons/port_up.svg#"],
+    [data-ql-asset$="/resources/icons/port_up.svg"], [data-preview-stock-icon$="/icons/port_up.svg"]
+  ) { content: url("native-icons/port_up.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/cbi/reload.gif"], [src*="/resources/cbi/reload.gif?"], [src*="/resources/cbi/reload.gif#"],
+    [data-ql-asset$="/resources/cbi/reload.gif"], [data-preview-stock-icon$="/cbi/reload.gif"]
+  ) { content: url("native-icons/reload.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/cbi/remove.gif"], [src*="/resources/cbi/remove.gif?"], [src*="/resources/cbi/remove.gif#"],
+    [data-ql-asset$="/resources/cbi/remove.gif"], [data-preview-stock-icon$="/cbi/remove.gif"]
+  ) { content: url("native-icons/remove.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/cbi/reset.gif"], [src*="/resources/cbi/reset.gif?"], [src*="/resources/cbi/reset.gif#"],
+    [data-ql-asset$="/resources/cbi/reset.gif"], [data-preview-stock-icon$="/cbi/reset.gif"]
+  ) { content: url("native-icons/reset.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/cbi/save.gif"], [src*="/resources/cbi/save.gif?"], [src*="/resources/cbi/save.gif#"],
+    [data-ql-asset$="/resources/cbi/save.gif"], [data-preview-stock-icon$="/cbi/save.gif"]
+  ) { content: url("native-icons/save.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/signal-000-000.svg"], [src*="/resources/icons/signal-000-000.svg?"], [src*="/resources/icons/signal-000-000.svg#"],
+    [data-ql-asset$="/resources/icons/signal-000-000.svg"], [data-preview-stock-icon$="/icons/signal-000-000.svg"]
+  ) { content: url("native-icons/signal-000-000.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/signal-000-025.svg"], [src*="/resources/icons/signal-000-025.svg?"], [src*="/resources/icons/signal-000-025.svg#"],
+    [data-ql-asset$="/resources/icons/signal-000-025.svg"], [data-preview-stock-icon$="/icons/signal-000-025.svg"]
+  ) { content: url("native-icons/signal-000-025.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/signal-025-050.svg"], [src*="/resources/icons/signal-025-050.svg?"], [src*="/resources/icons/signal-025-050.svg#"],
+    [data-ql-asset$="/resources/icons/signal-025-050.svg"], [data-preview-stock-icon$="/icons/signal-025-050.svg"]
+  ) { content: url("native-icons/signal-025-050.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/signal-050-075.svg"], [src*="/resources/icons/signal-050-075.svg?"], [src*="/resources/icons/signal-050-075.svg#"],
+    [data-ql-asset$="/resources/icons/signal-050-075.svg"], [data-preview-stock-icon$="/icons/signal-050-075.svg"]
+  ) { content: url("native-icons/signal-050-075.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/signal-075-100.svg"], [src*="/resources/icons/signal-075-100.svg?"], [src*="/resources/icons/signal-075-100.svg#"],
+    [data-ql-asset$="/resources/icons/signal-075-100.svg"], [data-preview-stock-icon$="/icons/signal-075-100.svg"]
+  ) { content: url("native-icons/signal-075-100.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/signal-none.svg"], [src*="/resources/icons/signal-none.svg?"], [src*="/resources/icons/signal-none.svg#"],
+    [data-ql-asset$="/resources/icons/signal-none.svg"], [data-preview-stock-icon$="/icons/signal-none.svg"]
+  ) { content: url("native-icons/signal-none.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/switch.svg"], [src*="/resources/icons/switch.svg?"], [src*="/resources/icons/switch.svg#"],
+    [data-ql-asset$="/resources/icons/switch.svg"], [data-preview-stock-icon$="/icons/switch.svg"]
+  ) { content: url("native-icons/switch.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/switch_disabled.svg"], [src*="/resources/icons/switch_disabled.svg?"], [src*="/resources/icons/switch_disabled.svg#"],
+    [data-ql-asset$="/resources/icons/switch_disabled.svg"], [data-preview-stock-icon$="/icons/switch_disabled.svg"]
+  ) { content: url("native-icons/switch_disabled.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/tunnel.svg"], [src*="/resources/icons/tunnel.svg?"], [src*="/resources/icons/tunnel.svg#"],
+    [data-ql-asset$="/resources/icons/tunnel.svg"], [data-preview-stock-icon$="/icons/tunnel.svg"]
+  ) { content: url("native-icons/tunnel.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/tunnel_disabled.svg"], [src*="/resources/icons/tunnel_disabled.svg?"], [src*="/resources/icons/tunnel_disabled.svg#"],
+    [data-ql-asset$="/resources/icons/tunnel_disabled.svg"], [data-preview-stock-icon$="/icons/tunnel_disabled.svg"]
+  ) { content: url("native-icons/tunnel_disabled.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/cbi/up.gif"], [src*="/resources/cbi/up.gif?"], [src*="/resources/cbi/up.gif#"],
+    [data-ql-asset$="/resources/cbi/up.gif"], [data-preview-stock-icon$="/cbi/up.gif"]
+  ) { content: url("native-icons/up.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/cbi/user.gif"], [src*="/resources/cbi/user.gif?"], [src*="/resources/cbi/user.gif#"],
+    [data-ql-asset$="/resources/cbi/user.gif"], [data-preview-stock-icon$="/cbi/user.gif"]
+  ) { content: url("native-icons/user.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/vlan.svg"], [src*="/resources/icons/vlan.svg?"], [src*="/resources/icons/vlan.svg#"],
+    [data-ql-asset$="/resources/icons/vlan.svg"], [data-preview-stock-icon$="/icons/vlan.svg"]
+  ) { content: url("native-icons/vlan.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/vlan_disabled.svg"], [src*="/resources/icons/vlan_disabled.svg?"], [src*="/resources/icons/vlan_disabled.svg#"],
+    [data-ql-asset$="/resources/icons/vlan_disabled.svg"], [data-preview-stock-icon$="/icons/vlan_disabled.svg"]
+  ) { content: url("native-icons/vlan_disabled.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/vrf.svg"], [src*="/resources/icons/vrf.svg?"], [src*="/resources/icons/vrf.svg#"],
+    [data-ql-asset$="/resources/icons/vrf.svg"], [data-preview-stock-icon$="/icons/vrf.svg"]
+  ) { content: url("native-icons/vrf.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/vrf_disabled.svg"], [src*="/resources/icons/vrf_disabled.svg?"], [src*="/resources/icons/vrf_disabled.svg#"],
+    [data-ql-asset$="/resources/icons/vrf_disabled.svg"], [data-preview-stock-icon$="/icons/vrf_disabled.svg"]
+  ) { content: url("native-icons/vrf_disabled.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/wifi.svg"], [src*="/resources/icons/wifi.svg?"], [src*="/resources/icons/wifi.svg#"],
+    [data-ql-asset$="/resources/icons/wifi.svg"], [data-preview-stock-icon$="/icons/wifi.svg"]
+  ) { content: url("native-icons/wifi.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/wifi_disabled.svg"], [src*="/resources/icons/wifi_disabled.svg?"], [src*="/resources/icons/wifi_disabled.svg#"],
+    [data-ql-asset$="/resources/icons/wifi_disabled.svg"], [data-preview-stock-icon$="/icons/wifi_disabled.svg"]
+  ) { content: url("native-icons/wifi_disabled.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/wireguard.svg"], [src*="/resources/icons/wireguard.svg?"], [src*="/resources/icons/wireguard.svg#"],
+    [data-ql-asset$="/resources/icons/wireguard.svg"], [data-preview-stock-icon$="/icons/wireguard.svg"]
+  ) { content: url("native-icons/wireguard.svg") !important; }
+  body.ql-theme img:is(
+    [src$="/resources/icons/wireguard_disabled.svg"], [src*="/resources/icons/wireguard_disabled.svg?"], [src*="/resources/icons/wireguard_disabled.svg#"],
+    [data-ql-asset$="/resources/icons/wireguard_disabled.svg"], [data-preview-stock-icon$="/icons/wireguard_disabled.svg"]
+  ) { content: url("native-icons/wireguard_disabled.svg") !important; }
+}

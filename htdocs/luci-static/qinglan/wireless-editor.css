@@ -1,0 +1,206 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+body.ql-theme #modal_overlay .qwifi-editor.qf-dialog {
+  --wifi-gutter: clamp(12px, 2vw, 26px);
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 0;
+  width: min(66rem, calc(100% - 32px));
+  max-width: none;
+  height: min(54rem, calc(100dvh - 40px));
+  max-height: none;
+  min-height: 0;
+  margin: max(20px, calc((100dvh - 54rem) / 2)) auto;
+  padding: 0;
+  overflow: clip;
+  background: var(--ql-bg);
+  color: var(--ql-ink);
+  box-shadow: 0 20px 72px rgb(0 15 10 / 24%);
+
+  > h4:first-child {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0;
+    padding: 17px var(--wifi-gutter);
+    border: 0;
+    background: light-dark(#18473b, #183b32);
+    color: #f5fbf7;
+    font: 640 clamp(17px, 2vw, 24px)/1.3 var(--ql-sans);
+    letter-spacing: -.025em;
+    overflow-wrap: anywhere;
+    &::before {
+      content: "";
+      flex: 0 0 26px;
+      height: 26px;
+      background: #b6e7cd;
+      mask: url("native-icons/wifi.svg") center / contain no-repeat;
+    }
+  }
+  > .qwifi-sections {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding-inline: var(--wifi-gutter);
+    border-bottom: 1px solid var(--ql-line);
+    background: var(--ql-paper);
+    > button {
+      margin: 0;
+      padding: 10px 2px 9px;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      border-radius: 0;
+      background: transparent;
+      color: var(--ql-muted);
+      font: 590 13px/1.4 var(--ql-sans);
+      cursor: pointer;
+      &[aria-current] { color: var(--ql-accent); border-bottom-color: currentColor; }
+      &:focus-visible { outline: 2px solid var(--ql-focus); outline-offset: -3px; }
+    }
+  }
+  > .cbi-map {
+    min-height: 0;
+    margin: 0;
+    padding: 16px var(--wifi-gutter);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: 12px;
+    background: var(--ql-bg);
+    scrollbar-width: thin;
+  }
+  > .button-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 0;
+    padding: 10px var(--wifi-gutter) max(10px, env(safe-area-inset-bottom));
+    border-block-start: 1px solid var(--ql-line);
+    background: var(--ql-paper);
+    > .btn { flex: 0 1 auto; min-width: 5rem; }
+  }
+
+  .cbi-map > .cbi-section, .cbi-map > .cbi-section > .cbi-section-node,
+  [data-name="_device"] {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  [data-name="_device"] + [data-name="_device"] { margin-top: 14px; }
+  .qwifi-tabs {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0 12px;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 1px solid var(--ql-line);
+    border-radius: 12px;
+    background: var(--ql-paper);
+    box-shadow: none;
+    > h3 {
+      margin: 0;
+      padding: 12px 0 12px 18px;
+      border: 0;
+      background: none;
+      color: var(--ql-ink);
+      font: 670 16px/1.4 var(--ql-sans);
+    }
+    > .cbi-tabmenu { justify-self: end; margin: 8px 14px 8px 0; }
+    > .qf-tab-body {
+      grid-column: 1 / -1;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-top: 1px solid var(--ql-rule);
+      background: none;
+    }
+  }
+  .qwifi-tabs .qf-field-group[data-tab-active="true"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 14px 24px;
+    margin: 0;
+    padding: 16px 18px 20px;
+    > .qf-field {
+      gap: 5px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+  }
+  /* Keep the native status and on/off action in one header row. */
+  [data-name="_wifistat_modal"].qf-field:not(.hidden, [hidden], .cbi-value-inactive) {
+    display: contents;
+    > .cbi-value-title { grid-area: 1 / 1; align-self: center; }
+    > .cbi-value-field { grid-area: 2 / 1 / 3 / -1; }
+  }
+  [data-name="_toggle"].qf-field:not(.hidden, [hidden], .cbi-value-inactive) {
+    grid-area: 1 / 2;
+    flex-direction: row;
+    align-items: center;
+    justify-content: end;
+    align-self: center;
+    gap: 8px;
+    > .cbi-value-title { color: var(--ql-muted); font-size: 12px; }
+    > .cbi-value-field { width: auto; }
+    button { margin: 0; }
+  }
+  [data-name="_freq"] {
+    grid-column: 1 / -1;
+    .cbi-value-title > br, .cbi-value-field > div > br { display: none; }
+    .cbi-value-field > div:has(> label > select) {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+      gap: 8px 12px;
+      > .restricted_channel { grid-column: 1 / -1; }
+      > label { float: none !important; margin: 0 !important; font-size: 12px; color: var(--ql-muted); }
+      > label > select { width: 100% !important; margin-top: 4px; }
+    }
+  }
+}
+
+@container qinglan-modal (min-width: 56rem) {
+  body.ql-theme #modal_overlay .qwifi-editor.qf-dialog .qwifi-tabs
+    .qf-field-group[data-tab-active="true"]:has(> [data-name="legacy_rates"]:not(.hidden, [hidden], .cbi-value-inactive, .cbi-value-hidden)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    > [data-name="_toggle"] { grid-column: 2 / -1; }
+  }
+}
+
+@layer qinglan-controls {
+  /* Long native translations and optional tabs wrap within the section. */
+  body.ql-theme #modal_overlay .qwifi-editor .qwifi-tabs > ul.cbi-tabmenu:not([hidden],.hidden):has(> li:not([hidden],.hidden)) {
+    display: flex !important;
+    flex-flow: row wrap !important;
+    justify-self: end;
+  }
+}
+
+@media (max-width: 760px) {
+  body.ql-theme #modal_overlay .qwifi-editor.qf-dialog {
+    width: calc(100% - 12px);
+    height: calc(100dvh - 12px);
+    margin: 6px auto;
+    > h4:first-child { padding-block: 12px; font-size: 17px; }
+    > .cbi-map { padding: 10px; }
+    .qwifi-tabs {
+      grid-template-columns: minmax(0, 1fr);
+      > h3 { padding: 12px 12px 5px; }
+      > ul.cbi-tabmenu { justify-self: start; margin: 0 12px 9px; max-width: calc(100% - 24px) !important; }
+    }
+    .qwifi-tabs .qf-field-group[data-tab-active="true"] {
+      gap: 10px 8px;
+      padding: 12px;
+      > .qf-field { grid-column: 1 / -1; }
+      > [data-name="_toggle"] { grid-column: 2; }
+    }
+  }
+}

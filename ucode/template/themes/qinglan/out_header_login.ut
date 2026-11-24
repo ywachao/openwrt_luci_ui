@@ -1,0 +1,7 @@
+{# SPDX-License-Identifier: Apache-2.0 -#}
+{%
+	if (!ctx.template_header_sent) {
+		include('themes/qinglan/header_login');
+		ctx.template_header_sent = true;
+	}
+%}

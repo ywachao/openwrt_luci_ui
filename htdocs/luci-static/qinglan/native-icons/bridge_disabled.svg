@@ -1,0 +1,10 @@
+<!-- Lucide 0.468.0 · ISC/MIT · see ../LUCIDE-LICENSE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"
+     fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <style>svg { color: #657169 } @media (prefers-color-scheme: dark) { svg { color: #a0afa7 } } @media (forced-colors: active) { svg { color: CanvasText } }</style>
+  <g transform="translate(.5 .5) scale(.78)"><circle cx="18" cy="18" r="3" />
+  <circle cx="6" cy="6" r="3" />
+  <path d="M6 21V9a9 9 0 0 0 9 9" /></g>
+  <g transform="translate(13 13) scale(.45)" stroke-width="2.8"><circle cx="12" cy="12" r="10" />
+  <path d="M8 12h8" /></g>
+</svg>

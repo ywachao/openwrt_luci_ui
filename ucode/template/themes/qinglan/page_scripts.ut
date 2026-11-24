@@ -1,0 +1,40 @@
+{# Qinglan adaptation of Argon 3.1.4 (Apache-2.0). Use Qinglan's menu in the native shell. -#}
+<script>
+	// thanks for Jo-Philipp Wich <jow@openwrt.org>
+	var luciLocation = {{ ctx.path }};
+</script>
+{% if (!is_login): %}
+<script>
+	// OpenClash owns these template-dialog buttons. Its data-tab identifiers
+	// would otherwise cause LuCI to build a second, empty form tab bar.
+	if (document.body.dataset.page?.includes('-openclash')) {
+		for (const group of document.querySelectorAll('#maincontent .oc-sub-box > .oc-tpl-tabs')) {
+			if (group.querySelector(':scope > button.oc-tpl-tab[data-tab]') && !group.querySelector(':scope > [data-tab-title]'))
+				group.setAttribute('data-initialized', 'true');
+		}
+	}
+	// OAF switches these panels with its own tab handler.
+	if (document.body.dataset.page === 'admin-services-oaf-app_record') {
+		for (const list of document.querySelectorAll('#maincontent ul.tab-list')) {
+			if (list.querySelector(':scope > li.tab-item[data-tab]') && !list.querySelector('[data-tab-title]'))
+				list.setAttribute('data-initialized', 'true');
+		}
+	}
+</script>
+<script type="text/javascript">
+	L.require('qinglan-compat');
+	L.require('qinglan-appearance');
+	if ([ 'admin-status', 'admin-status-overview' ].includes(document.body.dataset.page))
+		L.require('qinglan-native-overview');
+	if (document.body.dataset.page === 'admin-system-admin-sshkeys')
+		L.require('qinglan-sshkeys');
+
+	if ([
+		'admin-status-realtime',
+		'admin-status-realtime-load',
+		'admin-status-realtime-bandwidth',
+		'admin-status-realtime-connections'
+	].includes(document.body.dataset.page))
+		L.require('qinglan-graphs');
+</script>
+{% endif %}

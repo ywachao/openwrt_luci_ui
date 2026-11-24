@@ -1,0 +1,423 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+@layer qinglan-controls {
+  /* Plain actions in a third-party form get a neutral starting point. The
+     selector has zero specificity; explicit action variants below own their
+     colors. Leave navigation, compound widget internals and icon-only
+     controls to the component which supplies their sizing and active state. */
+  :where(body.ql-theme form :is(button, input[type="submit"], input[type="reset"], input[type="button"]):not([hidden], .hidden, .oc-hidden, .modal-close, .close, [data-dismiss], [command],
+      [aria-controls], [aria-expanded], [aria-haspopup], [aria-pressed], [popovertarget],
+      [role]:not([role="button"]), [formmethod="dialog"], [class*="-tab"], [class*="-toggle"],
+      [class*="-switch"], [class*="-close"], [class*="-pill"], [class*="-nav"],
+      [class*="icon-"], [class*="-icon"], .dashboard-btn, .view-mode-btn, .class-header,
+      .settings-panel-header, .oc-usage-help-float, .nickname-edit-btn, .online-token-eye,
+      .qd-wrap, .qd-find-step, .oix-pwd-toggle,
+      :has(> :is(svg, img, i):only-child),
+      :is(nav, [role="navigation"], [role="tablist"], [role="listbox"], [role="menu"],
+        .cbi-dropdown, .cbi-dynlist, .cbi-button-group, .cbi-tabmenu, .mode-tabs,
+        .control-group, #mainmenu, #tabmenu, .sidebar) *)) {
+    box-sizing: border-box;
+    min-block-size: var(--qc-height, 36px) !important;
+    max-inline-size: 100%;
+    padding: 4px 12px !important;
+    border: 1px solid var(--qc-border) !important;
+    border-radius: var(--qc-radius, 8px) !important;
+    background-color: var(--qc-surface) !important;
+    color: var(--qc-ink) !important;
+    font: inherit;
+    line-height: 1.3;
+    cursor: pointer;
+    &:focus-visible { outline: 2px solid var(--qc-focus); outline-offset: 2px; }
+    &:is(:disabled, [aria-disabled="true"]) { background-color: var(--qc-soft) !important; color: var(--qc-disabled) !important; cursor: not-allowed; }
+    @media (hover: hover) {
+      &:hover:not(:disabled, [aria-disabled="true"]) { border-color: var(--qc-accent) !important; }
+    }
+  }
+
+  /* Theme only the actionable elements. LuCI's ordinary dropdowns, button-like
+     tabs, navigation triggers and file paths retain their own interaction UI. */
+  body.ql-theme :is(
+    :where(button, input, a):is(.btn, .cbi-button, .btn-primary, .btn-secondary,
+      .btn-danger, .btn-add-time, .btn-remove-time, .btn-edit, .btn-delete,
+      .add-user-btn, .nickname-edit-btn, .nickname-confirm-btn, .oaf-whitelist-add-btn,
+      .oaf-whitelist-delete-btn, .oaf-whitelist-modal-btn, .open-file-browser,
+      .online-fetch-button, .oix-btn, .footer-btn, .config-upload-btn-large,
+      .add-row-btn, .oc-tpl-open, .addr-empty-btn),
+    :where(#view, .cbi-map, .modal, .form-login) :is(input[type="button"], input[type="submit"], input[type="reset"]):not([class], [hidden]),
+    :where(.cbi-page-actions, .button-row, .cbi-section-create, .cbi-section-actions, .modal-footer,
+      .form-actions, .settings-actions, .config-upload-buttons, .cbi-button-group) button:not([class], [role="tab"], [aria-controls]),
+    .cbi-dropdown:is(.btn, .cbi-button),
+    .cbi-dynlist .add-item > .cbi-button-add,
+    .oc button.icon-btn:not(.theme-toggle-btn)
+  ):not(:where([hidden], .hidden, .oc-hidden, [role="tab"], .tab-item, .view-mode-btn, .dashboard-btn, .oc-switch-mode-btn)) {
+    --qc-action-surface: var(--qc-surface);
+    --qc-action-hover: var(--qc-soft);
+    --qc-action-border: var(--qc-border);
+    --qc-action-ink: var(--qc-ink);
+    box-sizing: border-box !important;
+    block-size: auto !important;
+    min-block-size: var(--qc-action-height, var(--qc-height, 36px)) !important;
+    max-inline-size: 100%;
+    padding-block: 4px !important;
+    padding-inline: var(--qc-action-padding, 12px) !important;
+    border: 1px solid var(--qc-action-border) !important;
+    border-radius: var(--qc-radius, 8px) !important;
+    background-color: var(--qc-action-surface) !important;
+    color: var(--qc-action-ink) !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    font-family: inherit !important;
+    font-size: .85rem !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    letter-spacing: normal !important;
+    text-transform: none !important;
+    text-decoration: none !important;
+    text-align: center;
+    vertical-align: middle;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color .12s ease, color .12s ease, border-color .12s ease !important;
+
+    @media (prefers-reduced-motion: reduce) { transition: none !important; }
+
+    &:where(.cbi-button-add, .cbi-button-edit, .cbi-button-action, .cbi-button-positive,
+      .cbi-button-save, .cbi-button-reload, .oaf-whitelist-add-btn, .btn-add-time, .btn-edit, .nickname-edit-btn) {
+      --qc-action-ink: var(--qc-accent);
+    }
+    &:where(.cbi-button-apply, .btn-primary, .upload-btn, .oix-btn-primary,
+      .oaf-whitelist-modal-btn-primary, .config-upload-btn-large, .add-user-btn, .nickname-confirm-btn, #settings-save,
+      .important:not(.cbi-button-negative, .cbi-button-remove, .cbi-button-reset)) {
+      --qc-action-surface: var(--qc-primary);
+      --qc-action-border: var(--qc-primary);
+      --qc-action-ink: var(--qc-on-primary);
+      --qc-action-hover: color-mix(in srgb, var(--qc-primary) 88%, var(--qc-ink));
+    }
+    &:where(.btn-danger, .cbi-button-remove, .cbi-button-negative, .btn-remove-time,
+      .oix-btn-danger, .oaf-whitelist-delete-btn, .user-block-btn, .btn-delete, .data-clean-btn,
+      .cbi-section-remove > button.cbi-button[data-section-id],
+      body[data-page^="admin-services-openclash"] #del_log_button,
+      body[data-page^="admin-services-openclash"] [id^="delete_dashboard_"] > .cbi-button-reset,
+      body[data-page^="admin-services-openclash"] :is(#cbi-openclash-config-flush_dns_cache,
+        #cbi-openclash-config-flush_smart_cache) .cbi-input-reload,
+      body[data-page^="admin-services-openclash"] .footer-btn:has(> svg > use[href="#oc-icon-trash"]),
+      body[data-page^="admin-services-openclash"] #select-popup-footer > .footer-btn:has(> svg > use[href="#oc-icon-history"])) {
+      --qc-action-surface: var(--qc-danger-surface);
+      --qc-action-border: color-mix(in srgb, var(--qc-danger) 45%, var(--qc-border));
+      --qc-action-ink: var(--qc-danger);
+      --qc-action-hover: color-mix(in srgb, var(--qc-danger) 13%, var(--qc-danger-surface));
+    }
+    @media (hover: hover) {
+      &:hover:not(:disabled, [disabled], [aria-disabled="true"], .disabled, .spinning, [aria-busy="true"]) {
+        background-color: var(--qc-action-hover) !important;
+        border-color: color-mix(in srgb, var(--qc-action-ink) 42%, var(--qc-action-border)) !important;
+      }
+    }
+    /* Undo the button face padding from ancestor-heavy theme and plugin rules.
+       LuCI calculates the open dropdown geometry itself. */
+    &.cbi-dropdown {
+      padding: 0 !important;
+      &:not([open]) { block-size: var(--qc-action-height, var(--qc-height, 36px)) !important; }
+    }
+    &:focus-visible {
+      outline: 2px solid var(--qc-focus) !important;
+      outline-offset: 2px !important;
+    }
+    &:active:not(:disabled, [disabled], [aria-disabled="true"], .disabled, .spinning, [aria-busy="true"]) {
+      background-color: var(--qc-action-hover) !important;
+      box-shadow: inset 0 0 0 1px var(--qc-action-border) !important;
+    }
+    &:is(:disabled, [disabled], [aria-disabled="true"], .disabled) {
+      --qc-action-ink: var(--qc-disabled);
+      --qc-action-surface: var(--qc-soft);
+      --qc-action-border: var(--qc-border);
+      opacity: 1 !important;
+      cursor: not-allowed !important;
+    }
+    &:is(.spinning, [aria-busy="true"]) { cursor: progress !important; }
+    &.spinning {
+      /* The LuCI spinner is its own positioned ::before, not a replacement label. */
+      padding-inline-start: calc(var(--spinner-inset, 8px) + var(--spinner-size, 14px) + 6px) !important;
+    }
+  }
+
+  /* Text labels on the native Apply combo belong to the button face. The open
+     list is a separate surface with independently readable normal/selected items. */
+  body.ql-theme .cbi-dropdown:is(.btn, .cbi-button) {
+    padding: 0 !important;
+    justify-content: space-between;
+    align-items: stretch;
+    overflow: visible;
+    & > ul:not(.dropdown) {
+      align-items: center;
+      box-sizing: border-box;
+      min-block-size: 0 !important;
+      block-size: auto !important;
+      min-inline-size: 0;
+      padding: 0 !important;
+      margin-block: 0 !important;
+      margin-inline: var(--qc-action-padding, 12px) !important;
+    }
+    & > ul:not(.dropdown) > li { color: var(--qc-action-ink) !important; }
+    & > .open {
+      box-sizing: border-box;
+      flex: 0 0 var(--qc-compact, 30px) !important;
+      inline-size: var(--qc-compact, 30px) !important;
+      margin: 0;
+      padding: 0 !important;
+      border-inline-start: 1px solid color-mix(in srgb, currentColor 28%, transparent) !important;
+      background-color: transparent !important;
+      color: var(--qc-action-ink) !important;
+    }
+    & > ul.dropdown {
+      box-sizing: border-box;
+      padding: 4px !important;
+      border: 1px solid var(--qc-border) !important;
+      border-radius: var(--qc-radius, 8px) !important;
+      background-color: var(--qc-surface) !important;
+      color: var(--qc-ink) !important;
+      text-align: start;
+    }
+    & > ul.dropdown > li {
+      min-block-size: var(--qc-compact, 30px);
+      padding-inline: 8px !important;
+      border-radius: 4px;
+      color: var(--qc-ink) !important;
+      background-color: var(--qc-surface) !important;
+    }
+    & > ul.dropdown > li:is([selected], :hover, :focus-visible) {
+      color: var(--qc-accent) !important;
+      background-color: var(--qc-soft) !important;
+    }
+  }
+
+  /* Compact only the actual control in a shared group. Keep native item removal,
+     help tooltips, order controls, and input validation tied to their original DOM. */
+  body.ql-theme :is(td, .td, .cbi-title-buttons, .config-upload-header)
+    :is(.btn, .cbi-button, .icon-btn), body.ql-theme :is(.oix-btn-sm, .btn-remove-time) {
+    --qc-action-height: var(--qc-compact, 30px);
+    --qc-action-padding: 8px;
+  }
+  body.ql-theme :is(
+    .cbi-dynlist .add-item > .cbi-button-add,
+    :where(input, button):is(.cbi-button-up, .cbi-button-down),
+    .oc button.icon-btn:not(.theme-toggle-btn),
+    button.nickname-edit-btn:has(> svg),
+    .control-group > button:has(> svg:only-child)
+  ) {
+    --qc-action-height: var(--qc-compact, 30px);
+    --qc-action-padding: 0px;
+    box-sizing: border-box !important;
+    inline-size: var(--qc-compact, 30px) !important;
+    min-inline-size: var(--qc-compact, 30px) !important;
+    block-size: var(--qc-compact, 30px) !important;
+    min-block-size: var(--qc-compact, 30px) !important;
+    padding: 0 !important;
+    vertical-align: middle;
+    text-align: center;
+  }
+  body.ql-theme .cbi-dynlist .add-item > .cbi-button-add {
+    align-content: center;
+    flex: 0 0 var(--qc-compact, 30px);
+  }
+  body.ql-theme .oc button.icon-btn:not(.theme-toggle-btn) > svg { vertical-align: middle; flex-shrink: 0; }
+
+  /* LuCI delegates removal to the .item hit area and its keyboard handler.
+     Its generated × is also used during drag operations; style that existing
+     affordance and let read-only or SSH-key widgets keep their own actions. */
+  body.ql-theme .cbi-dynlist > .item:not(.qinglan-key-item):has(> input[type="hidden"]) {
+    &:focus-visible { outline: 2px solid var(--qc-focus) !important; outline-offset: 2px; }
+    & > span {
+      box-sizing: border-box;
+      block-size: var(--qc-height, 36px) !important;
+      padding-block: 0 !important;
+      line-height: calc(var(--qc-height, 36px) - 2px) !important;
+      border-color: var(--qc-border) !important;
+      border-start-start-radius: var(--qc-radius, 8px) !important;
+      border-end-start-radius: var(--qc-radius, 8px) !important;
+      background-color: var(--qc-surface) !important;
+      color: var(--qc-ink) !important;
+    }
+    &::after {
+      flex-basis: var(--qc-height, 36px) !important;
+      inline-size: var(--qc-height, 36px) !important;
+      block-size: var(--qc-height, 36px) !important;
+      border: 1px solid var(--qc-border) !important;
+      border-inline-start: 0 !important;
+      border-start-end-radius: var(--qc-radius, 8px) !important;
+      border-end-end-radius: var(--qc-radius, 8px) !important;
+      background-color: var(--qc-danger-surface) !important;
+      color: var(--qc-danger) !important;
+    }
+  }
+
+  /* Each independent action has its own complete outline, including after
+     wrapping. Align the group's real items; never position text by baseline
+     guesses or give the adjacent buttons the text field's preferred width. */
+  body.ql-theme :is(.control-group, .cbi-page-actions, .button-row,
+    .modal .right:has(> :is(.btn,.cbi-button)), .cbi-section-actions > div,
+    .config-upload-buttons, .settings-actions, .custom-editor-footer,
+    .oaf-whitelist-modal-buttons, .user-card-actions, .select-popup-footer) {
+    align-items: center !important;
+    gap: var(--qc-group-gap, 6px) !important;
+    min-inline-size: 0;
+    & > :is(button, input[type="button"], input[type="submit"], input[type="reset"],
+      .cbi-dropdown.btn, .cbi-dropdown.cbi-button) {
+      margin-block: 0 !important;
+      margin-inline: 0 !important;
+      align-self: center;
+    }
+  }
+  body.ql-theme :is(.control-group, .cbi-dynlist .add-item, .oc-flex-center, .oc-text-center)
+    > :is(input, select, .cbi-dropdown) { min-inline-size: 0; }
+
+  /* A text field plus a named action (filter/clear, URL/install, etc.) is
+     distinct from a password reveal or dynlist add attached to its own field. */
+  body.ql-theme :is(.control-group, .oc-flex-center, .oc-text-center):has(
+    > :is(input:not([type="hidden"],[type="checkbox"],[type="radio"],[type="submit"],[type="button"]),
+      select, .cbi-dropdown:not(.btn,.cbi-button))
+    + :is(button, input[type="submit"], input[type="button"], .btn, .cbi-button)
+  ) {
+    --qc-action-height: var(--qc-joined-height, var(--qc-height));
+    align-items: center !important;
+    gap: var(--qc-group-gap, 6px) !important;
+    & > :is(input:not([type="submit"],[type="button"]), select, .cbi-dropdown:not(.btn,.cbi-button)) {
+      min-inline-size: 0 !important;
+      flex-shrink: 1 !important;
+      margin-block: 0 !important;
+      margin-inline-end: 0 !important;
+    }
+    & > :is(button, input[type="button"], input[type="submit"], .btn, .cbi-button) {
+      flex: 0 0 auto !important;
+      margin-block: 0 !important;
+      margin-inline-start: 0 !important;
+      block-size: auto !important;
+      min-block-size: var(--qc-joined-height, var(--qc-height)) !important;
+    }
+    & > button.icon-btn:not(.theme-toggle-btn) {
+      inline-size: var(--qc-height) !important;
+      min-inline-size: var(--qc-height) !important;
+      block-size: var(--qc-height) !important;
+    }
+  }
+  /* OpenClash's connection-test panel includes a leading text node and
+     two controls, with an inline 50% float and nowrap. Keep its two-column
+     desktop arrangement, and let a phone devote one row to the pair. */
+  body.ql-theme[data-page^="admin-services-openclash"] .oc-text-center:has(> input[type="text"] + input[type="button"]) {
+    display: inline-flex;
+    align-items: center !important;
+    flex-wrap: wrap;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+    white-space: normal !important;
+    & > input[type="text"] {
+      flex: 1 1 8rem;
+      inline-size: 8rem;
+      min-inline-size: 0;
+    }
+    @media (max-width: 650px) {
+      inline-size: 100% !important;
+      float: none !important;
+    }
+  }
+  /* The optional live theme compatibility class also marks input + ordinary
+     button as joined. Restore the border when that pair has an actual gap. */
+  body.ql-theme .control-group:has(> input + :is(button,.btn,.cbi-button)):not(.add-item):not(:has(> input.cbi-input-password)) {
+    & > input { border-inline-end-width: 1px !important; }
+    & > input + :is(button,.btn,.cbi-button) { border-inline-start-width: 1px !important; }
+  }
+  body.ql-theme :is(.control-group:has(> input.cbi-input-password + button),
+    .cbi-dynlist .add-item:has(> :is(input,.cbi-dropdown) + :is(button,.cbi-button))) {
+    --qc-joined-height: var(--qc-height);
+    --qc-group-gap: 0px;
+    gap: 0 !important;
+    align-items: stretch !important;
+    flex-wrap: nowrap !important;
+    & > :is(input, .cbi-dropdown) {
+      --qc-field-height: var(--qc-joined-height);
+      border-start-end-radius: 0 !important;
+      border-end-end-radius: 0 !important;
+      border-inline-end-width: 0 !important;
+      margin-inline-end: 0 !important;
+    }
+    & > :is(button,.cbi-button) {
+      flex: 0 0 var(--qc-joined-height) !important;
+      inline-size: var(--qc-joined-height) !important;
+      min-inline-size: var(--qc-joined-height) !important;
+      min-block-size: var(--qc-joined-height) !important;
+      block-size: var(--qc-joined-height) !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border-inline-start-width: 1px !important;
+      border-start-start-radius: 0 !important;
+      border-end-start-radius: 0 !important;
+    }
+  }
+  body.ql-theme .cbi-dynlist .add-item:has(> :is(input,.cbi-dropdown) + :is(button,.cbi-button)) {
+    --qc-joined-height: var(--qc-compact);
+    & > .cbi-dropdown:not([multiple],[open]) {
+      min-block-size: var(--qc-joined-height) !important;
+      block-size: var(--qc-joined-height) !important;
+    }
+  }
+  /* LuCI's SSH key list uses a text button where ordinary dynamic lists use a plus icon. */
+  body.ql-theme[data-page="admin-system-admin-sshkeys"] #view .add-item > button.cbi-button {
+    flex: 0 0 auto !important;
+    inline-size: auto !important;
+    min-inline-size: max-content !important;
+    padding-inline: 12px !important;
+  }
+  body.ql-theme :is(.cbi-page-actions, .button-row, .modal .right:has(> :is(.btn,.cbi-button)),
+    .control-group:not(:has(> :is(input:not([type="submit"],[type="button"]),select))),
+    .cbi-section-actions > div, .config-upload-buttons, .oaf-whitelist-modal-buttons) {
+    flex-wrap: wrap !important;
+  }
+  body.ql-theme :is(.cbi-page-actions, .modal .button-row, .modal .right:has(> :is(.btn,.cbi-button)))
+    > :is(button, input[type="button"], input[type="submit"], .btn, .cbi-button) {
+    flex: 0 1 auto !important;
+    min-inline-size: 0 !important;
+    max-inline-size: 100%;
+    inline-size: auto;
+  }
+
+  /* Native file inputs keep the chosen filename, disabled logic and hit target. */
+  body.ql-theme :where(#maincontent, #modal_overlay, .modal) input[type="file"] {
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    color: var(--qc-ink);
+    &::file-selector-button {
+      box-sizing: border-box;
+      min-block-size: var(--qc-height, 36px) !important;
+      margin-inline: 0 8px;
+      padding-inline: 10px !important;
+      border: 1px solid var(--qc-border) !important;
+      border-radius: var(--qc-radius, 8px) !important;
+      background-color: var(--qc-surface) !important;
+      color: var(--qc-ink) !important;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    &:disabled::file-selector-button { color: var(--qc-disabled) !important; background-color: var(--qc-soft) !important; cursor: not-allowed; }
+    &:focus-visible { outline: 2px solid var(--qc-focus) !important; outline-offset: 2px; }
+  }
+
+  /* Unclassified or plugin-owned controls, including icon-only close/reveal
+     actions, keep their intrinsic layout and receive the shared keyboard ring. */
+  body.ql-theme :where(#maincontent, #modal_overlay, .modal, .login-page)
+    :is(button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"]):focus-visible {
+    outline: 2px solid var(--qc-focus) !important;
+    outline-offset: 2px !important;
+  }
+
+  @media (max-width: 650px) {
+    body.ql-theme :is(.cbi-page-actions, .button-row, .cbi-section-actions > div, .config-upload-buttons) {
+      flex-wrap: wrap;
+      row-gap: 5px;
+    }
+    body.ql-theme :is(.cbi-dynlist .add-item, .cbi-dynlist .control-group) > :is(input, .cbi-dropdown) {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+  }
+}

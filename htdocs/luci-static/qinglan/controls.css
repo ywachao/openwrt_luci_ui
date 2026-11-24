@@ -1,0 +1,136 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Shared by login, core views, dialogs and plugins inside the Qinglan shell.
+ * Keep widget sizing along the inline axis with the form or table that owns it.
+ */
+@layer qinglan-controls {
+  body.ql-theme {
+    --qc-height: 36px;
+    --qc-compact: 30px;
+    --qc-radius: 8px;
+    --qc-border: light-dark(#839389, #78867d);
+    --qc-surface: light-dark(#fdfefc, #202725);
+    --qc-soft: light-dark(#edf2ed, #2a3630);
+    --qc-ink: var(--ql-ink);
+    --qc-muted: var(--ql-muted);
+    --qc-accent: var(--ql-accent);
+    --qc-primary: light-dark(#205f49, #a3ddba);
+    --qc-on-primary: light-dark(#fff, #112e20);
+    --qc-danger: light-dark(#963f38, #ffb6a9);
+    --qc-danger-surface: light-dark(#fcf0ed, #3b2a28);
+    --qc-focus: var(--ql-focus);
+    --qc-disabled: light-dark(#66736a, #a3afa7);
+  }
+
+  /* A textarea used for terminal output or an editor's input sink has its own
+     metrics. Dropdown creation, search adornments and the LuCI code editor also
+     own their internal input layout. */
+  body.ql-theme :is(
+    input:not([type]), input:is([type=text],[type=email],[type=url],[type=tel],[type=search],
+      [type=password],[type=number],[type=time],[type=date],[type=datetime-local],[type=month],[type=week]),
+    textarea
+  ):not(:where(
+    .CodeMirror *, .cm-editor *, .ace_editor *, .monaco-editor *, [contenteditable=true] *,
+    .ql-search *, .qd-search *, .cbi-dropdown *, .oc-input-textarea[readonly],
+    #syslog, [id="widget.command-output"], [hidden], [aria-hidden=true], .oc-hidden,
+    .ace_text-input, .inputarea
+  )) {
+    box-sizing: border-box !important;
+    max-inline-size: 100%;
+    padding-block: var(--qc-field-y, 6px) !important;
+    padding-inline: var(--qc-field-start, 11px) var(--qc-field-end, 11px) !important;
+    border: 1px solid var(--qc-field-edge, var(--qc-border)) !important;
+    border-radius: var(--qc-radius) !important;
+    background-color: var(--qc-field-bg, var(--qc-surface)) !important;
+    color: var(--qc-field-fg, var(--qc-ink)) !important;
+    box-shadow: none !important;
+    font: 450 var(--qc-field-size, 14px)/1.45 var(--qc-field-font, var(--ql-sans)) !important;
+    text-shadow: none !important;
+    &:where(input) {
+      block-size: var(--qc-field-height, var(--qc-height)) !important;
+      min-block-size: var(--qc-field-height, var(--qc-height)) !important;
+    }
+    &:where(textarea) {
+      min-block-size: 4.5em;
+      --qc-field-y: 9px;
+      line-height: 1.6 !important;
+    }
+    &:where([type=number],[type=date],[type=time],[type=datetime-local],[inputmode=numeric],[inputmode=decimal]) {
+      font-variant-numeric: tabular-nums;
+    }
+    &::placeholder { color: var(--qc-muted) !important; opacity: .88; }
+    &:hover:where(:enabled:not([readonly])) { --qc-field-edge: var(--qc-accent); }
+    &:focus {
+      --qc-field-edge: var(--qc-focus);
+      outline: 2px solid var(--qc-field-edge) !important;
+      outline-offset: 2px !important;
+    }
+    &:where([readonly]) { --qc-field-bg: var(--qc-soft); }
+    &:is(.cbi-input-invalid, .oix-input-err, [aria-invalid=true], :user-invalid) {
+      --qc-field-edge: var(--qc-danger);
+      --qc-field-bg: var(--qc-danger-surface);
+    }
+    &:disabled {
+      --qc-field-edge: var(--ql-line);
+      --qc-field-bg: var(--qc-soft);
+      --qc-field-fg: var(--qc-disabled);
+      opacity: 1 !important;
+      cursor: not-allowed;
+    }
+  }
+
+  body.ql-theme :is(.ql-search, .qd-search) {
+    border: 1px solid var(--qc-border) !important;
+    border-radius: var(--qc-radius) !important;
+    background-color: var(--qc-surface) !important;
+    &:focus-within { outline: 2px solid var(--qc-focus) !important; outline-offset: 2px; }
+  }
+  body.ql-theme .qr-search { --qc-field-start: 35px; }
+  body.ql-theme :is(.oix-input-has-icon, .online-token-input) { --qc-field-end: 40px; }
+  body.ql-theme .cbi-dynlist .add-item { --qc-field-height: var(--qc-compact); }
+  body.ql-theme .login-page .input-group {
+    --qc-field-start: 40px;
+    --qc-field-height: 44px;
+    --qc-field-size: 16px;
+  }
+  body.ql-theme :where(textarea[data-type=code], #config-editor-textarea, #key-input,
+    [data-name=editlist] textarea, [data-name=key] textarea, textarea[style*="monospace"],
+    textarea[id^="cbid.openclash.config."][wrap=off], textarea[id^="cbid.table."][wrap=off]),
+  body.ql-theme:is([data-page="admin-system-crontab"],[data-page="admin-system-startup"]) #view textarea {
+    --qc-field-font: var(--ql-mono);
+  }
+
+  /* Let the browser own the thumb, date picker, value updates and pointer target. */
+  body.ql-theme input[type=range] {
+    accent-color: var(--qc-accent) !important;
+    max-inline-size: 100%;
+    vertical-align: middle;
+  }
+  body.ql-theme input[type=color] {
+    box-sizing: border-box;
+    min-height: var(--qc-height);
+    padding: 3px;
+    border: 1px solid var(--qc-border) !important;
+    border-radius: var(--qc-radius) !important;
+    background-color: var(--qc-surface) !important;
+  }
+  body.ql-theme input:is([type=color],[type=range]):focus-visible {
+    outline: 2px solid var(--qc-focus) !important;
+    outline-offset: 2px;
+  }
+  @media (forced-colors: active) {
+    body.ql-theme {
+      --qc-border: ButtonText;
+      --qc-surface: Canvas;
+      --qc-ink: CanvasText;
+      --qc-muted: CanvasText;
+      --qc-accent: Highlight;
+      --qc-primary: Highlight;
+      --qc-on-primary: HighlightText;
+      --qc-danger: LinkText;
+      --qc-danger-surface: Canvas;
+      --qc-focus: Highlight;
+      --qc-disabled: GrayText;
+      --qc-soft: Canvas;
+    }
+  }
+}

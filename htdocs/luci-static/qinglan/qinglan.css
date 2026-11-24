@@ -1,0 +1,1072 @@
+/* The theme's palette follows LuCI's browser-local Qinglan appearance setting. */
+:is(body.ql-theme, html.ql-theme body) {
+  --ql-bg: light-dark(#f6f7f4, #121b19);
+  --ql-paper: light-dark(#ffffff, #1a2421);
+  --ql-rail: light-dark(#fcfdfb, #16201c);
+  --ql-soft: light-dark(#eef2ed, #27352e);
+  --ql-line: light-dark(#dde3dd, #35453e);
+  --ql-rule: light-dark(#e9eee8, #2e3c34);
+  --ql-strong-line: light-dark(#abbcaf, #657d6d);
+  --ql-ink: light-dark(#182925, #e6eee9);
+  --ql-muted: light-dark(#566963, #b1beb7);
+  --ql-accent: light-dark(#116653, #a0dfb9);
+  --ql-tint: light-dark(#dfefe7, #244335);
+  --ql-action: light-dark(#17604d, #28624d);
+  --ql-on-action: #f5fcf6;
+  --ql-danger: light-dark(#913d37, #ffb8ab);
+  --ql-danger-fill: light-dark(#9a453d, #873f38);
+  --ql-warn: light-dark(#775719, #e6cb90);
+  --ql-focus: light-dark(#337b62, #96d9b2);
+  --ql-sans: Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ql-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ql-gutter: clamp(22px, 3.7vw, 60px);
+  --ql-page-top: clamp(24px, 2.6vw, 41px);
+  --ql-rail-width: 216px;
+
+  --font-family-sans-serif: var(--ql-sans);
+  --background-color: var(--ql-bg);
+  --main-bg: var(--ql-bg);
+  --surface-color: var(--ql-paper);
+  --surface-raised: var(--ql-paper);
+  --surface-panel: var(--ql-paper);
+  --surface-inset: var(--ql-bg);
+  --surface-muted: var(--ql-soft);
+  --surface-active: var(--ql-tint);
+  --surface-contrast: var(--ql-soft);
+  --text-color: var(--ql-ink);
+  --text-strong: var(--ql-ink);
+  --control-text: var(--ql-ink);
+  --muted-text: var(--ql-muted);
+  --soft-text: var(--ql-muted);
+  --placeholder-color: var(--ql-muted);
+  --link-color: var(--ql-accent);
+  --help-text: var(--ql-accent);
+  --primary: var(--ql-action);
+  --control-focus: var(--ql-focus);
+  --focus-ring: var(--ql-focus);
+  --text-on-accent: var(--ql-on-action);
+  --accent-text: var(--ql-on-action);
+  --accent-shadow-color: transparent;
+  --input-bg: var(--ql-paper);
+  --select-bg: var(--ql-paper);
+  --border-color: var(--ql-line);
+  --border-subtle: var(--ql-rule);
+  --border-muted: var(--ql-rule);
+  --border-strong: var(--ql-strong-line);
+  --control-border: var(--ql-strong-line);
+  --control-subtle-border: var(--ql-line);
+  --separator-color: var(--ql-rule);
+  --table-border: 1px solid var(--ql-rule);
+  --row-alt: var(--ql-bg);
+  --tab-color: var(--ql-accent);
+  --tab-inactive-color: var(--ql-muted);
+  --tab-item-bg: var(--ql-soft);
+  --dropdown-selected-bg: var(--ql-tint);
+  --dropdown-selected-text: var(--ql-accent);
+  --dropdown-hover-bg: var(--ql-soft);
+  --dropdown-text: var(--ql-ink);
+  --progress-bg: var(--ql-soft);
+  --progress-fill: light-dark(#70a285, #8dc4a0);
+  --neutral-button-bg: var(--ql-soft);
+  --plain-button-bg: var(--ql-soft);
+  --plain-button-text: var(--ql-ink);
+  --neutral-action-bg: var(--ql-soft);
+  --neutral-action-text: var(--ql-ink);
+  --action-muted-solid: var(--ql-muted);
+  --positive-bg: var(--ql-action);
+  --negative-bg: var(--ql-danger-fill);
+  --danger-bg: var(--ql-danger-fill);
+  --success-bg: var(--ql-action);
+  --success-action-bg: var(--ql-action);
+  --success-action-border: var(--ql-action);
+  --error-text: var(--ql-danger);
+  --badge-bg: var(--ql-soft);
+  --status-neutral-bg: light-dark(#4d6258, #42574d);
+  --radius-card: 14px;
+  --radius-panel: 10px;
+  --radius-control: 7px;
+  --section-shadow: 0 2px 4px rgb(36 55 43 / 2%);
+  --sidebar-shadow: none;
+  --button-hover-shadow: none;
+  --control-focus-shadow: 0 0 0 2px color-mix(in srgb, var(--ql-focus) 26%, transparent);
+  --dropdown-shadow: 0 6px 24px rgb(21 39 29 / 14%);
+  background: var(--ql-bg);
+  color: var(--ql-ink);
+  font-family: var(--ql-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The rail and the main column use their existing scrolling elements.
+   A collapsed menu never adds another scroll container to the content. */
+.ql-theme #mainmenu.main-left {
+  --sidebar-width: var(--ql-rail-width);
+  box-sizing: border-box;
+  border-inline-end: 1px solid var(--ql-line);
+  background: var(--ql-rail);
+  color: var(--ql-ink);
+  box-shadow: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ql-strong-line) transparent;
+}
+
+.ql-theme #mainmenu > .sidenav-header:has(.ql-brand) {
+  padding: 30px 20px 20px;
+  text-align: start;
+}
+
+.ql-theme #mainmenu .ql-brand,
+.ql-theme .main-right > header .flex1 .brand.ql-brand {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  padding: 2px 0;
+  color: var(--ql-ink);
+  font: 720 25px/1.15 var(--ql-sans);
+  letter-spacing: -.065em;
+  text-align: start;
+  text-decoration: none;
+}
+
+.ql-theme #mainmenu .ql-brand:has(.ql-brand-symbol)::before {
+  content: none;
+  display: none;
+}
+
+body.ql-theme:has(#view.ov-overview) #mainmenu .sidenav-header .brand.ql-brand:has(.ql-brand-symbol)::before {
+  content: none;
+  display: none;
+}
+
+.ql-theme .ql-brand-symbol {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 9px;
+  color: #abebbd;
+  background: #173c30;
+}
+
+.ql-theme .ql-brand-symbol svg { width: 21px; height: 21px; }
+
+.ql-theme .ql-brand-symbol:empty {
+  background: linear-gradient(#abebbd, #abebbd) 9px 18px/4px 8px no-repeat,
+    linear-gradient(#abebbd, #abebbd) 15px 12px/4px 14px no-repeat,
+    linear-gradient(#abebbd, #abebbd) 21px 7px/4px 19px no-repeat, #173c30;
+}
+
+.ql-theme #mainmenu .ql-navigation {
+  box-sizing: border-box;
+  width: 100%;
+  font: 500 14px/1.45 var(--ql-sans);
+  padding: 6px 14px 24px;
+}
+
+.ql-theme #mainmenu :is(.ql-navigation, .ql-links) ul,
+.ql-theme #mainmenu :is(ul.ql-links, ul.ql-navigation) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ql-theme #mainmenu .ql-group {
+  min-width: 0;
+  margin: 0 0 17px;
+}
+
+.ql-theme #mainmenu .ql-group-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  min-height: 29px;
+  margin: 0 0 3px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ql-muted);
+  font: 620 12px/1.45 var(--ql-sans);
+  text-align: start;
+}
+
+.ql-theme #mainmenu button.ql-group-title,
+.ql-theme #mainmenu summary.ql-group-title {
+  cursor: pointer;
+}
+
+.ql-theme #mainmenu button.ql-group-title:hover,
+.ql-theme #mainmenu summary.ql-group-title:hover {
+  background: var(--ql-soft);
+  color: var(--ql-ink);
+}
+
+.ql-theme #mainmenu .ql-links {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.ql-theme #mainmenu .ql-links[hidden] { display: none; }
+
+.ql-theme #mainmenu a.ql-link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 8px 11px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--ql-muted);
+  font: 520 14px/1.4 var(--ql-sans);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.ql-theme #mainmenu .ql-label { min-width: 0; }
+.ql-theme #mainmenu .ql-link:hover { background: var(--ql-soft); color: var(--ql-ink); }
+
+.ql-theme #mainmenu .ql-link:is([aria-current="page"], .is-active),
+.ql-theme #mainmenu .is-active > .ql-link {
+  background: var(--ql-tint);
+  color: var(--ql-accent);
+  font-weight: 680;
+}
+
+.ql-theme :is(.ql-icon, .ql-toggle > svg) {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  line-height: 1;
+}
+
+.ql-theme .ql-icon svg,
+.ql-theme svg.ql-icon,
+.ql-theme .ql-toggle > svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  pointer-events: none;
+}
+
+.ql-theme #mainmenu .ql-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0 0 19px;
+  padding: 0 9px;
+  border: 1px solid var(--ql-line);
+  border-radius: 8px;
+  background: var(--ql-paper);
+  color: var(--ql-muted);
+}
+
+.ql-theme #mainmenu .ql-search input {
+  box-sizing: border-box;
+  width: 0;
+  flex: 1 1 auto;
+  height: 36px;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 5px 0;
+  box-shadow: none;
+  color: var(--ql-ink);
+  font: 500 13px/1.4 var(--ql-sans);
+}
+
+.ql-theme #mainmenu .ql-search:focus-within {
+  outline: 2px solid var(--ql-focus);
+  outline-offset: 1px;
+}
+.ql-theme #mainmenu .ql-search input:focus { outline: 0; box-shadow: none; }
+.ql-theme #mainmenu .ql-search .ql-icon { width: 15px; height: 15px; }
+.ql-theme #mainmenu .ql-search kbd {
+  flex: 0 0 auto;
+  padding: 1px 4px;
+  border: 1px solid var(--ql-line);
+  border-radius: 4px;
+  background: var(--ql-bg);
+  color: var(--ql-muted);
+  font: 11px/1.25 var(--ql-mono);
+}
+.ql-theme #mainmenu .ql-more { margin-top: 7px; border-block-start: 1px solid var(--ql-line); }
+.ql-theme #mainmenu .ql-more > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 39px;
+  padding: 4px 10px;
+  color: var(--ql-muted);
+  font: 550 12px/1.5 var(--ql-sans);
+  list-style: none;
+  cursor: pointer;
+}
+.ql-theme #mainmenu .ql-more > summary::-webkit-details-marker { display: none; }
+.ql-theme #mainmenu .ql-more > summary:not(:has(svg, .ql-icon))::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-inline-start: auto;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.ql-theme #mainmenu .ql-more[open] > summary:not(:has(svg, .ql-icon))::after { transform: rotate(225deg); }
+.ql-theme #mainmenu .ql-empty {
+  margin: 10px 0;
+  padding: 7px 10px;
+  color: var(--ql-muted);
+  font: 500 13px/1.5 var(--ql-sans);
+}
+.ql-theme #mainmenu .ql-navigation [hidden] { display: none !important; }
+
+/* Native header actions, indicators and the appearance popup stay in place. */
+.ql-theme .main-right { background: var(--ql-bg); }
+.ql-theme .main-right > header.bg-primary {
+  border-block-end: 1px solid var(--ql-line);
+  background: var(--ql-bg);
+  color: var(--ql-ink);
+}
+.ql-theme .main-right > header.bg-primary::after { content: none; }
+.ql-theme .main-right > header.bg-primary > .fill { padding: 0; }
+
+.ql-theme .main-right > header.bg-primary .fill > .container {
+  box-sizing: border-box;
+  min-height: 63px;
+  gap: 8px 14px;
+  padding: 5px var(--ql-gutter);
+}
+
+.ql-theme .main-right > header .flex1 { min-width: 0; }
+.ql-theme .main-right > header .header-actions { flex: 0 1 auto; gap: 9px; }
+.ql-theme .main-right > header .status { gap: 4px; }
+
+.ql-theme .main-right > header .ql-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  color: var(--ql-muted);
+  font: 500 13px/1.45 var(--ql-sans);
+  overflow-wrap: anywhere;
+}
+
+.ql-theme .ql-breadcrumb a { color: inherit; text-decoration: none; }
+.ql-theme .ql-breadcrumb a:hover { color: var(--ql-accent); text-decoration: underline; }
+.ql-theme .ql-breadcrumb :is(strong, [aria-current="page"]) { color: var(--ql-ink); font-weight: 650; }
+.ql-theme .ql-breadcrumb ~ .ov-crumb { display: none; }
+body.ql-theme:has(#view.ov-overview) .ql-breadcrumb ~ .ov-crumb { display: none; }
+
+.ql-theme .main-right > header .flex1 > .showSide.ql-toggle {
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 5px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ql-ink);
+  cursor: pointer;
+}
+
+.ql-theme .main-right > header .ql-toggle:has(svg)::before { content: none; }
+.ql-theme .main-right > header #qinglan-appearance .qinglan-appearance-trigger {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--ql-line);
+  background: var(--ql-paper);
+  color: var(--ql-ink);
+}
+.ql-theme .main-right > header #qinglan-appearance .qinglan-appearance-panel {
+  border-radius: 10px;
+  box-shadow: var(--dropdown-shadow);
+}
+
+.ql-theme .main-right > #maincontent > .container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1540px;
+  margin: 0 auto;
+  padding: var(--ql-page-top) var(--ql-gutter) 36px;
+}
+
+.ql-theme #maincontent > .container > h2[name="content"],
+.ql-theme .cbi-map > h2:first-child {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ql-ink);
+  box-shadow: none;
+  font: 700 clamp(26px, 2.5vw, 38px)/1.24 var(--ql-sans);
+  letter-spacing: -.045em;
+}
+
+.ql-theme .cbi-map-descr,
+.ql-theme .cbi-section-descr,
+.ql-theme .cbi-value-description {
+  color: var(--ql-muted);
+  line-height: 1.6;
+}
+
+.ql-theme .cbi-section:not(.ov-card),
+.ql-theme .cbi-section-error {
+  box-sizing: border-box;
+  min-width: 0;
+  border: 1px solid var(--ql-line);
+  border-radius: 14px;
+  background: var(--ql-paper);
+  box-shadow: var(--section-shadow);
+}
+
+.ql-theme .cbi-section .cbi-section,
+.ql-theme .cbi-modal .cbi-section {
+  border: 0;
+  box-shadow: none;
+}
+
+.ql-theme .cbi-section:not(.ov-card) > :is(h3, .cbi-title > h3),
+.ql-theme .cbi-section:not(.ov-card) > .cbi-title > h3 {
+  background: var(--ql-paper);
+  color: var(--ql-ink);
+  font-family: var(--ql-sans);
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.ql-theme .cbi-value-title {
+  color: var(--ql-ink);
+  font-weight: 570;
+}
+
+.ql-theme :is(.cbi-value-field, .cbi-value, .cbi-page-actions, .modal) :is(input, select, textarea, button) {
+  font-family: inherit;
+}
+
+.ql-theme :is(input, select, textarea):focus-visible,
+.ql-theme :is(button, summary, a[href], [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--ql-focus);
+  outline-offset: 2px;
+}
+
+.ql-theme input:is([type="checkbox"], [type="radio"]) { accent-color: var(--ql-action); }
+
+.ql-theme .cbi-page-actions {
+  align-items: center;
+  gap: 7px;
+  margin-block-start: 5px;
+}
+
+.ql-theme :is(.cbi-button, .btn) {
+  border-radius: 7px;
+  font-family: var(--ql-sans);
+  box-shadow: none;
+}
+
+.ql-theme :is(.cbi-button-apply, .cbi-button-save, .cbi-button-positive) {
+  font-weight: 600;
+}
+
+.ql-theme .cbi-page-actions :is(.cbi-button, .btn):hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.ql-theme :is(.tabs, .cbi-tabmenu) {
+  gap: 4px;
+  box-shadow: none;
+}
+
+.ql-theme .tabs {
+  padding: 4px;
+  border: 1px solid var(--ql-line);
+  border-radius: 10px;
+  background: var(--ql-paper);
+}
+
+.ql-theme .tabs > li,
+.ql-theme .cbi-tabmenu > li {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.ql-theme :is(.tabs, .cbi-tabmenu) > li > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 5px 11px;
+  border-radius: 6px;
+  box-sizing: border-box;
+  color: var(--ql-muted);
+  font-weight: 530;
+}
+
+.ql-theme :is(.tabs > .active, .cbi-tabmenu > .cbi-tab) > a {
+  background: var(--ql-tint);
+  color: var(--ql-accent);
+  font-weight: 650;
+}
+
+.ql-theme :is(.tabs, .cbi-tabmenu) > li > a:hover {
+  background: var(--ql-soft);
+  color: var(--ql-ink);
+}
+
+.ql-theme .table .th {
+  background: var(--ql-soft);
+  color: var(--ql-muted);
+  font-family: var(--ql-sans);
+  font-weight: 620;
+}
+
+.ql-theme .table .td { color: var(--ql-ink); }
+.ql-theme .table .td.left { text-align: start; }
+.ql-theme .cbi-progressbar { font-variant-numeric: tabular-nums; }
+.ql-theme .modal:not(.alert-message) { background-color: var(--ql-paper); color: var(--ql-ink); }
+.ql-theme .modal > h4 { color: var(--ql-ink); }
+.ql-theme :is(.alert-message, .notice) { border-radius: 9px; }
+
+.ql-theme #maincontent > footer {
+  box-sizing: border-box;
+  width: calc(100% - 2 * var(--ql-gutter));
+  max-width: calc(1540px - 2 * var(--ql-gutter));
+  margin: auto auto 0;
+  padding: 16px 0 20px;
+  border-block-start: 1px solid var(--ql-line);
+  color: var(--ql-muted);
+  font: 450 12px/1.6 var(--ql-sans);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.ql-theme #maincontent > footer a { color: var(--ql-muted); }
+.ql-theme #maincontent > footer a:hover { color: var(--ql-accent); }
+
+/* OAF's Lua pages own their card/list visibility and horizontal table scroll.
+   Change their colors only, including the toolbar buttons and native dialogs. */
+body.ql-theme[data-page^="admin-services-oaf"] :is(.fwx-form-card, .user-card, .common-modal-content) {
+  border-color: var(--ql-line);
+  background-color: var(--ql-paper);
+  color: var(--ql-ink);
+}
+
+body.ql-theme[data-page^="admin-services-oaf"] :is(.form-desc, .user-card-subtitle, .user-card-label) {
+  color: var(--ql-muted);
+}
+
+body.ql-theme[data-page^="admin-services-oaf"] :is(.user-card-title, .user-card-value, .form-title) {
+  color: var(--ql-ink);
+}
+
+body.ql-theme[data-page^="admin-services-oaf"] :is(.common-table th, .user-table-wrapper th) {
+  background-color: var(--ql-soft);
+  color: var(--ql-muted);
+}
+
+body.ql-theme[data-page^="admin-services-oaf"] :is(.common-table th, .common-table td) { border-color: var(--ql-rule); }
+body.ql-theme[data-page^="admin-services-oaf"] .view-mode-btn { color: var(--ql-muted); }
+body.ql-theme[data-page^="admin-services-oaf"] .view-mode-btn.is-active {
+  border-color: var(--ql-strong-line);
+  background-color: var(--ql-tint);
+  color: var(--ql-accent);
+}
+
+body.ql-theme[data-page^="admin-services-oaf"] input:checked + .slider { background-color: var(--ql-action); }
+
+/* Authentication shares the dashboard palette and stays in the normal document
+   flow when an authenticator supplies a challenge, long prompt or extra fields. */
+body.ql-login {
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.ql-login .login-page[data-login-style="centered"] {
+  padding: clamp(20px, 6vw, 64px);
+  background: var(--ql-bg);
+}
+
+.ql-login .login-page[data-login-style="centered"] > .login-container {
+  width: min(100%, 410px);
+  margin: auto;
+  padding: clamp(24px, 5.5vw, 40px);
+  border: 1px solid var(--ql-line);
+  border-radius: 18px;
+  background: var(--ql-paper);
+  box-shadow: 0 8px 32px rgb(20 45 34 / 6%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.ql-login .login-page .login-form > .brand {
+  justify-content: flex-start;
+  gap: 13px;
+  min-width: 0;
+  margin: 0 0 28px;
+  padding: 0;
+  border: 0;
+  color: var(--ql-ink);
+  font: 700 clamp(23px, 5vw, 30px)/1.16 var(--ql-sans);
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+
+.ql-login .login-form > .brand::before {
+  content: "";
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: linear-gradient(#abebbd, #abebbd) 9px 23px/5px 11px no-repeat,
+    linear-gradient(#abebbd, #abebbd) 18px 16px/5px 18px no-repeat,
+    linear-gradient(#abebbd, #abebbd) 27px 8px/5px 26px no-repeat, #173c30;
+}
+
+.ql-login .login-page .login-form > .form-login {
+  gap: 22px;
+  padding: 0;
+}
+
+.ql-login .login-page .form-login .input-container { gap: 17px; }
+
+.ql-login .login-page .form-login .input-group > label[for] {
+  position: static !important;
+  display: block;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 0 7px !important;
+  overflow: visible !important;
+  clip: auto !important;
+  clip-path: none !important;
+  white-space: normal !important;
+  color: var(--ql-muted);
+  font: 600 13px/1.4 var(--ql-sans);
+}
+
+.ql-login .login-page .form-login .input-group::before {
+  top: auto;
+  bottom: 13px;
+  inset-inline-start: 13px;
+  width: 18px;
+  height: 18px;
+  translate: none;
+  background-color: var(--ql-muted);
+}
+
+.ql-login .login-page .form-login .input-group > input:not([type="hidden"]) {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  padding-inline-start: 40px;
+  border: 1px solid var(--ql-strong-line);
+  border-radius: 8px;
+  background: var(--ql-rail);
+  box-shadow: none;
+  color: var(--ql-ink);
+  font: 400 16px/1.45 var(--ql-sans);
+}
+
+.ql-login .login-page .form-login .input-group > input:focus {
+  border-color: var(--ql-focus);
+  outline: 2px solid var(--ql-focus);
+  outline-offset: 2px;
+}
+
+.ql-login .form-login .input-group > .border,
+.ql-login .form-login .input-group > input[type="hidden"],
+.ql-login .form-login .input-group:has(> input[type="hidden"]) { display: none; }
+
+.ql-login .login-page .form-login .cbi-button-apply {
+  min-height: 46px;
+  margin: 3px 0 0;
+  border-radius: 8px;
+  background-color: var(--ql-action) !important;
+  color: var(--ql-on-action);
+  font: 650 15px/1.45 var(--ql-sans);
+  letter-spacing: .015em;
+}
+
+.ql-login .login-form .auth-plugin :is(img, video, canvas, iframe) { max-width: 100%; }
+
+@media (max-width: 1050px) {
+  :is(body.ql-theme, html.ql-theme body) { --ql-gutter: 24px; --ql-rail-width: 192px; }
+}
+
+@media (max-width: 768px) {
+  :is(body.ql-theme, html.ql-theme body) {
+    --ql-gutter: 18px;
+    --ql-page-top: 22px;
+    --ql-rail-width: min(266px, 84vw);
+  }
+
+  .ql-theme #mainmenu.main-left {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 110;
+    width: var(--ql-rail-width);
+    max-width: 100vw;
+    height: 100%;
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: translateX(-102%);
+    visibility: hidden;
+  }
+
+  [dir="rtl"] .ql-theme #mainmenu.main-left,
+  [dir="rtl"].ql-theme #mainmenu.main-left { transform: translateX(102%); }
+
+  html.ql-menu-open .ql-theme #mainmenu.main-left,
+  html.ql-theme.ql-menu-open #mainmenu.main-left {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .ql-theme #mainmenu > .sidenav-header,
+  .ql-theme #mainmenu > .ql-navigation { width: 100%; }
+
+  .ql-theme #mainmenu > .sidenav-header:has(.ql-brand) { padding: 22px 20px 14px; }
+  .ql-theme .main-right > header.bg-primary .fill > .container { min-height: 54px; }
+  .ql-theme .main-right > header .flex1 { flex: 1 1 110px; gap: 8px; }
+  .ql-theme .main-right > header .ql-toggle { display: inline-flex; }
+  .ql-theme .main-right > header .ql-breadcrumb { gap: 5px; font-size: 12px; }
+  .ql-theme .main-right > header .ql-breadcrumb > :last-child { overflow-wrap: anywhere; }
+  .ql-theme .main-right > header .header-actions { flex: 0 1 auto; max-width: 100%; }
+
+  .ql-theme .ql-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 98;
+    width: auto;
+    height: auto;
+    background: rgb(12 26 17 / 37%);
+    cursor: pointer;
+  }
+
+  html.ql-menu-open .ql-theme .ql-scrim,
+  html.ql-theme.ql-menu-open .ql-scrim { display: block; }
+
+  html.ql-menu-open .ql-theme .main-right,
+  html.ql-theme.ql-menu-open .main-right { overflow-y: hidden; }
+
+  .ql-theme .cbi-page-actions { justify-content: flex-start; }
+}
+
+@media (max-width: 480px) {
+  :is(body.ql-theme, html.ql-theme body) { --ql-gutter: 15px; }
+  .ql-theme #mainmenu .ql-link { min-height: 41px; }
+  .ql-theme .main-right > header .header-actions { gap: 5px; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (max-width: 768px) {
+  .ql-theme #mainmenu.main-left { transition: transform .18s ease-out; }
+}
+
+@media (forced-colors: active) {
+  .ql-theme #mainmenu .ql-link[aria-current="page"],
+  .ql-theme :is(.tabs > .active, .cbi-tabmenu > .cbi-tab) > a { outline: 1px solid Highlight; }
+  .ql-theme .ql-brand-symbol { border: 1px solid CanvasText; }
+}
+
+/* LuCI's network and DHCP views share top-level page selectors. Keep lease
+   tables full width; a second, local navigation serves the service settings. */
+.ql-theme :is(#cbi-dhcp, #cbi-network) > .cbi-tabmenu {
+  align-self: flex-start;
+  box-sizing: border-box;
+  max-width: 100%;
+  width: max-content;
+  padding: 4px;
+  border: 1px solid var(--ql-line);
+  border-radius: 10px;
+  background: var(--ql-paper);
+  scrollbar-width: thin;
+}
+
+.ql-theme :is(#cbi-dhcp, #cbi-network) > .cbi-tabmenu > li > a {
+  padding-inline: 15px;
+}
+
+.ql-theme #mainmenu .ql-path-hint {
+  display: block;
+  margin-top: 2px;
+  color: var(--ql-muted);
+  font: 440 11px/1.35 var(--ql-sans);
+}
+
+.ql-theme #mainmenu .ql-logout {
+  margin-top: 12px;
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--ql-line);
+}
+
+.ql-theme .cbi-page-actions .cbi-button-reset {
+  border: 1px solid var(--ql-line);
+  background: var(--ql-paper);
+  color: var(--ql-muted);
+}
+
+.ql-theme .cbi-page-actions .cbi-button-save {
+  --button-bg: var(--ql-tint);
+  --accent-text: var(--ql-accent);
+}
+
+.ql-theme .cbi-section > .cbi-section-node:last-child:has(> .cbi-value:last-child) {
+  padding-block-end: var(--section-inset);
+}
+
+/* The device column remains in view while OAF scrolls its original table.
+   The mobile data cells and card/list display continue to follow OAF itself. */
+body.ql-theme[data-page="admin-services-oaf-users-list"] #user_status_table .user-col-device {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  border-inline-end: 1px solid var(--ql-line);
+  background-color: var(--ql-paper);
+}
+
+body.ql-theme[data-page="admin-services-oaf-users-list"] #user_status_table th.user-col-device {
+  z-index: 2;
+  background-color: var(--ql-soft);
+}
+
+body.ql-theme[data-page="admin-services-oaf-users-list"] #user_status_table :is(.user-col-up-rate, .user-col-down-rate, .user-col-ip),
+body.ql-theme[data-page="admin-services-oaf-users-list"] .user-device-mac {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 1153px) {
+  .ql-theme #cbi-system-system:has(> .cbi-tabmenu + .cbi-section-node-tabbed),
+  .ql-theme :is(#cbi-dhcp-dnsmasq, #cbi-dhcp-odhcpd)[data-tab-active="true"] {
+    /* LuCI marks only the active map panel display:inherit !important. */
+    display: grid !important;
+    grid-template-columns: clamp(132px, 12vw, 168px) minmax(0, 1fr);
+    align-items: start;
+    column-gap: 0;
+    row-gap: 0;
+    --form-label-width: clamp(110px, 11.5vw, 170px);
+    --form-label-padding: 14px;
+  }
+
+  .ql-theme #cbi-system-system > h3 {
+    grid-column: 1 / -1;
+    padding: 17px 20px;
+    border-block-end: 1px solid var(--ql-line);
+  }
+
+  .ql-theme :is(#cbi-system-system, #cbi-dhcp-dnsmasq, #cbi-dhcp-odhcpd) > .cbi-tabmenu {
+    grid-column: 1;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 3px;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 13px 8px;
+    overflow: visible;
+    border-inline-end: 1px solid var(--ql-line);
+    border-end-start-radius: 13px;
+    background: var(--ql-rail);
+  }
+
+  .ql-theme :is(#cbi-system-system, #cbi-dhcp-dnsmasq, #cbi-dhcp-odhcpd) > .cbi-tabmenu > li {
+    min-width: 0;
+    flex: 0 0 auto;
+    border: 0;
+    background: transparent;
+  }
+
+  .ql-theme :is(#cbi-system-system, #cbi-dhcp-dnsmasq, #cbi-dhcp-odhcpd) > .cbi-tabmenu > li > a {
+    display: flex;
+    width: 100%;
+    padding: 8px 11px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .ql-theme :is(#cbi-system-system, #cbi-dhcp-dnsmasq, #cbi-dhcp-odhcpd) > .cbi-section-node-tabbed,
+  .ql-theme :is(#cbi-dhcp-dnsmasq, #cbi-dhcp-odhcpd) > .cbi-section-create {
+    min-width: 0;
+    grid-column: 2;
+  }
+
+  .ql-theme :is(#cbi-system-system, #cbi-dhcp-dnsmasq, #cbi-dhcp-odhcpd) > .cbi-section-node-tabbed > [data-tab-active="true"] {
+    padding: 20px;
+    background: var(--ql-paper);
+  }
+
+  .ql-theme :is(#cbi-system-system, #cbi-dhcp-dnsmasq, #cbi-dhcp-odhcpd) > .cbi-section-node-tabbed > [data-tab-active="true"] > .cbi-value {
+    padding: 0;
+  }
+
+  .ql-theme :is(#cbi-system-system, #cbi-dhcp-dnsmasq, #cbi-dhcp-odhcpd) > .cbi-section-node-tabbed > [data-tab-active="true"] > .cbi-value > .cbi-value-title {
+    text-align: start;
+  }
+
+  /* This native interface table has three authored cells per row: identity,
+     status and actions. Device inventories on the next tab keep their table. */
+  .ql-theme #cbi-network-interface > .cbi-section-table,
+  .ql-theme #cbi-network-interface > .cbi-section-table > .cbi-section-tbody {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  .ql-theme #cbi-network-interface .cbi-section-table-row:has(> [data-name="_ifacebox"] + [data-name="_ifacestat"]) {
+    display: grid;
+    grid-template-columns: minmax(140px, .7fr) minmax(180px, 1.3fr) minmax(160px, 1fr);
+    gap: 10px 18px;
+    align-items: center;
+    padding: 14px 20px;
+    border-top: 1px solid var(--ql-rule);
+  }
+
+  .ql-theme #cbi-network-interface .cbi-section-table-row > :is([data-name="_ifacebox"], [data-name="_ifacestat"], .cbi-section-actions) {
+    display: block;
+    min-width: 0;
+    width: auto !important;
+    border: 0;
+    padding: 0;
+    text-align: start;
+  }
+
+  .ql-theme #cbi-network-interface .cbi-section-actions > div {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 100%;
+  }
+}
+
+.ql-theme #maincontent > .container > h1.ql-page-title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ql-ink);
+  font: 700 clamp(32px, 2.55vw, 38px)/1.2 var(--ql-sans);
+  letter-spacing: -.045em;
+}
+
+/* A few LuCI views supply their title only after their first RPC. Prefer the
+   view's own page heading after it arrives; section and table headings remain. */
+@supports selector(:has(*)) {
+  .ql-theme[data-page="admin-system-admin-sshkeys"] #maincontent > .container:has(> #view > div > h2:first-child:not(:empty)) > .ql-page-title,
+  .ql-theme #maincontent > .container:has(> h2[name="content"]:not(:empty)) > .ql-page-title,
+  .ql-theme #maincontent > .container:has(> #view > .cbi-map > h2:not(:empty)) > .ql-page-title,
+  .ql-theme #maincontent > .container:has(> #view > h2:not(:empty)) > .ql-page-title {
+    display: none;
+  }
+}
+
+.ql-theme #mainmenu .ql-more > summary > .ql-icon {
+  margin-inline-start: auto;
+  width: 15px;
+  height: 15px;
+}
+
+.ql-theme #mainmenu .ql-more[open] > summary > .ql-icon {
+  transform: rotate(180deg);
+}
+
+.ql-theme #mainmenu .ql-logout { margin-block-end: 5px; }
+
+@media (max-width: 768px) {
+  .ql-theme #maincontent > .container > h1.ql-page-title {
+    font-size: clamp(26px, 5.5vw, 30px);
+  }
+}
+
+/* OAF assigns the name and online marker to the same wrapper as its icon.
+   Put that icon (or fallback initial) and its actual name on a single chip. */
+body.ql-theme[data-page="admin-services-oaf-users-list"] #user_status_table td.user-col-apps {
+  white-space: normal !important;
+}
+
+body.ql-theme[data-page="admin-services-oaf-users-list"] #user_status_cards .user-card-apps-icons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+}
+
+body.ql-theme[data-page="admin-services-oaf-users-list"]
+:is(#user_status_table td.user-col-apps, #user_status_cards .user-card-apps-icons) > .user-app-icon-wrap[title]:not([title=""]) {
+  /* OAF sets the stand-alone 20px icon dimensions/display inline. */
+  display: inline-grid !important;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: center;
+  width: max-content !important;
+  max-width: 7.25rem;
+  height: 20px !important;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 5px;
+  box-shadow: none !important;
+  line-height: 20px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+body.ql-theme[data-page="admin-services-oaf-users-list"] #user_status_table td.user-col-apps > .user-app-icon-wrap[title] {
+  margin: 2px 4px 2px 0 !important;
+}
+
+body.ql-theme[data-page="admin-services-oaf-users-list"] #user_status_cards .user-card-apps-icons > .user-app-icon-wrap[title] {
+  margin: 0 !important;
+}
+
+body.ql-theme[data-page="admin-services-oaf-users-list"]
+:is(#user_status_table td.user-col-apps, #user_status_cards .user-card-apps-icons) > .user-app-icon-wrap[title]:not([title=""])::after {
+  content: attr(title);
+  grid-area: 1 / 2;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 5px;
+  border-radius: 0 5px 5px 0;
+  background: var(--ql-soft);
+  color: var(--ql-ink);
+  font: 550 11px/20px var(--ql-sans);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+body.ql-theme[data-page="admin-services-oaf-users-list"]
+:is(#user_status_table td.user-col-apps, #user_status_cards .user-card-apps-icons) > .user-app-icon-wrap[title]:not([title=""]) > img {
+  grid-area: 1 / 1;
+  width: 20px !important;
+  height: 20px !important;
+}
+
+body.ql-theme[data-page="admin-services-oaf-users-list"]
+:is(#user_status_table td.user-col-apps, #user_status_cards .user-card-apps-icons) > .user-app-icon-current[title]::before {
+  right: auto;
+  left: 14px;
+}
