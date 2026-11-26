@@ -1,0 +1,759 @@
+#!/usr/bin/ucode
+// SPDX-License-Identifier: Apache-2.0
+'use strict';
+
+import * as fs from 'fs';
+import * as uci from 'uci';
+import * as ubus from 'ubus';
+
+const STATE_FILE = '/etc/l3-tunnel/enabled-clients.txt';
+const DIRECT_FILE = '/etc/l3-tunnel/direct-clients.txt';
+const LEASES_FILE = '/tmp/dhcp.leases';
+const L3_SWITCH = '/usr/local/sbin/l3-switch';
+const L3_INIT = '/etc/init.d/l3-tunnel';
+const DNSMASQ_INIT = '/etc/init.d/dnsmasq';
+const WG_IFACE = 'wg_us0';
+const ENDPOINTS_FILE = '/etc/l3-tunnel/endpoints.conf';
+const SINGBOX_CONF = '/etc/l3-tunnel/sing-box.json';
+const PLACEHOLDER_MAC = '02:00:00:00:00:00';
+
+function read_endpoints() {
+	let relay_ip = '';
+	let exit_ip = '';
+	let ep_raw = fs.readfile(ENDPOINTS_FILE);
+	if (ep_raw) {
+		for (let line in split(ep_raw, '\n')) {
+			let s = trim(line);
+			if (!length(s) || substr(s, 0, 1) == '#')
+				continue;
+			let m = match(s, /^([A-Za-z0-9_]+)=(.+)$/);
+			if (!m)
+				continue;
+			let k = lc(trim(m[1]));
+			let v = trim(m[2]);
+			if (k == 'relay_ip')
+				relay_ip = v;
+			else if (k == 'exit_ip')
+				exit_ip = v;
+		}
+	}
+	if (!length(relay_ip)) {
+		let sb_raw = fs.readfile(SINGBOX_CONF);
+		if (sb_raw) {
+			try {
+				let sb = json(sb_raw);
+				if (type(sb?.outbounds) == 'array') {
+					for (let ob in sb.outbounds) {
+						if (type(ob?.server) == 'string' && length(trim(ob.server)) > 0) {
+							relay_ip = trim(ob.server);
+							break;
+						}
+					}
+				}
+			} catch (e) {}
+		}
+	}
+	return { relay_ip, exit_ip };
+}
+
+function is_valid_lan_ip(ip) {
+	if (type(ip) != 'string')
+		return false;
+	return !!match(ip, /^192\.168\.1\.([2-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-4])$/);
+}
+
+function normalize_mac(mac) {
+	if (type(mac) != 'string')
+		return null;
+	let s = trim(mac);
+	if (!match(s, /^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$/))
+		return null;
+	return lc(s);
+}
+
+function is_usable_client_mac(mac) {
+	let m = normalize_mac(mac);
+	if (!m)
+		return false;
+	if (m == '00:00:00:00:00:00' || m == 'ff:ff:ff:ff:ff:ff' || m == PLACEHOLDER_MAC)
+		return false;
+	return true;
+}
+
+function sanitize_name(name, ip) {
+	let s = (type(name) == 'string') ? trim(name) : '';
+	if (s == '*')
+		s = '';
+	s = replace(s, /[^A-Za-z0-9._-]/g, '');
+	if (length(s) > 63)
+		s = substr(s, 0, 63);
+	if (!length(s)) {
+		let parts = split(ip, '.');
+		s = 'dev-' + (parts[3] ?? 'lan');
+	}
+	return s;
+}
+
+function run_capture(argv) {
+	let pid = fs.readlink('/proc/self') ?? '0';
+	let tmp = sprintf('/tmp/.qinglan_l3_%s_%d.out', pid, time());
+	let cmd = [
+		'/bin/sh', '-c',
+		'out="$1"; shift; exec "$@" >"$out" 2>&1',
+		'--', tmp
+	];
+	for (let arg in argv)
+		push(cmd, arg);
+	let rc = system(cmd);
+	let output = fs.readfile(tmp) ?? '';
+	fs.unlink(tmp);
+	return { rc, output };
+}
+
+function read_enabled_map() {
+	let enabled = {};
+	let content = fs.readfile(STATE_FILE);
+	if (!content)
+		return enabled;
+	for (let line in split(content, '\n')) {
+		let ip = trim(line);
+		if (is_valid_lan_ip(ip))
+			enabled[ip] = true;
+	}
+	return enabled;
+}
+
+function read_direct_map() {
+	let direct = {};
+	let content = fs.readfile(DIRECT_FILE);
+	if (!content)
+		return direct;
+	for (let line in split(content, '\n')) {
+		let m = normalize_mac(line);
+		if (m && is_usable_client_mac(m))
+			direct[m] = true;
+	}
+	return direct;
+}
+
+function extract_host_macs(val) {
+	let macs = [];
+	if (type(val) == 'array') {
+		for (let item in val) {
+			let m = normalize_mac(item);
+			if (m)
+				push(macs, m);
+		}
+	} else {
+		let m = normalize_mac(val);
+		if (m)
+			push(macs, m);
+	}
+	return macs;
+}
+
+function read_status() {
+	let now = time();
+	let conn = null;
+	let service_running = false;
+	let service_pid = null;
+	let direct_dns_running = false;
+	let direct_dns_pid = null;
+	let wifi_online_macs = {};
+
+	try {
+		conn = ubus.connect();
+		if (conn) {
+			let svc = conn.call('service', 'list', { name: 'l3-tunnel' });
+			let insts = svc?.['l3-tunnel']?.instances;
+			if (type(insts) == 'object') {
+				if (insts.singbox_l3?.running) {
+					service_running = true;
+					service_pid = insts.singbox_l3.pid ?? null;
+				} else {
+					for (let k in keys(insts)) {
+						if (insts[k]?.running) {
+							service_running = true;
+							service_pid = insts[k].pid ?? null;
+							break;
+						}
+					}
+				}
+			}
+
+			let dsvc = conn.call('service', 'list', { name: 'l3-direct-dns' });
+			let dinsts = dsvc?.['l3-direct-dns']?.instances;
+			if (type(dinsts) == 'object') {
+				for (let k in keys(dinsts)) {
+					if (dinsts[k]?.running) {
+						direct_dns_running = true;
+						direct_dns_pid = dinsts[k].pid ?? null;
+						break;
+					}
+				}
+			}
+
+			let objects = conn.list('hostapd.*');
+			if (type(objects) == 'array') {
+				for (let obj in objects) {
+					try {
+						let res = conn.call(obj, 'get_clients');
+						if (type(res?.clients) == 'object') {
+							for (let mac in keys(res.clients)) {
+								let m = normalize_mac(mac);
+								if (m)
+									wifi_online_macs[m] = true;
+							}
+						}
+					} catch (e) {}
+				}
+			}
+		}
+	} catch (e) {}
+
+	// WireGuard metrics
+	let wg_up = false;
+	let mtu = 0;
+	let latest_handshake = 0;
+	let rx_bytes = 0;
+	let tx_bytes = 0;
+	let mtu_raw = fs.readfile('/sys/class/net/' + WG_IFACE + '/mtu');
+	if (mtu_raw)
+		mtu = int(trim(mtu_raw));
+
+	let wg_res = run_capture(['/usr/bin/wg', 'show', WG_IFACE, 'dump']);
+	if (wg_res.rc == 0) {
+		let lines = filter(split(trim(wg_res.output), '\n'), (l) => length(trim(l)) > 0);
+		if (length(lines) >= 1) {
+			wg_up = true;
+			if (mtu <= 0)
+				mtu = 1500;
+		}
+		for (let i = 1; i < length(lines); i++) {
+			let cols = split(lines[i], '\t');
+			if (length(cols) >= 7) {
+				let hs = int(cols[4]);
+				let rx = int(cols[5]);
+				let tx = int(cols[6]);
+				if (hs > latest_handshake)
+					latest_handshake = hs;
+				rx_bytes += rx;
+				tx_bytes += tx;
+			}
+		}
+	}
+
+	let handshake_age = null;
+	if (latest_handshake > 0) {
+		handshake_age = now - latest_handshake;
+		if (handshake_age < 0)
+			handshake_age = 0;
+	}
+
+	// nftables l3_tunnel table state
+	let nft_res = run_capture(['/usr/sbin/nft', 'list', 'tables']);
+	let nft_active = (nft_res.rc == 0 && index(nft_res.output, 'table inet l3_tunnel') >= 0);
+
+	// Enabled L3 clients (by IP) & Direct clients (by MAC)
+	let enabled_map = read_enabled_map();
+	let direct_map = read_direct_map();
+
+	// Merge LAN devices
+	let dev_map = {};
+	function ensure_dev(ip) {
+		if (!exists(dev_map, ip)) {
+			dev_map[ip] = {
+				name: '',
+				ip: ip,
+				mac: '',
+				online: false,
+				neigh_state: '',
+				l3_enabled: !!enabled_map[ip],
+				direct_enabled: false,
+				mode: enabled_map[ip] ? 'l3' : 'openclash',
+				static_lease: false
+			};
+		}
+		return dev_map[ip];
+	}
+
+	// 1) DHCP static hosts from UCI
+	try {
+		let c = uci.cursor();
+		c.foreach('dhcp', 'host', (s) => {
+			if (!is_valid_lan_ip(s.ip))
+				return;
+			let d = ensure_dev(s.ip);
+			d.static_lease = true;
+			let macs = extract_host_macs(s.mac);
+			if (length(macs) > 0 && !d.mac)
+				d.mac = macs[0];
+			if (type(s.name) == 'string' && length(trim(s.name)) > 0 && !d.name)
+				d.name = trim(s.name);
+		});
+	} catch (e) {}
+
+	// 2) Active DHCP leases
+	let leases_raw = fs.readfile(LEASES_FILE);
+	if (leases_raw) {
+		for (let line in split(leases_raw, '\n')) {
+			let trimmed = trim(line);
+			if (!length(trimmed))
+				continue;
+			let cols = split(trimmed, /[[:space:]]+/);
+			if (length(cols) < 4)
+				continue;
+			let mac = normalize_mac(cols[1]);
+			let ip = cols[2];
+			let hostname = cols[3];
+			if (!is_valid_lan_ip(ip))
+				continue;
+			let d = ensure_dev(ip);
+			if (mac && !d.mac)
+				d.mac = mac;
+			if (!d.name && hostname && hostname != '*')
+				d.name = hostname;
+		}
+	}
+
+	// 3) IPv6 neighbors on br-lan for active MAC correlation
+	let v6_active_macs = {};
+	let neigh6 = run_capture(['/sbin/ip', '-6', 'neigh', 'show', 'dev', 'br-lan']);
+	if (neigh6.rc == 0) {
+		for (let line in split(neigh6.output, '\n')) {
+			let m = match(trim(line), /lladdr[[:space:]]+([0-9a-fA-F:]{17})[[:space:]]+(router[[:space:]]+)?([A-Z]+)/);
+			if (m) {
+				let mac = normalize_mac(m[1]);
+				let st = m[3];
+				if (mac && (st == 'REACHABLE' || st == 'DELAY' || st == 'PROBE'))
+					v6_active_macs[mac] = true;
+			}
+		}
+	}
+
+	// 4) IPv4 neighbors on br-lan
+	let neigh4 = run_capture(['/sbin/ip', '-4', 'neigh', 'show', 'dev', 'br-lan']);
+	if (neigh4.rc == 0) {
+		for (let line in split(neigh4.output, '\n')) {
+			let trimmed = trim(line);
+			if (!length(trimmed))
+				continue;
+			let parts = split(trimmed, /[[:space:]]+/);
+			let ip = parts[0];
+			if (!is_valid_lan_ip(ip))
+				continue;
+			let mac = null;
+			for (let i = 1; i < length(parts) - 1; i++) {
+				if (parts[i] == 'lladdr') {
+					mac = normalize_mac(parts[i + 1]);
+					break;
+				}
+			}
+			let st = parts[length(parts) - 1] ?? '';
+			let is_active = (st == 'REACHABLE' || st == 'DELAY' || st == 'PROBE' || st == 'STALE' || st == 'PERMANENT');
+			if (is_active && mac) {
+				let d = ensure_dev(ip);
+				if (!d.mac)
+					d.mac = mac;
+				d.online = true;
+				d.neigh_state = st;
+			} else if (exists(dev_map, ip)) {
+				dev_map[ip].neigh_state = st;
+			}
+		}
+	}
+
+	// 5) Ensure all enabled L3 clients appear even if offline
+	for (let ip in keys(enabled_map)) {
+		let d = ensure_dev(ip);
+		d.l3_enabled = true;
+	}
+
+	// 6) Enhance online status & resolve three-state mode (L3 wins on conflict)
+	let seen_direct_macs = {};
+	let devices = [];
+	for (let ip in keys(dev_map)) {
+		let d = dev_map[ip];
+		if (!d.online && d.mac) {
+			if (wifi_online_macs[d.mac]) {
+				d.online = true;
+				d.neigh_state = 'WIFI';
+			} else if (v6_active_macs[d.mac]) {
+				d.online = true;
+				d.neigh_state = 'IPV6';
+			}
+		}
+		if (d.l3_enabled) {
+			d.mode = 'l3';
+			d.direct_enabled = false;
+			if (d.mac)
+				seen_direct_macs[d.mac] = true;
+		} else if (d.mac && direct_map[d.mac]) {
+			d.mode = 'direct';
+			d.direct_enabled = true;
+			seen_direct_macs[d.mac] = true;
+		} else {
+			d.mode = 'openclash';
+			d.direct_enabled = false;
+		}
+		push(devices, d);
+	}
+
+	// 7) Ensure offline MAC-only direct clients still appear in list
+	for (let mac in keys(direct_map)) {
+		if (seen_direct_macs[mac])
+			continue;
+		let is_online = !!(wifi_online_macs[mac] || v6_active_macs[mac]);
+		push(devices, {
+			name: '',
+			ip: '',
+			mac: mac,
+			online: is_online,
+			neigh_state: wifi_online_macs[mac] ? 'WIFI' : (v6_active_macs[mac] ? 'IPV6' : ''),
+			l3_enabled: false,
+			direct_enabled: true,
+			mode: 'direct',
+			static_lease: false
+		});
+	}
+
+	function mode_rank(m) {
+		if (m == 'l3')
+			return 0;
+		if (m == 'direct')
+			return 1;
+		return 2;
+	}
+
+	sort(devices, (a, b) => {
+		let ra = mode_rank(a.mode);
+		let rb = mode_rank(b.mode);
+		if (ra != rb)
+			return ra - rb;
+		if (a.online != b.online)
+			return a.online ? -1 : 1;
+		if (a.ip && b.ip) {
+			let ao = int(split(a.ip, '.')[3]);
+			let bo = int(split(b.ip, '.')[3]);
+			return ao - bo;
+		}
+		if (a.ip != b.ip)
+			return a.ip ? -1 : 1;
+		return (a.mac < b.mac) ? -1 : (a.mac > b.mac ? 1 : 0);
+	});
+
+	let direct_count = length(filter(devices, (d) => d.mode == 'direct'));
+
+	// Direct-mode bypass health verification (detect silent fallback to OpenClash)
+	let direct_bypass_warnings = [];
+	let uci_has_placeholder = false;
+	try {
+		let oc = uci.cursor();
+		let oc_macs = extract_host_macs(oc.get('openclash', 'config', 'lan_ac_black_macs'));
+		for (let m in oc_macs) {
+			if (m == PLACEHOLDER_MAC) {
+				uci_has_placeholder = true;
+				break;
+			}
+		}
+	} catch (e) {}
+
+	let oc_set_res = run_capture(['/usr/sbin/nft', 'list', 'set', 'inet', 'fw4', 'lan_ac_black_macs']);
+	let oc_set_exists = (oc_set_res.rc == 0);
+	let missing_direct_macs = [];
+	if (oc_set_exists && direct_count > 0) {
+		let set_lc = lc(oc_set_res.output);
+		for (let d in devices) {
+			if (d.mode == 'direct' && d.mac && index(set_lc, d.mac) < 0)
+				push(missing_direct_macs, d.mac);
+		}
+	}
+
+	let oc_chains_missing = [];
+	let oc_chains_res = run_capture([
+		'/bin/sh', '-c',
+		'for c in openclash openclash_mangle openclash_mangle_v6; do ' +
+		'out=$(/usr/sbin/nft list chain inet fw4 "$c" 2>/dev/null) || continue; ' +
+		'printf "%s" "$out" | grep -q "@lan_ac_black_macs" || echo "$c"; ' +
+		'done'
+	]);
+	if (oc_chains_res.rc == 0 && length(trim(oc_chains_res.output)) > 0) {
+		for (let ln in split(trim(oc_chains_res.output), '\n')) {
+			let ch = trim(ln);
+			if (length(ch) > 0)
+				push(oc_chains_missing, ch);
+		}
+	}
+
+	if (!oc_set_exists) {
+		push(direct_bypass_warnings, 'OpenClash 未建立 @lan_ac_black_macs 黑名单集合，纯直连设备将回落到 OpenClash 分流。请执行 l3-switch apply 并重启一次 OpenClash。');
+	} else if (length(oc_chains_missing) > 0) {
+		push(direct_bypass_warnings, 'OpenClash 规则链（' + join(', ', oc_chains_missing) + '）缺少 @lan_ac_black_macs 跳过规则，纯直连设备可能回落到 OpenClash。请重启一次 OpenClash。');
+	}
+	if (!uci_has_placeholder) {
+		push(direct_bypass_warnings, 'OpenClash 访问控制中缺少占位 MAC（' + PLACEHOLDER_MAC + '），下次重启 OpenClash 后纯直连旁路将失效。请点击任意切换或执行 l3-switch apply 自动恢复。');
+	}
+	if (length(missing_direct_macs) > 0) {
+		push(direct_bypass_warnings, '有 ' + length(missing_direct_macs) + ' 台纯直连设备未生效于运行时 @lan_ac_black_macs 集合（' + join(', ', missing_direct_macs) + '），请执行 l3-switch apply 同步。');
+	}
+	if (direct_count > 0 && !direct_dns_running) {
+		push(direct_bypass_warnings, '独立纯净 DNS（l3-direct-dns :5354）当前未运行，纯直连设备的 DNS 解析可能异常。');
+	}
+	let direct_bypass_healthy = (length(direct_bypass_warnings) == 0);
+
+	let endpoints = read_endpoints();
+
+	if (conn)
+		conn.disconnect();
+
+	return {
+		ok: true,
+		tunnel: {
+			service_running,
+			service_pid,
+			direct_dns_running,
+			direct_dns_pid,
+			direct_bypass_healthy,
+			direct_bypass_warnings,
+			wg_up,
+			wg_interface: WG_IFACE,
+			mtu: mtu || 1500,
+			latest_handshake,
+			handshake_age,
+			rx_bytes,
+			tx_bytes,
+			relay_ip: endpoints.relay_ip,
+			exit_ip: endpoints.exit_ip,
+			nft_active,
+			enabled_count: length(keys(enabled_map)),
+			direct_count,
+			server_time: now
+		},
+		devices
+	};
+}
+
+function pin_dhcp_lease(ip, req_mac, req_name) {
+	let target_mac = req_mac ? normalize_mac(req_mac) : null;
+	let lease_name = '';
+
+	let leases_raw = fs.readfile(LEASES_FILE);
+	if (leases_raw) {
+		for (let line in split(leases_raw, '\n')) {
+			let cols = split(trim(line), /[[:space:]]+/);
+			if (length(cols) >= 4 && cols[2] == ip) {
+				if (!target_mac)
+					target_mac = normalize_mac(cols[1]);
+				if (cols[3] && cols[3] != '*')
+					lease_name = cols[3];
+				break;
+			}
+		}
+	}
+	if (!target_mac) {
+		let neigh4 = run_capture(['/sbin/ip', '-4', 'neigh', 'show', ip, 'dev', 'br-lan']);
+		if (neigh4.rc == 0) {
+			let m = match(neigh4.output, /lladdr[[:space:]]+([0-9a-fA-F:]{17})/);
+			if (m)
+				target_mac = normalize_mac(m[1]);
+		}
+	}
+
+	let c = uci.cursor();
+	let ip_pinned = false;
+	let mac_match = null;
+
+	c.foreach('dhcp', 'host', (s) => {
+		if (s.ip == ip) {
+			ip_pinned = true;
+			return;
+		}
+		if (target_mac) {
+			let macs = extract_host_macs(s.mac);
+			for (let m in macs) {
+				if (m == target_mac) {
+					mac_match = { section: s['.name'], ip: s.ip ?? '' };
+					break;
+				}
+			}
+		}
+	});
+
+	if (ip_pinned)
+		return { static_lease: true, dhcp_action: 'already_pinned' };
+
+	if (!target_mac)
+		return { static_lease: false, dhcp_action: 'no_mac' };
+
+	let safe_name = sanitize_name(req_name || lease_name, ip);
+
+	if (mac_match) {
+		if (!is_valid_lan_ip(mac_match.ip))
+			return { static_lease: false, dhcp_action: 'mac_bound_other_subnet' };
+		c.set('dhcp', mac_match.section, 'ip', ip);
+		c.commit('dhcp');
+		run_capture([DNSMASQ_INIT, 'reload']);
+		return { static_lease: true, dhcp_action: 'updated' };
+	}
+
+	let sec = c.add('dhcp', 'host');
+	c.set('dhcp', sec, 'name', safe_name);
+	c.set('dhcp', sec, 'mac', [ target_mac ]);
+	c.set('dhcp', sec, 'ip', ip);
+	c.commit('dhcp');
+	run_capture([DNSMASQ_INIT, 'reload']);
+	return { static_lease: true, dhcp_action: 'pinned' };
+}
+
+function handle_set_device(args) {
+	if (type(args) != 'object')
+		return { ok: false, error: '请求参数格式无效' };
+
+	let ip = (type(args.ip) == 'string') ? trim(args.ip) : '';
+	let req_mac = (type(args.mac) == 'string') ? trim(args.mac) : '';
+	let req_name = (type(args.name) == 'string') ? trim(args.name) : '';
+	let pin_dhcp = (args.pin_dhcp === true);
+
+	// Resolve requested mode: prefer explicit `mode`, fallback to legacy boolean `enabled`
+	let mode = null;
+	if (type(args.mode) == 'string' && length(trim(args.mode)) > 0) {
+		mode = lc(trim(args.mode));
+	} else if (type(args.enabled) == 'bool') {
+		mode = args.enabled ? 'l3' : 'openclash';
+	}
+
+	if (mode != 'l3' && mode != 'direct' && mode != 'openclash')
+		return { ok: false, error: '参数 mode 必须为 openclash、l3 或 direct' };
+
+	if (ip != '' && !is_valid_lan_ip(ip))
+		return { ok: false, error: '仅允许操作局域网 IP（192.168.1.2 - 192.168.1.254），禁止包含路由器网关 192.168.1.1' };
+
+	let norm_mac = '';
+	if (req_mac != '') {
+		if (!is_usable_client_mac(req_mac))
+			return { ok: false, error: 'MAC 地址格式无效或为系统保留地址' };
+		norm_mac = normalize_mac(req_mac);
+	}
+
+	if (mode == 'l3' && ip == '')
+		return { ok: false, error: 'L3 透明隧道模式必须提供有效的局域网 IP（192.168.1.2 - 192.168.1.254）' };
+
+	if (mode != 'l3' && ip == '' && norm_mac == '')
+		return { ok: false, error: '请至少提供设备的局域网 IP 或 MAC 地址' };
+
+	let dhcp_result = { static_lease: null, dhcp_action: 'skipped' };
+	if ((mode == 'l3' || mode == 'direct') && pin_dhcp && ip != '') {
+		try {
+			dhcp_result = pin_dhcp_lease(ip, norm_mac, req_name);
+		} catch (e) {
+			dhcp_result = { static_lease: false, dhcp_action: 'error' };
+		}
+	}
+
+	let argv = [ L3_SWITCH, 'mode', mode ];
+	if (ip != '') {
+		push(argv, ip);
+		if (norm_mac != '')
+			push(argv, norm_mac);
+	} else {
+		push(argv, norm_mac);
+	}
+
+	let sw = run_capture(argv);
+	if (sw.rc != 0) {
+		return {
+			ok: false,
+			error: '执行 l3-switch 失败：' + trim(sw.output),
+			ip,
+			mac: norm_mac,
+			mode,
+			enabled: (mode == 'l3'),
+			direct_enabled: (mode == 'direct'),
+			dhcp_action: dhcp_result.dhcp_action,
+			status: read_status()
+		};
+	}
+
+	return {
+		ok: true,
+		ip,
+		mac: norm_mac,
+		mode,
+		enabled: (mode == 'l3'),
+		direct_enabled: (mode == 'direct'),
+		dhcp_action: dhcp_result.dhcp_action,
+		static_lease: dhcp_result.static_lease,
+		output: trim(sw.output),
+		status: read_status()
+	};
+}
+
+function handle_restart() {
+	let r1 = run_capture([L3_INIT, 'restart']);
+	system(['/bin/sleep', '2']);
+	let r2 = run_capture([L3_SWITCH, 'apply']);
+	let combined = trim(r1.output + '\n' + r2.output);
+	return {
+		ok: (r1.rc == 0 && r2.rc == 0),
+		error: (r1.rc == 0 && r2.rc == 0) ? null : ('重启隧道异常：' + combined),
+		output: combined,
+		status: read_status()
+	};
+}
+
+function parse_stdin_json() {
+	let raw = fs.stdin.read('all');
+	if (!raw || !length(trim(raw)))
+		return {};
+	try {
+		return json(raw);
+	} catch (e) {
+		return null;
+	}
+}
+
+function respond(obj) {
+	print(sprintf('%J\n', obj));
+}
+
+if (ARGV[0] == 'list') {
+	respond({
+		status: {},
+		set_device: {
+			ip: '192.168.1.211',
+			mode: 'openclash',
+			enabled: true,
+			pin_dhcp: true,
+			mac: '00:00:00:00:00:00',
+			name: 'device'
+		},
+		restart: {}
+	});
+	exit(0);
+}
+
+if (ARGV[0] == 'call') {
+	let method = ARGV[1];
+	if (method == 'status') {
+		respond(read_status());
+		exit(0);
+	}
+	if (method == 'set_device') {
+		let args = parse_stdin_json();
+		if (args == null) {
+			respond({ ok: false, error: 'JSON 请求体解析失败' });
+			exit(0);
+		}
+		respond(handle_set_device(args));
+		exit(0);
+	}
+	if (method == 'restart') {
+		respond(handle_restart());
+		exit(0);
+	}
+	respond({ ok: false, error: '未知方法' });
+	exit(0);
+}
+
+respond({ ok: false, error: 'Usage: qinglan_l3 list | call <method>' });
+exit(1);

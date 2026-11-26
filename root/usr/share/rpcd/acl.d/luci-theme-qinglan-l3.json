@@ -1,0 +1,15 @@
+{
+	"luci-theme-qinglan-l3": {
+		"description": "Manage L3 transparent tunnel devices",
+		"read": {
+			"ubus": {
+				"qinglan_l3": [ "status" ]
+			}
+		},
+		"write": {
+			"ubus": {
+				"qinglan_l3": [ "set_device", "restart" ]
+			}
+		}
+	}
+}

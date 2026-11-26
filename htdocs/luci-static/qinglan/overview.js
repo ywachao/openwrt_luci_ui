@@ -123,7 +123,8 @@
         "memory-stick": [["path", {"d": "M6 19v-3"}], ["path", {"d": "M10 19v-3"}], ["path", {"d": "M14 19v-3"}], ["path", {"d": "M18 19v-3"}], ["path", {"d": "M8 11V9"}], ["path", {"d": "M16 11V9"}], ["path", {"d": "M12 11V9"}], ["path", {"d": "M2 15h20"}], ["path", {"d": "M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v1.1a2 2 0 0 0 0 3.837V17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5.1a2 2 0 0 0 0-3.837Z"}]],
         "hard-drive": [["line", {"x1": "22", "x2": "2", "y1": "12", "y2": "12"}], ["path", {"d": "M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"}], ["line", {"x1": "6", "x2": "6.01", "y1": "16", "y2": "16"}], ["line", {"x1": "10", "x2": "10.01", "y1": "16", "y2": "16"}]],
         "monitor": [["rect", {"width": "20", "height": "14", "x": "2", "y": "3", "rx": "2"}], ["line", {"x1": "8", "x2": "16", "y1": "21", "y2": "21"}], ["line", {"x1": "12", "x2": "12", "y1": "17", "y2": "21"}]],
-        "chevrons-up-down": [["path", {"d": "m7 15 5 5 5-5"}], ["path", {"d": "m7 9 5-5 5 5"}]]
+        "chevrons-up-down": [["path", {"d": "m7 15 5 5 5-5"}], ["path", {"d": "m7 9 5-5 5 5"}]],
+        "layers": [["path", {"d": "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"}], ["path", {"d": "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"}], ["path", {"d": "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"}]]
     };
 
     function icon(name, className = '') {
@@ -500,7 +501,11 @@
             w('无线网络','Wireless networks')+'</h2><button type="button" class="text-link" data-open-kind="wifi">'+w('终端','Stations')+' <i data-glyph="arrow-up-right"></i></button></div>'+
             '<div class="ov-ssids"></div></section></div>'+
             '<section class="card port-card"><div class="card-head"><h2><i class="tile-icon sand" data-glyph="cable"></i>'+w('以太网端口','Ethernet ports')+
-            '</h2><div class="port-key"><span><i></i>'+w('已连接','Linked')+'</span><span><i></i>'+w('空闲','Idle')+'</span></div></div><div class="ports"></div></section>';
+            '</h2><div class="port-key"><span><i></i>'+w('已连接','Linked')+'</span><span><i></i>'+w('空闲','Idle')+'</span></div></div><div class="ports"></div></section>'+
+            '<section class="card ov-l3-card" hidden><div class="ov-l3-left"><i class="tile-icon" data-glyph="layers"></i>'+
+            '<div class="ov-l3-copy"><h2>'+w('L3 透明隧道','L3 Transparent Tunnel')+'</h2><p class="ov-l3-meta"></p></div></div>'+
+            '<div class="ov-l3-right"><span class="ov-l3-pill"><i class="led"></i><b></b></span>'+
+            '<a class="text-link ov-l3-link" href="#">'+w('设备分流管理','Manage devices')+' <i data-glyph="arrow-up-right"></i></a></div></section>';
         for (const e of dash.querySelectorAll('[data-glyph]')) e.append(icon(e.dataset.glyph));
         return dash;
     }
@@ -669,6 +674,41 @@
         }
         refresh(true);
         honorAnchor();
+        if (window.L && typeof window.L.require === 'function' && typeof window.L.url === 'function') {
+            const l3Card = dash.querySelector('.ov-l3-card');
+            const l3Link = dash.querySelector('.ov-l3-link');
+            const l3Meta = dash.querySelector('.ov-l3-meta');
+            const l3Pill = dash.querySelector('.ov-l3-pill');
+            if (l3Card && l3Link && l3Meta && l3Pill) {
+                l3Link.href = window.L.url('admin', 'services', 'l3_tunnel');
+                window.L.require('rpc').then(rpc => {
+                    const callL3 = rpc.declare({ object: 'qinglan_l3', method: 'status', expect: { '': {} } });
+                    const syncL3 = () => callL3().then(res => {
+                        if (!res || !res.ok || !res.tunnel) return;
+                        const t = res.tunnel;
+                        const up = Boolean(t.service_running && t.wg_up);
+                        l3Pill.dataset.status = up ? 'up' : 'down';
+                        write(l3Pill.querySelector('b'), up ? words('运行中', 'Running') : words('未运行', 'Stopped'));
+                        const directCount = Number(t.direct_count) || 0;
+                        const countText = directCount > 0
+                            ? words('L3 ' + t.enabled_count + ' 台 · 纯直连 ' + directCount + ' 台', 'L3 ' + t.enabled_count + ' · Direct ' + directCount)
+                            : words('已启用 ' + t.enabled_count + ' 台设备', t.enabled_count + ' enabled');
+                        const metaParts = [
+                            countText,
+                            'MTU ' + (t.mtu || 1500)
+                        ];
+                        if (t.relay_ip && t.exit_ip)
+                            metaParts.push(t.relay_ip + ' → ' + t.exit_ip);
+                        else if (t.relay_ip || t.exit_ip)
+                            metaParts.push(t.relay_ip || t.exit_ip);
+                        const meta = metaParts.join(' · ');
+                        write(l3Meta, meta);
+                        l3Card.hidden = false;
+                    }).catch(() => {});
+                    syncL3();
+                }).catch(() => {});
+            }
+        }
         return true;
     }
 

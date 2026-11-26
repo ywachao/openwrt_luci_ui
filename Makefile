@@ -6,7 +6,7 @@ LUCI_TITLE:=Qinglan theme for LuCI
 LUCI_DEPENDS:=+luci-base
 LUCI_PKGARCH:=all
 PKG_VERSION:=1.0.0
-PKG_RELEASE:=16
+PKG_RELEASE:=18
 PKG_LICENSE:=Apache-2.0 GPL-2.0-or-later ISC MIT OFL-1.1
 
 # Preserve modern selectors, embedded icon notices, and portable ucode templates.
@@ -27,6 +27,7 @@ if [ -n "$${IPKG_INSTROOT}" ]; then
 	printf '%s\n' '#!/bin/sh' "[ ! -f '$$helper' ] || /bin/sh '$$helper'" > "$$defaults/90_luci-theme-qinglan"
 else
 	/bin/sh "$$helper"
+	[ ! -x /etc/init.d/rpcd ] || /etc/init.d/rpcd restart >/dev/null 2>&1 || true
 fi
 endef
 

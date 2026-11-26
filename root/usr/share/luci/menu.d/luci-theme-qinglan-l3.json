@@ -1,0 +1,13 @@
+{
+	"admin/services/l3_tunnel": {
+		"title": "L3 透明隧道",
+		"order": 15,
+		"action": {
+			"type": "view",
+			"path": "qinglan/l3_tunnel"
+		},
+		"depends": {
+			"acl": [ "luci-theme-qinglan-l3" ]
+		}
+	}
+}

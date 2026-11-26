@@ -71,6 +71,9 @@
 	{% if (is_plugin_layout): %}
 	<link rel="stylesheet" href="{{ asset('plugin-layout.css') }}">
 	{% endif %}
+	{% if (is_l3_tunnel): %}
+	<link rel="stylesheet" href="{{ asset('l3-tunnel.css') }}">
+	{% endif %}
 	{% if (is_sqm): %}
 	<script defer src="{{ asset('sqm-labels.js') }}"></script>
 	{% endif %}
