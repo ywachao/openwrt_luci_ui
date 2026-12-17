@@ -50,8 +50,10 @@ return baseclass.extend({
 		]);
 
 		function apply(mode) {
+			const isDark = mode === 'dark' || (mode === 'normal' && system.matches);
 			html.dataset.qinglanMode = mode;
-			html.dataset.darkmode = String(mode === 'dark' || (mode === 'normal' && system.matches));
+			html.dataset.darkmode = String(isDark);
+			html.style.colorScheme = isDark ? 'dark' : 'light';
 			host.dataset.mode = mode;
 			for (const input of options)
 				input.checked = input.value === mode;

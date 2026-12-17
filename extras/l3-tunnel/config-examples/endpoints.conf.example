@@ -1,0 +1,4 @@
+# 用于在 LuCI「L3 透明隧道」状态页展示的中转与出口节点标注（仅作展示，可留空）
+# 路径: /etc/l3-tunnel/endpoints.conf
+relay_ip=203.0.113.10
+exit_ip=198.51.100.20

@@ -225,9 +225,42 @@
         }
     }
 
+    const plainTabLabels = {
+        general: '已分配设备与租约',
+        leases: '已分配设备与租约',
+        dnsmasq: 'IPv4 地址分配服务',
+        odhcpd: 'IPv6 地址分配服务'
+    };
+    const plainFieldLabels = {
+        authoritative: '主 DHCP 服务器（唯一授权）',
+        rebind_protection: '防 DNS 重绑定攻击（重绑定保护）',
+        nonwildcard: '仅监听选定接口（非通配符）',
+        expandhosts: '自动补全本地域名后缀（扩展主机）',
+        localservice: '仅限本地网络解析',
+        noresolv: '忽略上级光猫 DNS（自定义上游时勾选）',
+        force: '强制启用 DHCP（忽略其他服务器）'
+    };
+
+    function plainChineseLabels(view) {
+        if (!/^zh(?:[-_]|$)/i.test(document.documentElement.lang)) return;
+        for (const a of view.querySelectorAll('#cbi-dhcp > ul.cbi-tabmenu > li[data-tab] > a')) {
+            const tab = a.parentElement?.dataset.tab;
+            const cur = a.textContent.trim();
+            const label = plainTabLabels[tab] || (cur === '租约' ? '已分配设备与租约' : null);
+            if (label && cur !== label) a.textContent = label;
+        }
+        for (const field of view.querySelectorAll('.cbi-value[data-name]')) {
+            const label = plainFieldLabels[field.dataset.name];
+            if (!label) continue;
+            const title = field.querySelector(':scope > .cbi-value-title');
+            if (title && title.textContent.trim() !== label) title.textContent = label;
+        }
+    }
+
     function enhance(view, page) {
         if (page === 'dhcp' && /^zh(?:[-_](?:hans(?:[-_]\w+)*|cn|sg|my))?$/i.test(document.documentElement.lang))
             localizeTagHelp(view);
+        plainChineseLabels(view);
         for (const service of view.querySelectorAll('.cbi-section:is(#cbi-dhcp-dnsmasq,#cbi-dhcp-odhcpd)')) {
             const key = page === 'dns' ? 'dns' : service.id.slice('cbi-dhcp-'.length);
             service.classList.add('qns-service');

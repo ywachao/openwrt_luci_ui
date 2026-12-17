@@ -1,0 +1,3 @@
+/www/luci-static/resources/view/services/ssh_guard_v4.js
+/www/luci-static/resources/ssh-guard/targets.css
+/lib/upgrade/keep.d/luci-app-ssh-guard

@@ -1,6 +1,51 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* OAF supplies its own components. Map their palette to the active theme so
-   that the feature catalogue, notices, settings and About use the same surfaces. */
+/* Qinglan V2 Architectural Plugin Adaptation
+   Preserves 100% of third-party service names, DOM structures and JS lifecycles
+   (OpenClash, 应用管控 · OAF, 受保护 SSH 目标, 严格代理联动) while harmonizing
+   surfaces, 1px hairline borders, 20px rhythm, typography, buttons and dark mode. */
+
+/* ==========================================================================
+   1. Shared Plugin Shell: Unified Header + Single-Border Pill Tab Bar
+   ========================================================================== */
+body.ql-theme:is(
+    [data-page^="admin-services-oaf"],
+    [data-page^="admin-services-openclash"],
+    [data-page^="admin-services-ssh"],
+    [data-page^="admin-services-strict"]
+) #maincontent > .container:has(#view) > h1.ql-page-title,
+body.ql-theme:is(
+    [data-page^="admin-services-oaf"],
+    [data-page^="admin-services-openclash"]
+) #maincontent > .container > h1.ql-page-title {
+    display: block !important;
+    margin: 0 0 16px !important;
+    font: 720 clamp(26px, 2.5vw, 34px)/1.18 var(--ql-sans) !important;
+    letter-spacing: -0.04em !important;
+    color: var(--ql-ink) !important;
+}
+body.ql-theme:is([data-page^="admin-services-ssh"], [data-page^="admin-services-strict"]) #maincontent > .container:has(#view :is(h1, h2)) > h1.ql-page-title {
+    display: none !important;
+}
+
+body.ql-theme:is(
+    [data-page^="admin-services-oaf"],
+    [data-page^="admin-services-openclash"]
+) #maincontent #tabmenu {
+    margin: 0 0 20px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* Hide redundant single-item nested tab bars (e.g. OAF users/list, app_filter/rules) */
+body.ql-theme[data-page^="admin-services-oaf"] #maincontent #tabmenu > ul.tabs + ul.tabs:has(> li:only-child) {
+    display: none !important;
+}
+
+/* ==========================================================================
+   2. 应用管控 · OAF (Harmonized 1px Architectural Cards + Calm Metrics)
+   ========================================================================== */
 body.ql-theme[data-page^="admin-services-oaf"] #maincontent {
     --background-color-high: var(--ql-paper);
     --background-color-medium: var(--ql-rail);
@@ -14,6 +59,139 @@ body.ql-theme[data-page^="admin-services-oaf"] #maincontent {
     --primary-color-high: var(--ql-accent);
 }
 
+/* OAF Dashboard grid, KPI cards & panels */
+body.ql-theme[data-page="admin-services-oaf-dashboard"] #maincontent .dashboard-container,
+body.ql-theme[data-page="admin-services-oaf-dashboard"] #maincontent .dashboard-main,
+body.ql-theme[data-page="admin-services-oaf-dashboard"] #maincontent .dashboard-left,
+body.ql-theme[data-page="admin-services-oaf-dashboard"] #maincontent .dashboard-right {
+    gap: 20px !important;
+}
+body.ql-theme[data-page="admin-services-oaf-dashboard"] #maincontent .top-stats {
+    gap: 16px !important;
+    margin: 0 !important;
+}
+body.ql-theme[data-page="admin-services-oaf-dashboard"] #maincontent .top-stats > .mini {
+    border: 1px solid var(--ql-line) !important;
+    border-radius: 14px !important;
+    background: var(--ql-paper) !important;
+    box-shadow: none !important;
+    padding: 16px 18px !important;
+}
+body.ql-theme[data-page="admin-services-oaf-dashboard"] #maincontent .top-stats .stat-label {
+    color: var(--ql-muted) !important;
+    font: 580 12.5px/1.4 var(--ql-sans) !important;
+}
+body.ql-theme[data-page="admin-services-oaf-dashboard"] #maincontent .top-stats .top-stat-value {
+    color: var(--ql-ink) !important;
+    font: 660 26px/1.2 var(--ql-mono) !important;
+    font-variant-numeric: tabular-nums;
+}
+body.ql-theme[data-page="admin-services-oaf-dashboard"] #maincontent .top-stats .stat-icon {
+    border-radius: 9px !important;
+    opacity: 0.85;
+}
+body.ql-theme[data-page="admin-services-oaf-dashboard"] #maincontent .acceleration-warning {
+    margin: 0 !important;
+    padding: 12px 16px !important;
+    border-radius: 12px !important;
+    border: 1px solid light-dark(#e5c492, #634b2c) !important;
+    background: light-dark(#fdf6e9, #2b2111) !important;
+    color: light-dark(#8a520d, #f0bc74) !important;
+    box-shadow: none !important;
+    font-size: 13px !important;
+}
+body.ql-theme[data-page="admin-services-oaf-dashboard"] #maincontent :is(.card, .panel, .chart-card, .status-card, .oaf-card) {
+    border: 1px solid var(--ql-line) !important;
+    border-radius: 16px !important;
+    background: var(--ql-paper) !important;
+    box-shadow: none !important;
+}
+
+/* OAF Users & Rules sections */
+body.ql-theme[data-page^="admin-services-oaf"] #maincontent .cbi-section.cbi-tblsection {
+    border: 1px solid var(--ql-line) !important;
+    border-radius: 16px !important;
+    background: var(--ql-paper) !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    overflow: hidden;
+}
+body.ql-theme[data-page^="admin-services-oaf"] #maincontent .user-view-toolbar {
+    padding: 14px 20px !important;
+    margin: 0 !important;
+    border-bottom: 1px solid var(--ql-rule);
+    background: var(--ql-paper);
+}
+body.ql-theme[data-page^="admin-services-oaf"] #maincontent .rules-toolbar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 16px 22px !important;
+    margin: 0 !important;
+    border-bottom: 1px solid var(--ql-rule);
+}
+body.ql-theme[data-page^="admin-services-oaf"] #maincontent .rules-toolbar h3 {
+    margin: 0 !important;
+    padding: 0 !important;
+    font: 660 16px/1.4 var(--ql-sans) !important;
+    color: var(--ql-ink) !important;
+}
+body.ql-theme[data-page^="admin-services-oaf"] #maincontent .rules-toolbar button.btn-primary,
+body.ql-theme[data-page^="admin-services-oaf"] #maincontent button#btn-add-rule,
+body.ql-theme[data-page="admin-services-oaf-whitelist"] #maincontent button:is(.btn-primary, .add-btn, [id*="add"]) {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 38px !important;
+    padding: 0 18px !important;
+    border: 1px solid var(--ql-action) !important;
+    border-radius: 9px !important;
+    background: var(--ql-action) !important;
+    color: var(--ql-on-action) !important;
+    font: 600 13px/1 var(--ql-sans) !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+}
+/* OAF App Record: prevent 过滤状态 ("未过滤") wrapping into two lines */
+body.ql-theme[data-page="admin-services-oaf-app_record"] #maincontent table td,
+body.ql-theme[data-page="admin-services-oaf-app_record"] #maincontent table th {
+    white-space: nowrap !important;
+}
+/* OAF Feature & Advanced: remove duplicate top title below h1.ql-page-title */
+body.ql-theme[data-page="admin-services-oaf-advanced"] #maincontent .cbi-map > h2,
+body.ql-theme[data-page="admin-services-oaf-advanced"] #maincontent .settings-header > h2,
+body.ql-theme[data-page="admin-services-oaf-advanced"] #maincontent .oaf-section-title:first-child,
+body.ql-theme[data-page="admin-services-oaf-feature"] #maincontent .feature-header > h2 {
+    display: none !important;
+}
+body.ql-theme[data-page="admin-services-oaf-whitelist"] #maincontent .cbi-section,
+body.ql-theme[data-page="admin-services-oaf-feature"] #maincontent .cbi-section,
+body.ql-theme[data-page="admin-services-oaf-advanced"] #maincontent .cbi-section,
+body.ql-theme[data-page="admin-services-oaf-about"] #maincontent .cbi-section {
+    border-radius: 16px !important;
+    border: 1px solid var(--ql-line) !important;
+    background: var(--ql-paper) !important;
+    box-shadow: none !important;
+}
+body.ql-theme[data-page="admin-services-oaf-whitelist"] #maincontent .whitelist-tip,
+body.ql-theme[data-page="admin-services-oaf-whitelist"] #maincontent .tip-box {
+    border-radius: 10px !important;
+    margin-bottom: 18px !important;
+}
+body.ql-theme[data-page^="admin-services-oaf"] #maincontent .rules-toolbar button.btn-primary:hover:enabled {
+    filter: brightness(1.06);
+}
+body.ql-theme[data-page^="admin-services-oaf"] #maincontent .app-filter-tip {
+    margin: 16px 22px !important;
+    padding: 12px 16px !important;
+    border: 1px solid var(--ql-line) !important;
+    border-radius: 10px !important;
+    background: var(--ql-rail) !important;
+    color: var(--ql-muted) !important;
+    font-size: 13px !important;
+}
+
 /* The letter fallback sets its own inline white foreground and hashed pastel
    background. Keep real app artwork intact. */
 body.ql-theme[data-page^="admin-services-oaf"] #maincontent .app-icon-letter {
@@ -21,25 +199,376 @@ body.ql-theme[data-page^="admin-services-oaf"] #maincontent .app-icon-letter {
     color: var(--ql-accent) !important;
 }
 
+/* Prevent awkward mid-character wrapping on OAF user IP / MAC / speed / permission columns */
+body.ql-theme[data-page^="admin-services-oaf"] #maincontent .user-table-container,
+body.ql-theme[data-page^="admin-services-oaf"] #maincontent .table-container {
+    overflow-x: auto;
+    border-radius: 14px;
+    border: 1px solid var(--ql-line);
+    background: var(--ql-paper);
+}
+body.ql-theme[data-page^="admin-services-oaf"] #maincontent .cbi-tblsection .user-table-wrapper {
+    overflow-x: auto;
+}
+body.ql-theme[data-page^="admin-services-oaf"] #maincontent table th,
+body.ql-theme[data-page^="admin-services-oaf"] #maincontent .user-mac,
+body.ql-theme[data-page^="admin-services-oaf"] #maincontent .user-ip,
+body.ql-theme[data-page^="admin-services-oaf"] #maincontent #user_status_table td:nth-child(2),
+body.ql-theme[data-page^="admin-services-oaf"] #maincontent #user_status_table td:nth-child(3),
+body.ql-theme[data-page^="admin-services-oaf"] #maincontent #user_status_table td:nth-child(4),
+body.ql-theme[data-page^="admin-services-oaf"] #maincontent #user_status_table td:nth-child(5),
+body.ql-theme[data-page^="admin-services-oaf"] #maincontent #user_status_table td:nth-child(10),
+body.ql-theme[data-page^="admin-services-oaf"] #maincontent #user_status_table td:nth-child(11) {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   3. OpenClash (Fix Marquee Clipping, Double Title, Callout & Pill Tabs)
+   ========================================================================== */
 body.ql-theme[data-page^="admin-services-openclash"] #maincontent
     :is(.logo-text .mihomo-link, .config-file-name, .cbi-map-descr .oc-txt-good) {
     color: var(--ql-accent) !important;
 }
 
+/* Hide redundant repeated H2 under h1.ql-page-title on OpenClash views */
+body.ql-theme:is(
+    [data-page="admin-services-openclash-client"],
+    [data-page="admin-services-openclash-settings"],
+    [data-page="admin-services-openclash-config-overwrite"],
+    [data-page="admin-services-openclash-config-subscribe"],
+    [data-page="admin-services-openclash-config"],
+    [data-page="admin-services-openclash-log"]
+) #maincontent > .container:has(> h1.ql-page-title) :is(#cbi-openclash, #cbi-upload) > h2:first-child {
+    display: none !important;
+}
+
+/* Clean framed notice box for OpenClash settings/client descriptions */
+body.ql-theme[data-page="admin-services-openclash-client"] #maincontent #cbi-openclash > .cbi-map-descr {
+    margin: 0 0 18px !important;
+    color: var(--ql-muted) !important;
+    font: 450 13.5px/1.6 var(--ql-sans) !important;
+}
+body.ql-theme:is([data-page="admin-services-openclash-settings"], [data-page="admin-services-openclash-config-overwrite"]) #maincontent #cbi-openclash > .cbi-map-descr {
+    margin: 0 0 20px !important;
+    padding: 14px 18px !important;
+    border: 1px solid var(--ql-line) !important;
+    border-inline-start: 3px solid var(--ql-accent) !important;
+    border-radius: 12px !important;
+    background: var(--ql-paper) !important;
+    color: var(--ql-muted) !important;
+    font: 450 13px/1.75 var(--ql-sans) !important;
+}
+
+/* OpenClash Config Management: calm subheadings, strip floating h3 card shadow */
+body.ql-theme[data-page="admin-services-openclash-config"] #maincontent #view h2 {
+    margin: 20px 0 12px !important;
+    font: 660 18px/1.35 var(--ql-sans) !important;
+    letter-spacing: -0.02em !important;
+    color: var(--ql-ink) !important;
+}
+body.ql-theme[data-page="admin-services-openclash-config"] #maincontent #view h3 {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 0 12px !important;
+    font: 660 16px/1.4 var(--ql-sans) !important;
+}
+body.ql-theme[data-page="admin-services-openclash-config-subscribe"] #maincontent #view .cbi-section,
+body.ql-theme[data-page="admin-services-openclash-config"] #maincontent #view .cbi-section,
+body.ql-theme[data-page="admin-services-openclash-log"] #maincontent #view .cbi-section,
+body.ql-theme[data-page="admin-services-openclash-config-overwrite"] #maincontent #view .cbi-section {
+    border: 1px solid var(--ql-line) !important;
+    border-radius: 16px !important;
+    background: var(--ql-paper) !important;
+    box-shadow: none !important;
+    margin-bottom: 20px !important;
+}
+body.ql-theme[data-page="admin-services-openclash-config-subscribe"] #maincontent #view input[type="submit"].cbi-button,
+body.ql-theme[data-page="admin-services-openclash-config-subscribe"] #maincontent #view input[type="button"].cbi-button {
+    max-width: 240px !important;
+    min-height: 40px !important;
+    border-radius: 9px !important;
+}
+body.ql-theme[data-page="admin-services-openclash-log"] #maincontent #view .CodeMirror {
+    border: 1px solid var(--ql-line) !important;
+    border-radius: 12px !important;
+    overflow: hidden;
+}
+
+/* OpenClash standard LuCI CBI Form Pages (插件设置 / 覆写设置) — strict Qinglan V2 left-aligned K-V rows */
+body.ql-theme:is([data-page="admin-services-openclash-settings"], [data-page="admin-services-openclash-config-overwrite"])
+    #maincontent #cbi-openclash > .cbi-section {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    display: grid !important;
+    gap: 16px !important;
+}
+body.ql-theme:is([data-page="admin-services-openclash-settings"], [data-page="admin-services-openclash-config-overwrite"])
+    #maincontent #cbi-openclash .cbi-tabcontainer {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 1px solid var(--ql-line) !important;
+    border-radius: 16px !important;
+    background: var(--ql-paper) !important;
+    overflow: hidden;
+}
+body.ql-theme:is([data-page="admin-services-openclash-settings"], [data-page="admin-services-openclash-config-overwrite"])
+    #maincontent #cbi-openclash .cbi-tabcontainer .cbi-value {
+    display: grid !important;
+    grid-template-columns: minmax(220px, 290px) minmax(0, 1fr) !important;
+    align-items: start !important;
+    gap: 8px 24px !important;
+    margin: 0 !important;
+    padding: 16px 22px !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--ql-rule) !important;
+    background: transparent !important;
+}
+body.ql-theme:is([data-page="admin-services-openclash-settings"], [data-page="admin-services-openclash-config-overwrite"])
+    #maincontent #cbi-openclash .cbi-tabcontainer .cbi-value:last-child {
+    border-bottom: 0 !important;
+}
+body.ql-theme:is([data-page="admin-services-openclash-settings"], [data-page="admin-services-openclash-config-overwrite"])
+    #maincontent #cbi-openclash .cbi-tabcontainer .cbi-value-title {
+    width: auto !important;
+    float: none !important;
+    padding: 9px 0 0 !important;
+    margin: 0 !important;
+    text-align: start !important;
+    font: 600 13.5px/1.45 var(--ql-sans) !important;
+    color: var(--ql-ink) !important;
+}
+body.ql-theme:is([data-page="admin-services-openclash-settings"], [data-page="admin-services-openclash-config-overwrite"])
+    #maincontent #cbi-openclash .cbi-tabcontainer .cbi-value-field {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: grid !important;
+    gap: 6px !important;
+    justify-items: start !important;
+}
+body.ql-theme:is([data-page="admin-services-openclash-settings"], [data-page="admin-services-openclash-config-overwrite"])
+    #maincontent #cbi-openclash .cbi-tabcontainer .cbi-value-field :is(select, input[type="text"], input[type="password"], input[type="number"]) {
+    width: min(360px, 100%) !important;
+    min-width: 240px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    border-radius: 9px !important;
+    margin: 0 !important;
+}
+body.ql-theme:is([data-page="admin-services-openclash-settings"], [data-page="admin-services-openclash-config-overwrite"])
+    #maincontent #cbi-openclash .cbi-tabcontainer .cbi-value-description {
+    margin: 0 !important;
+    font: 450 12.5px/1.55 var(--ql-sans) !important;
+    color: var(--ql-muted) !important;
+}
+@media (max-width: 820px) {
+    body.ql-theme:is([data-page="admin-services-openclash-settings"], [data-page="admin-services-openclash-config-overwrite"])
+        #maincontent #cbi-openclash .cbi-tabcontainer .cbi-value {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+}
+
+/* Fix OpenClash broken dark-green clipped announcement marquee */
+body.ql-theme[data-page="admin-services-openclash-client"] #maincontent .oc .announcement-card {
+    margin: 0 0 16px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+body.ql-theme[data-page="admin-services-openclash-client"] #maincontent .oc .announcement-banner {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    width: 100% !important;
+    min-height: 40px !important;
+    padding: 8px 16px !important;
+    border-radius: 10px !important;
+    border: 1px solid color-mix(in srgb, var(--ql-accent) 26%, var(--ql-line)) !important;
+    background: var(--ql-tint) !important;
+    color: var(--ql-ink) !important;
+    overflow: hidden !important;
+}
+body.ql-theme[data-page="admin-services-openclash-client"] #maincontent .oc .announcement-banner .megaphone-container {
+    position: static !important;
+    flex: none !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: transparent !important;
+    border: 0 !important;
+    color: var(--ql-accent) !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+}
+body.ql-theme[data-page="admin-services-openclash-client"] #maincontent .oc .announcement-content,
+body.ql-theme[data-page="admin-services-openclash-client"] #maincontent .oc .announcement-content.scrolling {
+    position: static !important;
+    animation: none !important;
+    transform: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    white-space: normal !important;
+    color: var(--ql-ink) !important;
+    font: 500 13px/1.45 var(--ql-sans) !important;
+}
+
+/* Harmonize OpenClash main container & sub-cards */
+body.ql-theme[data-page="admin-services-openclash-client"] #maincontent #cbi-openclash > fieldset.cbi-section {
+    border: 1px solid var(--ql-line) !important;
+    border-radius: 16px !important;
+    background: var(--ql-paper) !important;
+    padding: 18px 20px !important;
+    box-shadow: none !important;
+}
+body.ql-theme[data-page="admin-services-openclash-client"] #maincontent .oc .sub-card {
+    border: 1px solid var(--ql-line) !important;
+    border-radius: 12px !important;
+    background: var(--ql-rail) !important;
+    box-shadow: none !important;
+}
 body.ql-theme[data-page="admin-services-openclash-client"] #maincontent
     :is(.stat-unit, .myip-latency-unit, #edit_overwrite .btn-text) {
     color: var(--ql-muted) !important;
 }
 
-/* These native forms repeat the route title. The status view has a distinct
-   product heading; the configuration page has further independently titled forms. */
-body.ql-theme:is([data-page="admin-services-openclash-settings"],
-        [data-page="admin-services-openclash-config-overwrite"],
-        [data-page="admin-services-openclash-config-subscribe"],
-        [data-page="admin-services-openclash-config"],
-        [data-page="admin-services-openclash-log"]) #maincontent > .container:has(> h1.ql-page-title)
-        > form:first-of-type > :is(#cbi-openclash, #cbi-upload) > h2:first-child {
-    display: none;
+/* Prevent vertical wrapping & right-edge overflow inside 区域绕过 (大陆 | 海外 | 关) */
+body.ql-theme[data-page="admin-services-openclash-client"] #maincontent .oc .cbi-button-group {
+    display: inline-flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    max-width: 100% !important;
+    white-space: nowrap !important;
+}
+body.ql-theme[data-page="admin-services-openclash-client"] #maincontent .oc .cbi-button-group .cbi-button-option {
+    white-space: nowrap !important;
+    word-break: keep-all !important;
+    padding-inline: 8px !important;
+    min-width: 0 !important;
+    font-size: 12px !important;
+}
+body.ql-theme[data-page="admin-services-openclash-client"] #maincontent .oc #oc-setting-oversea {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    width: 100% !important;
+}
+body.ql-theme[data-page="admin-services-openclash-client"] #maincontent .oc #oc-setting-oversea .cbi-button-option {
+    padding-inline: 4px !important;
+    text-align: center !important;
+    justify-content: center !important;
+}
+
+body.ql-theme[data-page="admin-services-openclash-client"] #maincontent .quick-actions-buttons button.dashboard-btn {
+    border: 1px solid color-mix(in srgb, var(--ql-accent) 32%, var(--ql-line)) !important;
+    background: var(--ql-tint) !important;
+    border-radius: 9px !important;
+}
+body.ql-theme[data-page="admin-services-openclash-client"] #maincontent .quick-actions-buttons button.dashboard-btn > input.dashboard-btn {
+    background: transparent !important;
+    border: 0 !important;
+    color: var(--ql-accent) !important;
+    font-weight: 600 !important;
+    opacity: 1 !important;
+}
+
+/* OpenClash Settings & Overwrite inner horizontal pill tabs (no ugly green frame clipping) */
+body.ql-theme[data-page^="admin-services-openclash"] #maincontent :is(.cbi-section, .cbi-map) ul.cbi-tabmenu {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: thin;
+    width: fit-content !important;
+    max-width: 100% !important;
+    gap: 4px !important;
+    padding: 5px !important;
+    margin: 0 0 18px !important;
+    border: 1px solid var(--ql-line) !important;
+    border-radius: 12px !important;
+    background: var(--ql-soft) !important;
+}
+body.ql-theme[data-page^="admin-services-openclash"] #maincontent .cbi-section ul.cbi-tabmenu > li {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+}
+body.ql-theme[data-page^="admin-services-openclash"] #maincontent .cbi-section ul.cbi-tabmenu > li > a {
+    white-space: nowrap !important;
+    padding: 6px 12px !important;
+    border-radius: 8px !important;
+    font: 550 13px/1.35 var(--ql-sans) !important;
+    color: var(--ql-muted) !important;
+}
+body.ql-theme[data-page^="admin-services-openclash"] #maincontent .cbi-section ul.cbi-tabmenu > li.cbi-tab > a {
+    background: var(--ql-paper) !important;
+    color: var(--ql-accent) !important;
+    font-weight: 650 !important;
+    box-shadow: 0 1px 3px rgb(12 28 22 / 10%) !important;
+}
+
+/* ==========================================================================
+   4. 受保护 SSH 目标 & 严格代理联动 — Architectural Integration
+   ========================================================================== */
+body.ql-theme[data-page^="admin-services-ssh"] #maincontent #view .cbi-map {
+    display: grid;
+    gap: 20px;
+}
+body.ql-theme[data-page^="admin-services-ssh"] #maincontent #view .cbi-map > h2 {
+    margin: 0 0 -10px !important;
+    font: 720 clamp(26px, 2.5vw, 34px)/1.18 var(--ql-sans) !important;
+    letter-spacing: -0.04em !important;
+}
+body.ql-theme[data-page^="admin-services-ssh"] #maincontent #view .cbi-map-descr {
+    margin: 0 !important;
+    color: var(--ql-muted);
+    font: 450 14px/1.6 var(--ql-sans);
+}
+body.ql-theme:is([data-page^="admin-services-ssh"], [data-page^="admin-services-strict"]) #maincontent .cbi-section {
+    margin: 0 !important;
+    padding: 20px 22px !important;
+    border: 1px solid var(--ql-line) !important;
+    border-radius: 16px !important;
+    background: var(--ql-paper) !important;
+    box-shadow: none !important;
+}
+body.ql-theme[data-page^="admin-services-ssh"] #maincontent .cbi-section > h3 {
+    margin: 0 0 12px !important;
+    font: 660 16px/1.4 var(--ql-sans) !important;
+    color: var(--ql-ink) !important;
+}
+body.ql-theme[data-page^="admin-services-ssh"] #maincontent .cbi-page-actions {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+body.ql-theme[data-page^="admin-services-strict"] #strict-follow-view .sf-top {
+    margin-bottom: 20px !important;
+}
+body.ql-theme[data-page^="admin-services-strict"] #strict-follow-view .sf-grid {
+    gap: 20px !important;
+}
+body.ql-theme[data-page^="admin-services-strict"] #strict-follow-view .sf-panel {
+    border-radius: 16px !important;
+    box-shadow: none !important;
+}
+body.ql-theme[data-page^="admin-services-strict"] #strict-follow-view :is(h1, h2) {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
 }
 
 @media (max-width: 700px) {

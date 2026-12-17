@@ -1,265 +1,434 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+/* Qinglan V3 Unified Network Services Architecture (DHCP & DNS)
+   - Single-surface card (zero box-in-box, zero floating 25% left column, zero overflow)
+   - Crisp horizontal underline sub-tabs (zero pill+underline clash)
+   - Full-width subtle section divider bands + flat edge-to-edge 24px-grid setting rows
+   - Balanced 380px right control rail & right-aligned switches */
+
 body.ql-theme #view.qns-view {
-    --qns-pad: clamp(14px, 2vw, 28px);
-    --qns-header: light-dark(#1b493e, #203d34);
-    --qns-surface: light-dark(#f5f7f4, #171f1b);
+    --qns-pad: 24px;
+    --qns-surface: var(--ql-paper);
     min-inline-size: 0;
 }
+
 body.ql-theme #view.qns-view > .qf-header {
     align-items: center;
-    margin: 0 0 16px;
-    padding: 18px var(--qns-pad);
-    border: 1px solid light-dark(#2b5549, #385247);
-    border-radius: 14px;
-    background: var(--qns-header);
-    color: #f1f8f3;
+    margin: 0 0 18px;
+    padding: 0 0 14px;
+    border: 0;
+    border-bottom: 1px solid var(--ql-line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ql-ink);
 }
+
 body.ql-theme #view.qns-view .qf-title {
     display: flex;
     align-items: center;
-    gap: 12px;
-    color: inherit;
-    font-size: clamp(1.4rem, 2.2vw, 2rem);
-    letter-spacing: -.035em;
+    gap: 11px;
+    color: var(--ql-ink);
+    font: 720 clamp(26px, 2.6vw, 36px)/1.18 var(--ql-sans);
+    letter-spacing: -.045em;
 }
+
 body.ql-theme #view.qns-view .qf-title::before {
     content: "";
     flex: none;
-    width: 28px;
-    height: 28px;
-    background: #a8dec3;
+    width: 26px;
+    height: 26px;
+    background: var(--ql-accent);
     mask: url('native-icons/switch.svg') center / contain no-repeat;
 }
+
 body.ql-theme #view.qns-view[data-qns-page="dns"] .qf-title::before {
     mask-image: url('native-icons/vrf.svg');
 }
-@media (min-width: 940px) {
-    body.ql-theme #view.qns-view[data-qns-page="dhcp"] {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-        align-items: center;
-        gap: 0;
-    }
-    body.ql-theme #view.qns-view[data-qns-page="dhcp"] > * { grid-column: 1 / -1; }
-    body.ql-theme #view.qns-view[data-qns-page="dhcp"] > .qf-header { grid-row: 1; margin: 0; }
-    body.ql-theme #view.qns-view > #cbi-dhcp.qf-primary-tabs { display: contents; }
-    body.ql-theme #view.qns-view > #cbi-dhcp.qf-primary-tabs > * { grid-column: 1 / -1; }
-    body.ql-theme #view.qns-view > #cbi-dhcp.qf-primary-tabs > .cbi-tabmenu {
-        grid-column: 2;
-        grid-row: 1;
-        z-index: 1;
-    }
-    body.ql-theme #view.qns-view > #cbi-dhcp.qf-primary-tabs > .cbi-map-tabbed { margin-top: 16px; }
-}
+
 body.ql-theme #view.qns-view #cbi-dhcp {
     min-inline-size: 0;
     margin-block: 0;
 }
+
 body.ql-theme #view.qns-view #cbi-dhcp {
     & .qns-service:is(:not([data-tab]), [data-tab-active="true"]),
     & .qns-service .qf-local-tabs:is(:not([data-tab]), [data-tab-active="true"]) {
         display: block !important;
     }
+
+    /* Unified Single-Surface Settings Card */
     & .qns-service {
+        box-sizing: border-box;
         min-width: 0;
-        margin: 0 0 14px;
+        margin: 0 0 20px;
         padding: 0;
-        overflow: visible;
+        overflow: hidden;
         border: 1px solid var(--ql-line);
-        border-radius: 13px;
+        border-radius: 14px;
         background: var(--ql-paper);
         box-shadow: none;
     }
-    & .qns-service .cbi-section-node-tabbed {
+
+    & .qns-service .cbi-section-node-tabbed,
+    & .qns-service .qf-tab-body {
         min-width: 0;
+        margin: 0;
         padding: 0;
         border: 0;
         background: transparent;
     }
-    & .cbi-map-tabbed > .qns-service { margin-top: 0 !important; }
+
+    & .cbi-map-tabbed > .qns-service {
+        margin-top: 0 !important;
+    }
+
     & .qns-service > .cbi-section-remove:has(+ h3) {
         float: inline-end;
         position: relative;
         inline-size: auto;
         max-inline-size: 55%;
         padding: 0;
-        margin: 9px var(--qns-pad) 5px 10px;
+        margin: 11px var(--qns-pad) 6px 10px;
     }
+
     & .qns-service > .cbi-section-remove + h3 {
         clear: none;
-        min-block-size: 54px;
-        padding: 16px var(--qns-pad) 8px;
+        min-block-size: 52px;
+        margin: 0;
+        padding: 15px var(--qns-pad) 10px;
+        border-bottom: 1px solid var(--ql-rule);
         overflow-wrap: anywhere;
     }
+
+    /* Active Tab Pane: edge-to-edge inside the unified card */
     & .qns-service .qns-pane[data-tab-active="true"] {
         box-sizing: border-box;
         min-width: 0;
         margin: 0;
-        padding: var(--qns-pad);
+        padding: 0;
         border: 0;
-        border-radius: 0 0 13px 13px;
-        background: var(--qns-surface);
+        border-radius: 0;
+        background: transparent;
     }
+
+    & .qns-service .qns-pane[data-tab-active="true"]:not(.qns-panel) {
+        padding: 18px var(--qns-pad);
+    }
+
     & .qns-service .qns-panel[data-tab-active="true"] {
         display: grid !important;
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) !important;
         align-items: stretch;
-        gap: 0;
+        gap: 0 !important;
+        padding: 0 !important;
     }
-    & .qns-service .qns-panel > * { grid-column: 1 / -1; min-width: 0; }
-    & .qns-group-title:not([hidden]) {
-        display: block;
-        margin: 0;
-        padding: 12px 0 8px;
-        border: 0;
-        background: transparent;
+
+    & .qns-service .qns-panel > * {
+        grid-column: 1 / -1 !important;
+        min-width: 0;
+    }
+
+    /* Subtle Full-Width Info Notice (Zero Harsh Neon Bar!) */
+    & .qns-panel > .cbi-tab-descr:not(.qns-group-title):not(:empty) {
+        box-sizing: border-box;
+        margin: 0 !important;
+        padding: 12px var(--qns-pad) !important;
+        border: 0 !important;
+        border-bottom: 1px solid var(--ql-rule) !important;
+        border-radius: 0 !important;
+        background: light-dark(#f6f9f7, #16211d) !important;
+        color: var(--ql-muted) !important;
+        font: 460 12.5px/1.6 var(--ql-sans) !important;
+    }
+
+    & .qns-panel > .cbi-tab-descr:not(.qns-group-title) a {
         color: var(--ql-accent);
-        font: 680 .9rem/1.45 var(--ql-sans);
+        font-weight: 580;
+        text-decoration: none;
+    }
+
+    & .qns-panel > .cbi-tab-descr:not(.qns-group-title) a:hover {
+        text-decoration: underline;
+    }
+
+    /* Full-Width Section Group Header Band (Replaces Awkward 25% Left Column!) */
+    & .qns-group-title:not([hidden]) {
+        box-sizing: border-box;
+        display: flex !important;
+        align-items: center;
+        gap: 8px;
+        margin: 0 !important;
+        padding: 11px var(--qns-pad) !important;
+        border: 0 !important;
+        border-top: 1px solid var(--ql-rule) !important;
+        border-bottom: 1px solid var(--ql-rule) !important;
+        border-radius: 0 !important;
+        background: light-dark(#f8faf8, #141d1a) !important;
+        color: var(--ql-muted) !important;
+        font: 640 12px/1.3 var(--ql-sans) !important;
+        letter-spacing: .03em;
         text-align: start;
     }
-    & .qns-panel > .cbi-tab-descr:not(.qns-group-title):not(:empty) {
-        margin: 0 0 12px;
-        padding: 10px 14px;
-        border: 0;
-        border-inline-start: 3px solid var(--ql-accent);
-        border-radius: 0 6px 6px 0;
-        background: var(--ql-tint);
-        color: var(--ql-ink);
-        font: 450 .84rem/1.55 var(--ql-sans);
+
+    & .qns-panel > .qns-group-title:first-child:not([hidden]),
+    & .qns-panel > .cbi-tab-descr:not(.qns-group-title) + .qns-group-title:not([hidden]) {
+        border-top: 0 !important;
     }
-    & .qns-group-title[hidden] { display: none !important; }
+
+    & .qns-group-title[hidden] {
+        display: none !important;
+    }
+
+    /* Flat Edge-to-Edge Setting Rows (Zero Nested Card Box, Zero Overflow!) */
     & .qns-option:not(.hidden, .cbi-value-hidden, .cbi-value-inactive, [hidden]) {
-        display: grid;
-        grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+        box-sizing: border-box !important;
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) minmax(240px, 380px) !important;
         align-content: center;
-        align-items: center;
-        column-gap: clamp(16px, 2.5vw, 42px);
-        row-gap: 3px;
-        width: 100%;
-        min-width: 0;
-        margin: 0;
-        padding: 13px clamp(12px, 1.6vw, 22px);
-        border: 1px solid var(--ql-line);
-        border-block-start: 0;
-        background: var(--ql-paper);
+        align-items: center !important;
+        column-gap: 32px !important;
+        row-gap: 4px !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 16px var(--qns-pad) !important;
+        border: 0 !important;
+        border-bottom: 1px solid var(--ql-rule) !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        transition: background-color .14s ease;
     }
-    & .qns-option.qns-first {
-        border-block-start: 1px solid var(--ql-line);
-        border-start-start-radius: 10px;
-        border-start-end-radius: 10px;
+
+    & .qns-option:not(.hidden, .cbi-value-hidden, .cbi-value-inactive, [hidden]):hover {
+        background: light-dark(#fafcfa, #17221e) !important;
     }
-    & .qns-option.qns-last {
-        margin-bottom: 12px;
-        border-end-start-radius: 10px;
-        border-end-end-radius: 10px;
+
+    /* Avoid double hairlines before the next group band or at the very end */
+    & .qns-option.qns-last,
+    & .qns-option:last-child {
+        border-bottom: 0 !important;
+        margin-bottom: 0 !important;
     }
+
+    & .qns-option[data-qns-kind="flag"]:not(.hidden, .cbi-value-hidden, .cbi-value-inactive, [hidden]) {
+        grid-template-columns: minmax(0, 1fr) auto !important;
+    }
+
     & .qns-option > .cbi-value-title {
-        grid-column: 1;
-        margin: 0;
-        padding: 0;
-        font-size: .9rem;
-        line-height: 1.4;
-        color: var(--ql-ink);
+        grid-column: 1 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        font: 580 14px/1.4 var(--ql-sans) !important;
+        color: var(--ql-ink) !important;
+        text-align: start !important;
     }
-    & .qns-option > .cbi-value-field { grid-column: 2; min-width: 0; }
-    /* Standard LuCI fields have one widget followed by optional help. Extra
-       widget nodes from extensions stay together in their native container. */
+
+    & .qns-option > .cbi-value-field {
+        grid-column: 2 !important;
+        min-width: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* Standard LuCI fields: Title + Description cleanly stacked left, control aligned right */
     & .qns-option > .cbi-value-field:has(> [id]:first-child):not(:has(> :nth-child(2):not(.cbi-value-description), > :nth-child(3))) {
-        display: contents;
-        & > [id] { grid-column: 2; grid-row: 1 / span 2; min-width: 0; align-self: center; }
+        display: contents !important;
+
+        & > [id] {
+            grid-column: 2 !important;
+            grid-row: 1 / span 2 !important;
+            min-width: 0 !important;
+            width: 100%;
+            align-self: center !important;
+        }
+
         & > .cbi-value-description {
-            grid-column: 1;
-            grid-row: 2;
-            margin: 0;
-            padding: 0;
-            color: var(--ql-muted);
-            font: 450 .8rem/1.55 var(--ql-sans);
+            grid-column: 1 !important;
+            grid-row: 2 !important;
+            margin: 2px 0 0 !important;
+            padding: 0 !important;
+            color: var(--ql-muted) !important;
+            font: 440 12.5px/1.55 var(--ql-sans) !important;
         }
     }
-    & .qns-option[data-qns-kind="flag"] .cbi-value-field > [id] { justify-self: end; }
+
+    & .qns-option[data-qns-kind="flag"] .cbi-value-field > [id] {
+        width: auto !important;
+        justify-self: end !important;
+    }
+
     & .qns-option .cbi-value-field > [id] > :is(input[type="text"], input[type="number"], select, textarea),
+    & .qns-option .cbi-value-field > :is(input[type="text"], input[type="number"], select, textarea),
     & .qns-option .cbi-value-field > .cbi-dropdown {
-        width: 100%;
-        max-width: 100%;
+        box-sizing: border-box !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 38px !important;
+        border: 1px solid light-dark(#c5cfc8, #364840) !important;
+        border-radius: 8px !important;
+        background: light-dark(#ffffff, #121b18) !important;
+        color: var(--ql-ink) !important;
+        font: 460 13.5px/1.4 var(--ql-sans) !important;
+    }
+
+    & .qns-option .cbi-value-description code {
+        padding: 1px 6px;
+        border: 1px solid var(--ql-rule);
+        border-radius: 5px;
+        background: light-dark(#eef2ef, #1d2924);
+        color: var(--ql-ink);
+        font: 500 11.5px/1.35 var(--ql-mono);
+    }
+
+    & .qns-option :is(code, .item, .cbi-value-description) {
+        overflow-wrap: anywhere;
+    }
+
+    /* Nested table collections inside tabs (Tags, Relay, PXE, etc.) */
+    & .qns-collection {
         box-sizing: border-box;
+        width: 100%;
+        padding: 16px var(--qns-pad);
+        border-bottom: 1px solid var(--ql-rule);
     }
-    & .qns-option :is(code, .item, .cbi-value-description) { overflow-wrap: anywhere; }
+
+    & .qns-collection:last-child {
+        border-bottom: 0;
+    }
+
+    /* Clean Subtle Footer Bar for Adding Server Instance */
     & .qns-service > .cbi-section-create {
-        display: flex;
-        align-items: center;
+        box-sizing: border-box;
+        display: flex !important;
+        align-items: center !important;
         flex-wrap: wrap;
-        gap: 8px;
-        margin: 0;
-        padding: 12px var(--qns-pad);
-        border-top: 1px solid var(--ql-line);
-        background: transparent;
+        gap: 10px !important;
+        margin: 0 !important;
+        padding: 14px var(--qns-pad) !important;
+        border-top: 1px solid var(--ql-rule) !important;
+        background: light-dark(#fafbf9, #151e1b) !important;
     }
-    & .qns-service > .cbi-section-create > * { margin: 0; max-width: 100%; }
-    & .qns-service .qns-category-toggle { display: none; }
-}
-@media (min-width: 980px) {
-    body.ql-theme #view.qns-view #cbi-dhcp .qns-panel[data-tab-active="true"]:has(> .qns-group-title) {
-        grid-template-columns: clamp(124px, 13vw, 192px) minmax(0, 1fr);
-        & > .qns-group-title { grid-column: 1; padding: 15px 16px 0 0; }
-        & > .qns-option { grid-column: 2; }
+
+    & .qns-service > .cbi-section-create > * {
+        margin: 0 !important;
+        max-width: 100%;
+    }
+
+    & .qns-service > .cbi-section-create input[type="text"] {
+        width: 240px !important;
+        height: 36px !important;
+        min-height: 36px !important;
+        border-radius: 8px !important;
+    }
+
+    & .qns-service > .cbi-section-create .cbi-button {
+        height: 36px !important;
+        min-height: 36px !important;
+        padding: 0 16px !important;
+        border-radius: 8px !important;
+    }
+
+    & .qns-service .qns-category-toggle {
+        display: none;
     }
 }
-/* Override the theme's generic, layered segmented-control and sidebar rules
-   only for these native menus. LuCI still owns tab visibility and focus. */
+
+/* Override generic segmented-control rules for card-internal underline sub-tabs */
 @layer qinglan-controls {
     body.ql-theme #view.qns-view .qf-action-jump {
-        border-color: #6b8c7e !important;
-        background: transparent !important;
-        color: #f4fcf6 !important;
+        border-color: var(--ql-line) !important;
+        background: var(--ql-paper) !important;
+        color: var(--ql-ink) !important;
     }
+
     body.ql-theme #view.qns-view #cbi-dhcp {
-        &.qf-primary-tabs > ul.cbi-tabmenu { margin: 0 !important; }
+        /* Top primary segmented tab bar (DHCP: 租约 / IPv4 / IPv6) */
+        &.qf-primary-tabs > ul.cbi-tabmenu {
+            margin: 0 !important;
+            padding: 4px !important;
+            gap: 4px !important;
+            border: 1px solid var(--ql-line) !important;
+            border-radius: 10px !important;
+            background: light-dark(#eaf0eb, #141e1b) !important;
+        }
+
+        &.qf-primary-tabs > ul.cbi-tabmenu > li > a {
+            height: 34px !important;
+            min-height: 34px !important;
+            padding: 0 14px !important;
+            border-radius: 7px !important;
+            font: 550 13px/1 var(--ql-sans) !important;
+        }
+
+        &.qf-primary-tabs > ul.cbi-tabmenu > li.cbi-tab > a,
+        &.qf-primary-tabs > ul.cbi-tabmenu > li > a[aria-selected="true"] {
+            border-color: light-dark(#c0d3c5, #3e6252) !important;
+            background: light-dark(#ffffff, #22362e) !important;
+            color: light-dark(#154c38, #e6f7ec) !important;
+            font-weight: 650 !important;
+            box-shadow: 0 1px 3px rgb(0 0 0 / 12%) !important;
+        }
+
+        /* Card-Internal Horizontal Underline Sub-Tabs (ZERO pill+underline Frankenstein!) */
         & .qns-service ul.cbi-tabmenu:not([hidden], .hidden, [style*="display:none"], [style*="display: none"]):has(> li:not([hidden], .hidden, [style*="display:none"], [style*="display: none"])) {
             display: flex !important;
-            flex-flow: row wrap !important;
-            gap: 3px 6px !important;
+            flex-flow: row nowrap !important;
+            align-items: stretch !important;
+            gap: 24px !important;
             inline-size: 100% !important;
+            max-inline-size: 100% !important;
             margin: 0 !important;
-            padding: 10px var(--qns-pad) !important;
-            overflow: visible !important;
+            padding: 0 var(--qns-pad) !important;
+            overflow-x: auto !important;
+            overflow-y: hidden !important;
+            scrollbar-width: none;
             border: 0 !important;
-            border-bottom: 1px solid var(--ql-line) !important;
-            border-radius: 13px 13px 0 0 !important;
-            background: var(--ql-paper) !important;
+            border-bottom: 1px solid var(--ql-rule) !important;
+            border-radius: 0 !important;
+            background: light-dark(#fafbf9, #151e1b) !important;
+            box-shadow: none !important;
+
+            & > li {
+                flex: 0 0 auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
             & > li > a {
-                padding: 6px 11px !important;
-                min-height: 34px !important;
-                text-align: center !important;
-                white-space: normal !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                height: 44px !important;
+                min-height: 44px !important;
+                margin: 0 !important;
+                padding: 0 2px !important;
+                border: 0 !important;
+                border-bottom: 2px solid transparent !important;
+                border-radius: 0 !important;
+                background: transparent !important;
+                box-shadow: none !important;
                 color: var(--ql-muted) !important;
+                font: 550 13.5px/1 var(--ql-sans) !important;
+                white-space: nowrap !important;
+                transition: color .14s ease, border-color .14s ease;
             }
-            & > li.cbi-tab > a, & > li > a[aria-selected="true"] {
-                background: var(--ql-tint) !important;
+
+            & > li > a:hover {
+                background: transparent !important;
+                color: var(--ql-ink) !important;
+            }
+
+            & > li.cbi-tab > a,
+            & > li > a[aria-selected="true"] {
                 border-color: transparent !important;
+                border-bottom-color: var(--ql-accent) !important;
+                background: transparent !important;
                 color: var(--ql-accent) !important;
-                box-shadow: inset 0 -2px var(--ql-accent) !important;
+                font-weight: 660 !important;
+                box-shadow: none !important;
             }
         }
     }
-    @media (min-width: 940px) {
-        body.ql-theme #view.qns-view #cbi-dhcp.qf-primary-tabs > .cbi-tabmenu {
-            align-self: center !important;
-            --ql-tab-track: #133d32;
-            --ql-tab-edge: #537567;
-            --ql-tab-face: #e3f4e8;
-            --ql-tab-selected-edge: #e3f4e8;
-            --ql-tab-ink: #e3f2e8;
-            --ql-tab-selected: #173d2d;
-            --ql-tab-hover: #446957;
-            & > li:not(.cbi-tab) > a:hover { color: white !important; }
-        }
-    }
-    @media (max-width: 939px) {
-        body.ql-theme #view.qns-view #cbi-dhcp.qf-primary-tabs > .cbi-tabmenu {
-            inline-size: 100% !important;
-            margin: 0 0 12px !important;
-        }
-    }
+
     @media (max-width: 700px) {
         body.ql-theme #view.qns-view #cbi-dhcp .qns-service .qns-category-toggle:not([hidden]) {
             display: flex !important;
@@ -268,11 +437,11 @@ body.ql-theme #view.qns-view #cbi-dhcp {
             width: 100% !important;
             min-height: 44px !important;
             margin: 0 !important;
-            padding: 10px 14px !important;
+            padding: 10px 16px !important;
             border: 0 !important;
-            border-bottom: 1px solid var(--ql-line) !important;
-            border-radius: 12px 12px 0 0 !important;
-            background: var(--ql-paper) !important;
+            border-bottom: 1px solid var(--ql-rule) !important;
+            border-radius: 0 !important;
+            background: light-dark(#fafbf9, #151e1b) !important;
             color: var(--ql-ink) !important;
             text-align: start;
             & .qns-category-label { color: var(--ql-muted); font-weight: 450; }
@@ -288,29 +457,32 @@ body.ql-theme #view.qns-view #cbi-dhcp {
             }
             &[aria-expanded="true"]::after { transform: rotate(225deg); }
         }
+
         body.ql-theme #view.qns-view #cbi-dhcp .qns-service button.qns-category-toggle[aria-expanded="false"] + ul.qns-category-menu:not(.qns-category-open) {
             display: none !important;
         }
     }
 }
-@media (max-width: 700px) {
+
+@media (max-width: 780px) {
     body.ql-theme #view.qns-view {
-        --qns-pad: 12px;
-        & > .qf-header { margin-bottom: 10px; padding: 12px 15px; }
+        --qns-pad: 16px;
+        & > .qf-header { margin-bottom: 12px; padding: 0 0 12px; }
         & .qf-title { font-size: 1.45rem; }
     }
+
     body.ql-theme #view.qns-view #cbi-dhcp .qns-option:not(.hidden, .cbi-value-hidden, .cbi-value-inactive, [hidden]) {
-        grid-template-columns: minmax(0, 1fr);
-        row-gap: 6px;
-        & > .cbi-value-field { grid-column: 1; }
+        grid-template-columns: minmax(0, 1fr) !important;
+        row-gap: 8px !important;
+        & > .cbi-value-field { grid-column: 1 !important; }
         & > .cbi-value-field:has(> [id]:first-child):not(:has(> :nth-child(2):not(.cbi-value-description), > :nth-child(3))) {
-            & > [id] { grid-column: 1; grid-row: 2; }
-            & > .cbi-value-description { grid-column: 1; grid-row: 3; }
+            & > [id] { grid-column: 1 !important; grid-row: 2 !important; }
+            & > .cbi-value-description { grid-column: 1 !important; grid-row: 3 !important; }
         }
-        &[data-qns-kind="flag"] { grid-template-columns: minmax(0, 1fr) auto; }
+        &[data-qns-kind="flag"] { grid-template-columns: minmax(0, 1fr) auto !important; }
         &[data-qns-kind="flag"] > .cbi-value-field:has(> [id]:first-child):not(:has(> :nth-child(2):not(.cbi-value-description), > :nth-child(3))) {
-            & > [id] { grid-column: 2; grid-row: 1; }
-            & > .cbi-value-description { grid-column: 1 / -1; grid-row: 2; }
+            & > [id] { grid-column: 2 !important; grid-row: 1 !important; }
+            & > .cbi-value-description { grid-column: 1 / -1 !important; grid-row: 2 !important; }
         }
     }
 }

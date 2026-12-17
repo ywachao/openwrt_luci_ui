@@ -1,0 +1,13 @@
+{
+	"admin/services/ssh_guard": {
+		"title": "受保护 SSH 目标",
+		"order": 70,
+		"action": {
+			"type": "view",
+			"path": "services/ssh_guard_v4"
+		},
+		"depends": {
+			"acl": [ "luci-app-ssh-guard" ]
+		}
+	}
+}

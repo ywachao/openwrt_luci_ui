@@ -1,0 +1,3573 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Qinglan Linear Architectural Redesign — Network Configuration (7 pages) & System Management (7 pages).
+   Unifies every page with the serious, crisp 1px-bordered rhythm of Overview & L3 Tunnel:
+   - Standardized open header with mono eyebrow + crisp title + 1-line Chinese subtitle
+   - Generous 18px-24px card separation (zero cramped boxes, zero sticky-bar overlap)
+   - Horizontal Key-Value setting rows (Left: clear label + hint; Right: crisp aligned control)
+   - Zero breaking changes to native LuCI CBI/UCI/RPC bindings */
+
+/* ============================================================================
+   1. SHARED HEADER, TABS, CARDS & NON-CRASHING ACTION FOOTER
+   ============================================================================ */
+
+body.ql-theme:is([data-page^="admin-network-"], [data-page^="admin-system-"]) #view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  min-width: 0;
+  padding-bottom: 32px;
+}
+
+/* Standardized open page header (matches L3 Tunnel & Overview) */
+body.ql-theme:is([data-page^="admin-network-"], [data-page^="admin-system-"]) #view > .qf-header {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: flex-end !important;
+  justify-content: space-between !important;
+  gap: 12px 20px !important;
+  margin: 0 !important;
+  padding: 0 0 16px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--ql-line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ql-ink) !important;
+}
+
+body.ql-theme .qlp-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  margin: 0 0 6px;
+  color: var(--ql-muted);
+  font: 500 12px/1.35 var(--ql-mono);
+  letter-spacing: .01em;
+  text-align: start;
+}
+
+body.ql-theme:is([data-page^="admin-network-"], [data-page^="admin-system-"]) #view .qf-title,
+body.ql-theme:is([data-page^="admin-network-"], [data-page^="admin-system-"]) #view.qt-page > h2,
+body.ql-theme:is([data-page^="admin-network-"], [data-page^="admin-system-"]) #view.qt-page > .cbi-map > h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--ql-ink) !important;
+  font: 720 clamp(26px, 2.6vw, 34px)/1.18 var(--ql-sans) !important;
+  letter-spacing: -.045em !important;
+}
+
+body.ql-theme:is([data-page^="admin-network-"], [data-page^="admin-system-"]) #view .qf-title::before {
+  display: none !important;
+  content: none !important;
+}
+
+body.ql-theme:is([data-page^="admin-network-"], [data-page^="admin-system-"]) #view .qf-description {
+  max-width: 82ch;
+  margin: 6px 0 0 !important;
+  color: var(--ql-muted) !important;
+  font: 460 13.5px/1.55 var(--ql-sans) !important;
+}
+
+body.ql-theme .qf-action-jump,
+body.ql-theme .qf-outline {
+  display: none !important;
+}
+
+/* Clean static bottom action bar — NEVER overlaps cards with position:sticky */
+body.ql-theme:is([data-page^="admin-network-"], [data-page^="admin-system-"]) #view .qf-savebar,
+body.ql-theme:is([data-page^="admin-network-"], [data-page^="admin-system-"]) #view .cbi-page-actions {
+  position: static !important;
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 4px 0 0 !important;
+  padding: 14px 20px !important;
+  border: 1px solid var(--ql-line) !important;
+  border-radius: 12px !important;
+  background: var(--ql-paper) !important;
+  box-shadow: none !important;
+}
+
+body.ql-theme .qlp-save-hint {
+  margin-inline-end: auto;
+  color: var(--ql-muted);
+  font: 460 12.5px/1.4 var(--ql-sans);
+}
+
+/* Reusable 3-card top summary strip (unified 20px linear rhythm) */
+.qlp-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.qlp-summary.is-two {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+
+.qlp-summary.is-hero-first {
+  grid-template-columns: minmax(0, 1.48fr) repeat(2, minmax(0, 1fr));
+}
+
+.qlp-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px 22px;
+  border: 1px solid var(--ql-line);
+  border-radius: 14px;
+  background: var(--ql-paper);
+}
+
+.qlp-card.is-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: light-dark(#1e463b, #315244);
+  background: linear-gradient(114deg, #153c32 0%, #184236 62%, #214e40 100%);
+  color: #edf6ef;
+}
+
+.qlp-card.is-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: radial-gradient(circle, rgb(183 226 190 / 18%) 1px, transparent 1px);
+  background-size: 16px 16px;
+  mask-image: linear-gradient(95deg, transparent 28%, #000 100%);
+  pointer-events: none;
+}
+
+.qlp-card-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ql-muted);
+  font: 560 12.5px/1.3 var(--ql-sans);
+}
+
+.qlp-card.is-hero .qlp-card-label {
+  color: #b7d4c4;
+}
+
+.qlp-card-val {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--ql-ink);
+  font: 660 22px/1.2 var(--ql-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.qlp-card.is-hero .qlp-card-val {
+  color: #ffffff;
+  font-size: 24px;
+}
+
+.qlp-card-note {
+  color: var(--ql-muted);
+  font: 460 12px/1.45 var(--ql-sans);
+}
+
+.qlp-card.is-hero .qlp-card-note {
+  color: #c2ded0;
+}
+
+.qlp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border: 1px solid var(--ql-line);
+  border-radius: 999px;
+  background: var(--ql-soft);
+  color: var(--ql-muted);
+  font: 560 11.5px/1.35 var(--ql-sans);
+  white-space: nowrap;
+}
+
+.qlp-pill.is-ok {
+  border-color: color-mix(in srgb, var(--ql-accent) 32%, var(--ql-line));
+  background: var(--ql-tint);
+  color: var(--ql-accent);
+}
+
+.qlp-card.is-hero .qlp-pill {
+  border-color: rgb(191 228 198 / 30%);
+  background: rgb(218 255 226 / 12%);
+  color: #e9f9ec;
+}
+
+.qlp-copy {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid rgb(191 228 198 / 34%);
+  border-radius: 7px;
+  background: rgb(16 44 35 / 60%);
+  color: #e6f7eb;
+  font: 560 12px/1 var(--ql-sans);
+  cursor: pointer;
+}
+.qlp-copy:hover {
+  background: rgb(218 255 226 / 18%);
+}
+
+/* ============================================================================
+   2. HORIZONTAL KEY-VALUE SETTING ROWS (Replaces sparse 3-col floating grids!)
+   ============================================================================ */
+
+body.ql-theme:is(
+  [data-page^="admin-network-firewall"],
+  [data-page^="admin-system-admin"],
+  [data-page="admin-network-dns"],
+  [data-page="admin-network-dhcp"]
+) #view.qf-view .qf-field-group:is(:not([data-tab]), [data-tab-active="true"]) {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  padding-inline: 0 !important;
+}
+
+body.ql-theme:is(
+  [data-page^="admin-network-firewall"],
+  [data-page^="admin-system-admin"],
+  [data-page="admin-network-dns"],
+  [data-page="admin-network-dhcp"]
+) #view.qf-view .qf-field-group > .qf-field:not(.hidden, .cbi-value-hidden, [hidden], .cbi-value-inactive) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 320px);
+  align-items: center;
+  gap: 4px 24px;
+  padding: 15px 22px !important;
+  border-bottom: 1px solid var(--ql-rule) !important;
+}
+
+body.ql-theme:is(
+  [data-page^="admin-network-firewall"],
+  [data-page^="admin-system-admin"],
+  [data-page="admin-network-dns"],
+  [data-page="admin-network-dhcp"]
+) #view.qf-view .qf-field-group > .qf-field:last-of-type {
+  border-bottom: 0 !important;
+}
+
+body.ql-theme:is(
+  [data-page^="admin-network-firewall"],
+  [data-page^="admin-system-admin"],
+  [data-page="admin-network-dns"],
+  [data-page="admin-network-dhcp"]
+) #view.qf-view .qf-field:has(.cbi-checkbox) {
+  grid-template-columns: minmax(0, 1fr) auto !important;
+}
+
+body.ql-theme:is(
+  [data-page^="admin-network-firewall"],
+  [data-page^="admin-system-admin"],
+  [data-page="admin-network-dns"],
+  [data-page="admin-network-dhcp"]
+) #view.qf-view .qf-field > .cbi-value-title {
+  grid-column: 1;
+  grid-row: 1;
+  font: 620 13.5px/1.4 var(--ql-sans) !important;
+  color: var(--ql-ink) !important;
+}
+
+body.ql-theme:is(
+  [data-page^="admin-network-firewall"],
+  [data-page^="admin-system-admin"],
+  [data-page="admin-network-dns"],
+  [data-page="admin-network-dhcp"]
+) #view.qf-view .qf-field > .cbi-value-field {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+body.ql-theme:is(
+  [data-page^="admin-network-firewall"],
+  [data-page^="admin-system-admin"],
+  [data-page="admin-network-dns"],
+  [data-page="admin-network-dhcp"]
+) #view.qf-view .qf-field > .cbi-value-field > :is(input:not([type="checkbox"]), select, textarea, .cbi-dropdown, .cbi-dynlist) {
+  width: 100%;
+}
+
+body.ql-theme:is(
+  [data-page^="admin-network-firewall"],
+  [data-page^="admin-system-admin"],
+  [data-page="admin-network-dns"],
+  [data-page="admin-network-dhcp"]
+) #view.qf-view .qf-field .cbi-value-description {
+  grid-column: 1;
+  margin-top: 3px !important;
+  font-size: 12px !important;
+  color: var(--ql-muted) !important;
+}
+
+/* Admin Dropbear / uHTTPd / Password section card headers */
+body.ql-theme[data-page^="admin-system-admin"] #view .cbi-section {
+  border: 1px solid var(--ql-line) !important;
+  border-radius: 14px !important;
+  background: var(--ql-paper) !important;
+  overflow: hidden;
+  padding: 0 !important;
+}
+body.ql-theme[data-page^="admin-system-admin"] #view .cbi-section > h3 {
+  margin: 0 !important;
+  padding: 15px 22px !important;
+  border-bottom: 1px solid var(--ql-rule) !important;
+  font: 660 15px/1.35 var(--ql-sans) !important;
+}
+body.ql-theme[data-page^="admin-system-admin"] #view .cbi-section-create {
+  padding: 14px 22px !important;
+  border-top: 1px solid var(--ql-rule) !important;
+  background: var(--ql-bg) !important;
+  margin: 0 !important;
+}
+
+/* ============================================================================
+   3. NETWORK: INTERFACES (PPPoE WIZARD + STRUCTURED INTERFACES)
+   ============================================================================ */
+
+body.ql-theme[data-page="admin-network-network"] #view .cbi-section:not(#cbi-network-interface) {
+  border: 1px solid var(--ql-line) !important;
+  border-radius: 14px !important;
+  background: var(--ql-paper) !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-interface:not([data-tab-active="false"]) {
+  display: grid !important;
+  gap: 20px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network [data-tab][data-tab-active="false"] {
+  display: none !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-interface > .cbi-section-table,
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-interface > table.table {
+  border: 1px solid var(--ql-line) !important;
+  border-radius: 14px !important;
+  background: var(--ql-paper) !important;
+  overflow: hidden;
+  padding: 4px 0 !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-interface > h3 {
+  display: none !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view .cbi-section > h3 {
+  margin: 0 !important;
+  padding: 15px 22px !important;
+  border-bottom: 1px solid var(--ql-rule) !important;
+  font: 660 15px/1.35 var(--ql-sans) !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view tr.cbi-section-table-row:has(> td[data-name="_ifacebox"]) {
+  margin: 14px 20px !important;
+  width: calc(100% - 40px) !important;
+  border-radius: 12px !important;
+  background: var(--ql-bg) !important;
+  border: 1px solid var(--ql-line) !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view .cbi-section-create {
+  padding: 14px 20px 18px !important;
+  margin: 0 !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-interface > .cbi-section-create {
+  padding: 0 !important;
+}
+
+/* Devices Tab (#cbi-network-device): razor-aligned left-to-left table, crisp 18px icons, zero zebra stripes */
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-device:not([data-tab-active="false"]) {
+  display: block !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-device > h3 {
+  margin: 0 !important;
+  padding: 15px 24px !important;
+  border-bottom: 1px solid var(--ql-rule) !important;
+  background: var(--ql-paper) !important;
+  font: 660 15px/1.35 var(--ql-sans) !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-device > table.table,
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-device .cbi-section-table {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  border-collapse: collapse !important;
+  background: transparent !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-device :is(tr, .tr),
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-device :is(tr, .tr):nth-child(odd),
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-device :is(tr, .tr):nth-child(even) {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-device :is(th, .th) {
+  padding: 11px 16px !important;
+  border-bottom: 1px solid var(--ql-rule) !important;
+  background: light-dark(#f7faf8, #151e1b) !important;
+  color: var(--ql-muted) !important;
+  font: 620 12px/1.3 var(--ql-sans) !important;
+  text-align: start !important;
+  white-space: nowrap !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-device :is(td, .td) {
+  padding: 12px 16px !important;
+  border-bottom: 1px solid var(--ql-rule) !important;
+  background: transparent !important;
+  color: var(--ql-ink) !important;
+  font: 480 13px/1.4 var(--ql-sans) !important;
+  text-align: start !important;
+  vertical-align: middle !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-device :is(tr, .tr):not(.table-titles):hover :is(td, .td) {
+  background: light-dark(#fafcfa, #17221e) !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-device :is(tr, .tr):last-child :is(td, .td) {
+  border-bottom: 0 !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-device :is(th, .th):first-child,
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-device :is(td, .td):first-child {
+  padding-inline-start: 24px !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-device :is(th, .th):last-child,
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-device :is(td, .td):last-child {
+  padding-inline-end: 24px !important;
+  text-align: end !important;
+}
+
+/* Crisp inline device icon + name flush left under 设备 header */
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-device td[data-name="_name"] .ifacebadge,
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-device .td:first-child .ifacebadge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font: 600 13.5px/1.35 var(--ql-mono) !important;
+  color: var(--ql-ink) !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-device .ifacebadge img {
+  width: 18px !important;
+  height: 18px !important;
+  margin: 0 !important;
+  flex: 0 0 18px !important;
+  opacity: .85 !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-device .ifacebadge > span[style*="opacity"] {
+  opacity: .84 !important;
+  color: var(--ql-ink) !important;
+}
+
+/* Monospace alignment for MAC Address & MTU columns */
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-device :is(td[data-name="macaddr"], td[data-name="mtu"], .td:nth-child(3), .td:nth-child(4)) {
+  font-family: var(--ql-mono) !important;
+  font-size: 12.5px !important;
+  font-variant-numeric: tabular-nums;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-device .cbi-section-actions > div {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  flex-wrap: nowrap !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-device .cbi-section-actions :is(.cbi-button, button) {
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 12px !important;
+  border-radius: 7px !important;
+  font: 560 12px/1 var(--ql-sans) !important;
+  white-space: nowrap !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-device > .cbi-section-create {
+  display: flex !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  padding: 14px 24px !important;
+  border-top: 1px solid var(--ql-rule) !important;
+  background: light-dark(#fafbf9, #151e1b) !important;
+}
+
+/* Global Network Options tab (#cbi-network-globals): crisp full-width 2-column rows (matches DHCP/DNS/SQM) */
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-globals .qf-field-group,
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-globals > .cbi-section-node {
+  display: block !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-globals .cbi-value:not(.hidden, [hidden], .cbi-value-hidden) {
+  box-sizing: border-box !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 380px) !important;
+  align-items: center !important;
+  column-gap: 32px !important;
+  row-gap: 4px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 16px 24px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--ql-rule) !important;
+  background: transparent !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-globals .cbi-value:last-child {
+  border-bottom: 0 !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-globals .cbi-value:has(.cbi-checkbox):not(.hidden, [hidden]) {
+  grid-template-columns: minmax(0, 1fr) auto !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-globals .cbi-value > .cbi-value-title {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: start !important;
+  font: 580 14px/1.4 var(--ql-sans) !important;
+  color: var(--ql-ink) !important;
+  white-space: normal !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-globals .cbi-value > .cbi-value-field {
+  grid-column: 2 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-globals .cbi-value > .cbi-value-field:has(> [id]:first-child):not(:has(> :nth-child(2):not(.cbi-value-description), > :nth-child(3))) {
+  display: contents !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-globals .cbi-value > .cbi-value-field:has(> [id]:first-child):not(:has(> :nth-child(2):not(.cbi-value-description), > :nth-child(3))) > [id] {
+  grid-column: 2 !important;
+  grid-row: 1 / span 2 !important;
+  width: 100%;
+  min-width: 0 !important;
+  align-self: center !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-globals .cbi-value:has(.cbi-checkbox) > .cbi-value-field > [id] {
+  width: auto !important;
+  justify-self: end !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-globals .cbi-value > .cbi-value-field > .cbi-value-description {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  margin: 2px 0 0 !important;
+  padding: 0 !important;
+  font: 440 12.5px/1.55 var(--ql-sans) !important;
+  color: var(--ql-muted) !important;
+}
+
+body.ql-theme[data-page="admin-network-network"] #view #cbi-network-globals .cbi-value-field :is(input[type="text"], input[type="number"], select, .cbi-dropdown) {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 38px !important;
+}
+
+/* ============================================================================
+   4. NETWORK: WIRELESS (CLEAR RADIO vs SSID HIERARCHY)
+   ============================================================================ */
+
+body.ql-theme[data-page="admin-network-wireless"] #view #cbi-wireless-wifi-device {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+body.ql-theme[data-page="admin-network-wireless"] #view #cbi-wireless-wifi-device > h3 {
+  display: none !important;
+}
+
+body.ql-theme[data-page="admin-network-wireless"] #view tr.cbi-section-table-row[data-qlp-kind="radio"] {
+  margin: 18px 0 0 !important;
+  padding: 14px 20px !important;
+  border: 1px solid var(--ql-line) !important;
+  border-radius: 12px 12px 0 0 !important;
+  background: var(--ql-soft) !important;
+}
+
+body.ql-theme[data-page="admin-network-wireless"] #view tr.cbi-section-table-row[data-qlp-kind="radio"]:first-child {
+  margin-top: 0 !important;
+}
+
+body.ql-theme[data-page="admin-network-wireless"] #view tr.cbi-section-table-row[data-qlp-kind="ssid"] {
+  margin: 0 !important;
+  padding: 18px 20px 18px 28px !important;
+  border: 1px solid var(--ql-line) !important;
+  border-top: 0 !important;
+  border-radius: 0 !important;
+  background: var(--ql-paper) !important;
+}
+
+body.ql-theme[data-page="admin-network-wireless"] #view tr.cbi-section-table-row[data-qlp-kind="ssid"].is-group-end {
+  border-radius: 0 0 12px 12px !important;
+}
+
+body.ql-theme[data-page="admin-network-wireless"] #view tr.cbi-section-table-row[data-qlp-kind="ssid"] .cbi-button-edit {
+  background: var(--ql-tint) !important;
+  border-color: color-mix(in srgb, var(--ql-accent) 34%, var(--ql-line)) !important;
+  color: var(--ql-accent) !important;
+}
+
+/* ============================================================================
+   5. NETWORK: DHCP & DNS (COLLAPSIBLE HELP + CLEAN CARDS)
+   ============================================================================ */
+
+.qlp-help-toggle {
+  margin: 0 0 14px;
+  border: 1px solid var(--ql-line);
+  border-radius: 10px;
+  background: var(--ql-bg);
+  padding: 10px 16px;
+}
+
+.qlp-help-toggle > summary {
+  color: var(--ql-muted);
+  font: 580 12.5px/1.4 var(--ql-sans);
+  cursor: pointer;
+  user-select: none;
+}
+
+.qlp-help-toggle > .qlp-help-body {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ql-rule);
+  color: var(--ql-muted);
+  font: 450 12.5px/1.6 var(--ql-sans);
+}
+
+/* Fix DHCP & Startup top grid collision: keep header on row 1, tabs cleanly below! */
+body.ql-theme[data-page="admin-network-dhcp"] #view.qns-view,
+body.ql-theme[data-page="admin-system-startup"] #view.qf-view {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 20px !important;
+}
+
+body.ql-theme[data-page="admin-network-dhcp"] #view.qns-view > #cbi-dhcp.qf-primary-tabs,
+body.ql-theme[data-page="admin-system-startup"] #view.qf-view > .qf-primary-tabs {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 18px !important;
+}
+
+body.ql-theme[data-page="admin-network-dhcp"] #view.qns-view > #cbi-dhcp.qf-primary-tabs > .cbi-tabmenu,
+body.ql-theme[data-page="admin-system-startup"] #view.qf-view > .qf-primary-tabs > .cbi-tabmenu {
+  grid-column: 1 !important;
+  grid-row: auto !important;
+  grid-area: auto !important;
+  justify-self: start !important;
+  margin: 0 !important;
+}
+
+body.ql-theme[data-page="admin-network-dhcp"] #view.qns-view > #cbi-dhcp.qf-primary-tabs > .cbi-map-tabbed,
+body.ql-theme[data-page="admin-system-startup"] #view.qf-view > .qf-primary-tabs > .qf-tab-body {
+  grid-area: auto !important;
+  margin-top: 0 !important;
+}
+
+/* Remove mismatched thick left bar on DHCPv4 lease table so v4 & v6 match */
+body.ql-theme[data-page="admin-network-dhcp"] #view .cbi-section h3,
+body.ql-theme[data-page="admin-network-dhcp"] #view h3,
+body.ql-theme[data-page="admin-network-dhcp"] #view .cbi-section > div > h3 {
+  border-inline-start: 0 !important;
+  padding-inline-start: 0 !important;
+}
+
+/* Hide redundant cron subtitle already covered in page header */
+body.ql-theme[data-page="admin-system-crontab"] #view > p:first-of-type {
+  display: none !important;
+}
+
+/* DHCP & DNS unified single-surface layout is owned cleanly by network-services.css */
+
+/* ============================================================================
+   6. NETWORK: FIREWALL (BALANCED 2-COLUMN GENERAL + OFFLOADING + ZONES)
+   ============================================================================ */
+
+body.ql-theme[data-page="admin-network-firewall-zones"] #view .qlp-fw-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+body.ql-theme[data-page="admin-network-firewall-zones"] #view .qlp-fw-top > .cbi-section {
+  margin: 0 !important;
+  border: 1px solid var(--ql-line) !important;
+  border-radius: 14px !important;
+  background: var(--ql-paper) !important;
+  overflow: hidden;
+}
+
+body.ql-theme[data-page^="admin-network-firewall"] #view .cbi-section > h3 {
+  margin: 0 !important;
+  padding: 15px 22px !important;
+  border-bottom: 1px solid var(--ql-rule) !important;
+  background: var(--ql-paper) !important;
+  font: 660 15px/1.35 var(--ql-sans) !important;
+}
+
+body.ql-theme[data-page="admin-network-firewall-zones"] #view .cbi-section > .cbi-section-descr {
+  margin: 14px 22px 0 !important;
+  padding: 10px 14px !important;
+  border: 1px solid light-dark(#e5c492, #634b2c);
+  border-radius: 8px;
+  background: light-dark(#fdf3e4, #34291c);
+  color: light-dark(#874a10, #f0bc74) !important;
+  font-size: 12.5px !important;
+}
+
+/* ============================================================================
+   7. NETWORK: STATIC ROUTES & DIAGNOSTICS
+   ============================================================================ */
+
+body.ql-theme[data-page="admin-network-routes"] #view.qf-view #cbi-network > .qf-tab-body > .cbi-tblsection > h3 {
+  display: none !important;
+}
+
+.qlp-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--ql-line);
+  border-radius: 12px;
+  background: var(--ql-paper);
+}
+
+.qlp-presets-label {
+  color: var(--ql-muted);
+  font: 580 12.5px/1.3 var(--ql-sans);
+  margin-inline-end: 4px;
+}
+
+.qlp-preset-btn {
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--ql-line);
+  border-radius: 6px;
+  background: var(--ql-bg);
+  color: var(--ql-ink);
+  font: 520 12px/1 var(--ql-mono);
+  cursor: pointer;
+  transition: border-color .12s, background-color .12s, color .12s;
+}
+
+.qlp-preset-btn:hover {
+  border-color: var(--ql-accent);
+  background: var(--ql-tint);
+  color: var(--ql-accent);
+}
+
+/* ============================================================================
+   8. SYSTEM: SYSTEM SETTINGS (TOP CLOCK STRIP + BALANCED 2-COLUMN CARDS)
+   ============================================================================ */
+
+body.ql-theme[data-page="admin-system-system"] #view.qf-view #cbi-system-system .qse-pane[data-tab-active="true"] {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0 22px !important;
+  padding: 20px 0 0 !important;
+}
+
+/* Compact notes textarea so right card stays balanced with left card */
+body.ql-theme[data-page="admin-system-system"] #view.qf-view #cbi-system-system .qse-pane .cbi-value-field textarea {
+  height: 76px !important;
+  min-height: 70px !important;
+}
+
+/* ============================================================================
+   9. SYSTEM: STARTUP SERVICE MANAGER (SEARCH + FILTER + PURPOSE HINTS)
+   ============================================================================ */
+
+.qlp-startup-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border: 1px solid var(--ql-line);
+  border-radius: 12px;
+  background: var(--ql-paper);
+}
+
+.qlp-startup-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 220px;
+}
+
+.qlp-startup-search {
+  width: min(320px, 100%);
+  height: 34px !important;
+  min-height: 34px !important;
+}
+
+.qlp-seg {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--ql-line);
+  border-radius: 8px;
+  background: var(--ql-bg);
+  gap: 2px;
+}
+
+.qlp-seg button {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 11px !important;
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  color: var(--ql-muted) !important;
+  font: 560 12.5px/1 var(--ql-sans) !important;
+  cursor: pointer;
+}
+
+.qlp-seg button[aria-pressed="true"] {
+  background: var(--ql-paper) !important;
+  border-color: var(--ql-line) !important;
+  color: var(--ql-accent) !important;
+  font-weight: 640 !important;
+}
+
+.qlp-startup-count {
+  color: var(--ql-muted);
+  font: 500 12.5px/1.3 var(--ql-mono);
+}
+
+.qlp-svc-hint {
+  display: block;
+  margin-top: 2px;
+  color: var(--ql-muted);
+  font: 450 12px/1.4 var(--ql-sans);
+}
+
+/* ============================================================================
+   10. SYSTEM: CRONTAB HELPER & FLASH RISK HIERARCHY
+   ============================================================================ */
+
+.qlp-cron-guide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  padding: 13px 18px;
+  border: 1px solid var(--ql-line);
+  border-radius: 12px;
+  background: var(--ql-paper);
+  font: 480 12.5px/1.5 var(--ql-sans);
+  color: var(--ql-muted);
+}
+
+.qlp-cron-guide code {
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--ql-soft);
+  color: var(--ql-ink);
+  font: 550 12px/1.4 var(--ql-mono);
+}
+
+body.ql-theme[data-page="admin-system-flash"] #view.qt-flash [data-qt-task="backup"] .cbi-button {
+  background: var(--ql-action) !important;
+  border-color: var(--ql-action) !important;
+  color: var(--ql-on-action) !important;
+}
+
+body.ql-theme[data-page="admin-system-flash"] #view.qt-flash [data-qt-task="firmware"] .cbi-button {
+  background: light-dark(#fdf3e4, #34291c) !important;
+  border-color: light-dark(#d8a863, #7a5d34) !important;
+  color: light-dark(#8d4c10, #f0bc74) !important;
+}
+
+@media (max-width: 960px) {
+  .qlp-summary,
+  .qlp-summary.is-hero-first,
+  body.ql-theme[data-page="admin-network-firewall-zones"] #view .qlp-fw-top,
+  body.ql-theme[data-page="admin-system-system"] #view.qf-view #cbi-system-system .qse-pane[data-tab-active="true"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  body.ql-theme :is(
+    [data-page^="admin-network-firewall"],
+    [data-page^="admin-system-admin"],
+    [data-page="admin-network-dns"],
+    [data-page="admin-network-dhcp"]
+  ) #view.qf-view .qf-field-group > .qf-field:not(.hidden, .cbi-value-hidden, [hidden], .cbi-value-inactive) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  body.ql-theme :is(
+    [data-page^="admin-network-firewall"],
+    [data-page^="admin-system-admin"],
+    [data-page="admin-network-dns"],
+    [data-page="admin-network-dhcp"]
+  ) #view.qf-view .qf-field > .cbi-value-field {
+    grid-column: 1;
+    grid-row: auto;
+    align-items: flex-start;
+  }
+}
+
+
+/* ============================================================================
+   10. ARCHITECTURAL CONSOLES (True Structural Rewrites: Wireless, Firewall,
+       Startup Service Manager, Backup & Firmware Maintenance)
+   ============================================================================ */
+
+/* Global sub-tab placement fix: #tabmenu wrapper stays transparent (inner ul.tabs draws the pill bar) */
+body.ql-theme #view > .qlp-subtabs,
+body.ql-theme:is([data-page^="admin-network-"], [data-page^="admin-system-"]) #maincontent #view .qlp-subtabs {
+  display: block !important;
+  justify-self: start !important;
+  align-self: flex-start !important;
+  width: fit-content !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body.ql-theme #view > .qlp-subtabs .tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  margin: 0;
+  border: 1px solid var(--ql-line);
+  border-radius: 10px;
+  background: var(--ql-soft);
+  list-style: none;
+}
+body.ql-theme #view > .qlp-subtabs .tabs > li {
+  margin: 0;
+}
+body.ql-theme #view > .qlp-subtabs .tabs > li > a {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--ql-muted);
+  font: 560 13px/1 var(--ql-sans);
+  text-decoration: none;
+}
+body.ql-theme #view > .qlp-subtabs .tabs > li.active > a {
+  border-color: var(--ql-line);
+  background: var(--ql-paper);
+  color: var(--ql-ink);
+  font-weight: 650;
+}
+
+/* Collapsible native LuCI drawer — keeps 100% of native DOM live & accessible */
+.qlp-native-drawer {
+  border: 1px solid var(--ql-line);
+  border-radius: 12px;
+  background: var(--ql-paper);
+  overflow: hidden;
+}
+.qlp-native-drawer > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 18px;
+  color: var(--ql-muted);
+  font: 560 13px/1.4 var(--ql-sans);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.qlp-native-drawer > summary::-webkit-details-marker { display: none; }
+.qlp-native-drawer > summary::after {
+  content: "展开 ▾";
+  font: 520 12px/1 var(--ql-sans);
+  color: var(--ql-accent);
+}
+.qlp-native-drawer[open] > summary::after { content: "收起 ▴"; }
+.qlp-native-drawer[open] > summary { border-bottom: 1px solid var(--ql-rule); }
+.qlp-native-drawer-body {
+  padding: 16px 18px;
+  display: grid;
+  gap: 16px;
+}
+
+/* Shared toggle switch widget (bound to native LuCI buttons/checkboxes) */
+.qlp-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ql-muted);
+  font: 560 12.5px/1 var(--ql-sans);
+  cursor: pointer;
+}
+.qlp-switch-track {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: light-dark(#cfd7d2, #32403a);
+  transition: background-color 140ms ease;
+  flex-shrink: 0;
+}
+.qlp-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 18%);
+  transition: transform 140ms ease;
+}
+.qlp-switch[aria-checked="true"] .qlp-switch-track {
+  background: var(--ql-action);
+}
+.qlp-switch[aria-checked="true"] .qlp-switch-track::after {
+  transform: translateX(18px);
+}
+.qlp-switch[aria-checked="true"] .qlp-switch-text {
+  color: var(--ql-accent);
+}
+
+/* Shared button tokens inside architectural consoles (unified height hierarchy) */
+.qlp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 15px;
+  border: 1px solid var(--ql-line);
+  border-radius: 8px;
+  background: var(--ql-paper);
+  color: var(--ql-ink);
+  font: 560 13px/1 var(--ql-sans);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+.qlp-btn:hover { border-color: var(--ql-accent); color: var(--ql-accent); }
+.qlp-btn.is-primary {
+  height: 40px;
+  padding: 0 18px;
+  border-color: var(--ql-action);
+  border-radius: 9px;
+  background: var(--ql-action);
+  color: var(--ql-on-action);
+  font-size: 13.5px;
+  font-weight: 620;
+}
+.qlp-btn.is-primary:hover { filter: brightness(1.06); color: var(--ql-on-action); }
+.qlp-btn.is-lg {
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 620;
+}
+.qlp-btn.is-warn {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 9px;
+  border-color: light-dark(#c98a2e, #9a6d2a);
+  background: light-dark(#fff7e8, #2a2112);
+  color: light-dark(#8b5609, #f2c276);
+  font-size: 13.5px;
+  font-weight: 620;
+}
+.qlp-btn.is-warn:hover { background: light-dark(#ffefd1, #352915); }
+.qlp-btn.is-danger {
+  border-color: light-dark(#d89b94, #6f352e);
+  background: light-dark(#fff5f4, #2a1715);
+  color: light-dark(#b42e20, #f39c92);
+}
+.qlp-btn.is-danger:hover { background: light-dark(#fee8e5, #371c19); }
+.qlp-btn.is-sm { height: 32px; padding: 0 11px; font-size: 12.5px; border-radius: 7px; }
+.qlp-btn.is-ghost {
+  height: 30px;
+  padding: 0 10px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--ql-muted);
+  font-size: 12.5px;
+}
+.qlp-btn.is-ghost:hover {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--ql-accent) 12%, transparent);
+  color: var(--ql-accent);
+}
+.qlp-btn.is-translucent {
+  height: 36px;
+  padding: 0 14px;
+  border-color: rgb(191 228 198 / 32%);
+  background: rgb(12 36 29 / 52%);
+  color: #edf9f1;
+}
+.qlp-btn.is-translucent:hover {
+  border-color: rgb(218 255 226 / 52%);
+  background: rgb(218 255 226 / 16%);
+  color: #ffffff;
+}
+
+/* Shared crisp form inputs inside architectural consoles */
+.qlp-input,
+.qlp-select,
+.qlp-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  padding: 0 13px;
+  border: 1px solid light-dark(#c5cfc8, #3d5047);
+  border-radius: 8px;
+  background: var(--ql-paper);
+  color: var(--ql-ink);
+  font: 460 13.5px/1.4 var(--ql-sans);
+}
+.qlp-textarea {
+  height: auto;
+  min-height: 84px;
+  padding: 10px 13px;
+  resize: vertical;
+}
+.qlp-input:focus,
+.qlp-select:focus,
+.qlp-textarea:focus {
+  border-color: var(--ql-focus);
+  outline: 2px solid color-mix(in srgb, var(--ql-focus) 30%, transparent);
+  outline-offset: 1px;
+}
+.qlp-field {
+  display: grid;
+  gap: 7px;
+}
+.qlp-field label {
+  color: var(--ql-ink);
+  font: 600 13px/1.35 var(--ql-sans);
+}
+.qlp-field-hint {
+  color: var(--ql-muted);
+  font: 450 12px/1.45 var(--ql-sans);
+}
+
+/* ----------------------------------------------------------------------------
+   A. WIRELESS DUAL-BAND RADIO CONSOLE (admin-network-wireless)
+   ---------------------------------------------------------------------------- */
+.qlw-radios {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.qlw-radio {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 26px;
+  border: 1px solid var(--ql-line);
+  border-radius: 16px;
+  background: var(--ql-paper);
+}
+.qlw-radio.is-disabled {
+  background: light-dark(#fbfcf9, #151e1b);
+}
+.qlw-radio-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--ql-rule);
+}
+.qlw-band-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.qlw-band-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 7px;
+  font: 660 12px/1.2 var(--ql-mono);
+  letter-spacing: .02em;
+}
+.qlw-band-tag.is-2g {
+  background: light-dark(#e9f1ee, #1d302a);
+  color: light-dark(#1d5c4c, #8fd1bc);
+  border: 1px solid light-dark(#c6dcd4, #2d4c42);
+}
+.qlw-band-tag.is-5g {
+  background: light-dark(#153c32, #225445);
+  color: #edf8f1;
+  border: 1px solid light-dark(#153c32, #326f5d);
+}
+.qlw-radio-id {
+  color: var(--ql-muted);
+  font: 520 12px/1.2 var(--ql-mono);
+}
+.qlw-ssid-block {
+  display: grid;
+  gap: 12px;
+}
+.qlw-ssid-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.qlw-ssid-label {
+  color: var(--ql-muted);
+  font: 520 11.5px/1.3 var(--ql-sans);
+  margin-bottom: 4px;
+}
+.qlw-ssid-name {
+  color: var(--ql-ink);
+  font: 720 22px/1.2 var(--ql-sans);
+  letter-spacing: -.03em;
+}
+.qlw-pw-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 13px;
+  border: 1px solid var(--ql-rule);
+  border-radius: 10px;
+  background: var(--ql-soft);
+}
+.qlw-pw-val {
+  color: var(--ql-ink);
+  font: 560 13.5px/1.3 var(--ql-mono);
+  letter-spacing: .04em;
+}
+.qlw-pw-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.qlw-specs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.qlw-spec {
+  padding: 11px 12px;
+  border: 1px solid var(--ql-rule);
+  border-radius: 10px;
+  background: light-dark(#fafbf9, #141d1a);
+  display: grid;
+  gap: 4px;
+}
+.qlw-spec span {
+  color: var(--ql-muted);
+  font: 500 11.5px/1.2 var(--ql-sans);
+}
+.qlw-spec strong {
+  color: var(--ql-ink);
+  font: 620 13px/1.3 var(--ql-mono);
+}
+.qlw-radio-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ql-rule);
+}
+.qlw-radio-foot-right {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Wireless clients panel */
+.qlw-clients {
+  border: 1px solid var(--ql-line);
+  border-radius: 14px;
+  background: var(--ql-paper);
+  overflow: hidden;
+}
+.qlw-clients-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--ql-rule);
+}
+.qlw-clients-head h3 {
+  margin: 0;
+  color: var(--ql-ink);
+  font: 660 15px/1.3 var(--ql-sans);
+}
+.qlw-clients-empty {
+  padding: 28px 20px;
+  text-align: center;
+  color: var(--ql-muted);
+  font: 460 13px/1.5 var(--ql-sans);
+}
+.qlw-client-list {
+  display: grid;
+}
+.qlw-client-row {
+  display: grid;
+  grid-template-columns: minmax(160px, 1.4fr) auto minmax(120px, 1fr) minmax(110px, .8fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--ql-rule);
+}
+.qlw-client-row:last-child { border-bottom: 0; }
+.qlw-client-name {
+  font: 620 13.5px/1.35 var(--ql-sans);
+  color: var(--ql-ink);
+}
+.qlw-client-sub {
+  font: 480 12px/1.35 var(--ql-mono);
+  color: var(--ql-muted);
+}
+
+/* Hide raw legacy wireless tables once lifted into native drawer */
+body.ql-theme[data-page="admin-network-wireless"] #view.qlw-ready .cbi-section:has(#wifi_assoclist_table),
+body.ql-theme[data-page="admin-network-wireless"] #view.qlw-ready #cbi-wireless > h3 {
+  display: none !important;
+}
+
+/* ----------------------------------------------------------------------------
+   B. FIREWALL POLICY & ZONE-FLOW CONSOLE (admin-network-firewall-zones)
+   ---------------------------------------------------------------------------- */
+.qlfw-policies {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.qlfw-pol-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 22px;
+  border: 1px solid var(--ql-line);
+  border-radius: 14px;
+  background: var(--ql-paper);
+}
+.qlfw-pol-title {
+  color: var(--ql-ink);
+  font: 660 14.5px/1.3 var(--ql-sans);
+}
+.qlfw-pol-desc {
+  margin-top: 3px;
+  color: var(--ql-muted);
+  font: 460 12px/1.45 var(--ql-sans);
+}
+.qlfw-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--ql-line);
+  border-radius: 9px;
+  background: var(--ql-soft);
+}
+.qlfw-seg button {
+  height: 36px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ql-muted);
+  font: 560 13px/1 var(--ql-sans);
+  cursor: pointer;
+}
+.qlfw-seg button[aria-pressed="true"][data-val="ACCEPT"] {
+  border-color: color-mix(in srgb, var(--ql-accent) 42%, var(--ql-line));
+  background: var(--ql-tint);
+  color: var(--ql-accent);
+  font-weight: 660;
+}
+.qlfw-seg button[aria-pressed="true"][data-val="REJECT"] {
+  border-color: light-dark(#e0ba78, #705524);
+  background: light-dark(#fff6e5, #2b2111);
+  color: light-dark(#945b08, #f2c276);
+  font-weight: 660;
+}
+.qlfw-seg button[aria-pressed="true"][data-val="DROP"] {
+  border-color: light-dark(#e0a69f, #70342d);
+  background: light-dark(#fff2f0, #2b1614);
+  color: light-dark(#b42e20, #f39c92);
+  font-weight: 660;
+}
+
+.qlfw-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.32fr);
+  gap: 20px;
+  align-items: stretch;
+}
+.qlfw-panel {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ql-line);
+  border-radius: 14px;
+  background: var(--ql-paper);
+  overflow: hidden;
+}
+.qlfw-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px 22px;
+  border-bottom: 1px solid var(--ql-rule);
+}
+.qlfw-panel-head h3 {
+  margin: 0;
+  color: var(--ql-ink);
+  font: 660 15.5px/1.3 var(--ql-sans);
+}
+.qlfw-opt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--ql-rule);
+}
+.qlfw-opt-row:last-child { border-bottom: 0; }
+.qlfw-opt-title {
+  color: var(--ql-ink);
+  font: 600 13.5px/1.35 var(--ql-sans);
+}
+.qlfw-opt-desc {
+  margin-top: 3px;
+  color: var(--ql-muted);
+  font: 450 12px/1.45 var(--ql-sans);
+}
+.qlfw-offload-box {
+  padding: 18px 22px;
+  display: grid;
+  gap: 14px;
+}
+.qlfw-warn-box {
+  padding: 12px 15px;
+  border: 1px solid light-dark(#ead5b0, #5c4926);
+  border-radius: 9px;
+  background: light-dark(#fff9ec, #251f13);
+  color: light-dark(#82530d, #e7c07b);
+  font: 500 12.5px/1.5 var(--ql-sans);
+}
+.qlfw-zones-list {
+  display: grid;
+  gap: 14px;
+  padding: 18px 22px;
+}
+.qlfw-zone-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--ql-line);
+  border-radius: 12px;
+  background: light-dark(#fafbf9, #151e1b);
+}
+.qlfw-zone-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.qlfw-flow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font: 660 13.5px/1.2 var(--ql-sans);
+  color: var(--ql-ink);
+}
+.qlfw-zone-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 7px;
+  font: 660 12px/1.2 var(--ql-mono);
+}
+.qlfw-zone-chip.is-lan {
+  background: light-dark(#e5f4ec, #1b342a);
+  color: light-dark(#155946, #87d7b8);
+  border: 1px solid light-dark(#bddfce, #2b5444);
+}
+.qlfw-zone-chip.is-wan {
+  background: light-dark(#fbece9, #361d1a);
+  color: light-dark(#a93224, #f09e94);
+  border: 1px solid light-dark(#ebc7c0, #5e302a);
+}
+.qlfw-zone-chip.is-neutral {
+  background: var(--ql-soft);
+  color: var(--ql-ink);
+  border: 1px solid var(--ql-line);
+}
+.qlfw-flow-arrow {
+  color: var(--ql-muted);
+  font: 600 13px/1 var(--ql-mono);
+}
+.qlfw-zone-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ----------------------------------------------------------------------------
+   C. MODERN STARTUP SERVICE MANAGER (admin-system-startup)
+   ---------------------------------------------------------------------------- */
+.qls-list {
+  border: 1px solid var(--ql-line);
+  border-radius: 14px;
+  background: var(--ql-paper);
+  overflow: hidden;
+}
+.qls-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--ql-rule);
+  background: light-dark(#fafbf9, #151e1b);
+}
+.qls-toolbar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.qls-toolbar .qlp-startup-search {
+  width: 270px !important;
+  min-width: 220px !important;
+  flex: 0 0 auto !important;
+}
+.qls-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 134px auto;
+  align-items: center;
+  gap: 18px;
+  padding: 15px 22px;
+  border-bottom: 1px solid var(--ql-rule);
+}
+.qls-row:last-child { border-bottom: 0; }
+.qls-row:hover { background: light-dark(#f9fbf9, #18221e); }
+.qls-prio {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 26px;
+  border: 1px solid var(--ql-rule);
+  border-radius: 7px;
+  background: var(--ql-soft);
+  color: var(--ql-muted);
+  font: 600 12px/1 var(--ql-mono);
+}
+.qls-info {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.qls-name-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.qls-name {
+  color: var(--ql-ink);
+  font: 660 14px/1.3 var(--ql-mono);
+}
+.qls-cat {
+  padding: 1px 7px;
+  border-radius: 5px;
+  font: 560 11px/1.4 var(--ql-sans);
+}
+.qls-cat.is-core {
+  background: light-dark(#e9f2ee, #1d312a);
+  color: light-dark(#1a5c4a, #8bd1b9);
+}
+.qls-cat.is-app {
+  background: light-dark(#e7f0fb, #1a2a3d);
+  color: light-dark(#1d5794, #8dc0f5);
+}
+.qls-cat.is-other {
+  background: var(--ql-soft);
+  color: var(--ql-muted);
+}
+.qls-desc {
+  color: var(--ql-muted);
+  font: 460 12.5px/1.4 var(--ql-sans);
+}
+.qls-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.qls-more-wrap {
+  position: relative;
+}
+.qls-more-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 20;
+  min-width: 112px;
+  padding: 4px;
+  border: 1px solid var(--ql-line);
+  border-radius: 9px;
+  background: var(--ql-paper);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 12%);
+  display: grid;
+  gap: 2px;
+}
+.qls-more-menu[hidden] { display: none; }
+.qls-more-menu button {
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ql-ink);
+  font: 500 12.5px/1.3 var(--ql-sans);
+  text-align: start;
+  cursor: pointer;
+}
+.qls-more-menu button:hover {
+  background: var(--ql-tint);
+  color: var(--ql-accent);
+}
+.qls-safety-note {
+  color: light-dark(#945b08, #e6be78);
+  font: 500 12px/1.4 var(--ql-sans);
+}
+
+/* Hide legacy raw startup table & paragraph once replaced by modern manager */
+body.ql-theme[data-page="admin-system-startup"] .cbi-section[data-tab="init"].qls-ready {
+  display: grid !important;
+  gap: 20px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body.ql-theme[data-page="admin-system-startup"] .cbi-section[data-tab="init"].qls-ready > p,
+body.ql-theme[data-page="admin-system-startup"] .cbi-section[data-tab="init"].qls-ready > .table {
+  display: none !important;
+}
+
+/* ----------------------------------------------------------------------------
+   D. BACKUP & FIRMWARE MAINTENANCE WORKBENCH (admin-system-flash)
+   ---------------------------------------------------------------------------- */
+.qlfl-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 22px 26px;
+  border: 1px solid light-dark(#1e463b, #315244);
+  border-radius: 16px;
+  background: linear-gradient(115deg, #12362d 0%, #174135 60%, #204d3f 100%);
+  color: #edf6ef;
+}
+.qlfl-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: radial-gradient(circle, rgb(183 226 190 / 16%) 1px, transparent 1px);
+  background-size: 16px 16px;
+  mask-image: linear-gradient(95deg, transparent 35%, #000 100%);
+  pointer-events: none;
+}
+.qlfl-hero-left { display: grid; gap: 5px; }
+.qlfl-hero-kicker {
+  color: #9ec5b1;
+  font: 600 11.5px/1.2 var(--ql-mono);
+  letter-spacing: .1em;
+}
+.qlfl-hero-ver {
+  color: #ffffff;
+  font: 720 22px/1.2 var(--ql-mono);
+}
+.qlfl-hero-model {
+  color: #c3dfd0;
+  font: 480 13px/1.4 var(--ql-sans);
+}
+.qlfl-hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.qlfl-hero-badge {
+  padding: 8px 13px;
+  border: 1px solid rgb(191 228 198 / 24%);
+  border-radius: 10px;
+  background: rgb(12 36 29 / 48%);
+  display: grid;
+  gap: 2px;
+}
+.qlfl-hero-badge span { color: #9ec5b1; font: 500 11px/1.2 var(--ql-sans); }
+.qlfl-hero-badge strong { color: #f2fbf5; font: 600 12.5px/1.3 var(--ql-mono); }
+
+.qlfl-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.qlfl-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 22px 24px;
+  border: 1px solid var(--ql-line);
+  border-radius: 16px;
+  background: var(--ql-paper);
+}
+.qlfl-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.qlfl-card-head h3 {
+  margin: 0;
+  color: var(--ql-ink);
+  font: 680 16.5px/1.3 var(--ql-sans);
+}
+.qlfl-subblock {
+  display: grid;
+  gap: 12px;
+}
+.qlfl-subblock + .qlfl-subblock {
+  padding-top: 18px;
+  border-top: 1px solid var(--ql-rule);
+}
+.qlfl-subblock p {
+  margin: 0;
+  color: var(--ql-muted);
+  font: 460 13px/1.55 var(--ql-sans);
+}
+.qlfl-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1.5px dashed light-dark(#bfc9c2, #3d5148);
+  border-radius: 12px;
+  background: light-dark(#f9fbf9, #141e1a);
+}
+.qlfl-dropzone-title {
+  color: var(--ql-ink);
+  font: 620 13.5px/1.35 var(--ql-sans);
+}
+.qlfl-dropzone-hint {
+  color: var(--ql-muted);
+  font: 450 12px/1.5 var(--ql-sans);
+}
+.qlfl-danger {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 24px;
+  border: 1px solid light-dark(#e3bab4, #5e302a);
+  border-radius: 14px;
+  background: light-dark(#fff9f8, #1e1312);
+}
+.qlfl-danger-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: light-dark(#9f2a1d, #f1a097);
+  font: 680 15px/1.3 var(--ql-sans);
+}
+.qlfl-danger-desc {
+  margin-top: 4px;
+  color: var(--ql-muted);
+  font: 460 12.5px/1.5 var(--ql-sans);
+}
+
+body.ql-theme[data-page="admin-system-flash"] .cbi-section[data-tab="操作"].qlfl-ready {
+  display: grid !important;
+  gap: 20px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body.ql-theme[data-page="admin-system-flash"] .cbi-section.qlfl-ready > #cbi-json-actions {
+  display: none !important;
+}
+
+@media (max-width: 1040px) {
+  .qlw-radios,
+  .qlfw-policies,
+  .qlfw-main-grid,
+  .qlfl-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .qls-row {
+    grid-template-columns: 38px minmax(0, 1fr);
+  }
+}
+
+
+/* ============================================================================
+   11. REMAINING 9 ARCHITECTURAL CONSOLES
+       (DHCP, DNS, Routes, Diagnostics, System, Admin/SSH, Crontab, Packages, Reboot)
+   ============================================================================ */
+
+/* Shared 2-column equal-height workbench */
+.qlp-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+.qlp-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+.qlp-panel {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ql-line);
+  border-radius: 14px;
+  background: var(--ql-paper);
+  overflow: hidden;
+}
+.qlp-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px 22px;
+  border-bottom: 1px solid var(--ql-rule);
+}
+.qlp-panel-head h3 {
+  margin: 0;
+  color: var(--ql-ink);
+  font: 660 15.5px/1.3 var(--ql-sans);
+}
+.qlp-panel-body {
+  padding: 20px 22px;
+  display: grid;
+  gap: 16px;
+}
+.qlp-panel-foot {
+  margin-top: auto;
+  padding: 14px 22px;
+  border-top: 1px solid var(--ql-rule);
+  background: light-dark(#fafbf9, #151e1b);
+  color: var(--ql-muted);
+  font: 460 12.5px/1.45 var(--ql-sans);
+}
+
+/* Preset chip row (DNS, Diagnostics, Crontab) */
+.qlp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.qlp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--ql-line);
+  border-radius: 999px;
+  background: var(--ql-soft);
+  color: var(--ql-ink);
+  font: 520 12.5px/1 var(--ql-sans);
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+.qlp-chip:hover,
+.qlp-chip.is-active {
+  border-color: color-mix(in srgb, var(--ql-accent) 45%, var(--ql-line));
+  background: var(--ql-tint);
+  color: var(--ql-accent);
+}
+.qlp-chip code {
+  font: 560 11.5px/1 var(--ql-mono);
+  opacity: .82;
+}
+
+/* E. DHCP DEVICE & STATIC LEASE WORKBENCH (admin-network-dhcp) */
+.qldh-bind-form {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(170px, 1.15fr) minmax(150px, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+.qldh-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.2fr) minmax(130px, 1fr) minmax(155px, 1fr) 94px auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--ql-rule);
+}
+.qldh-row:last-child { border-bottom: 0; }
+.qldh-row:hover { background: light-dark(#f9fbf9, #18221e); }
+.qldh-mono {
+  color: var(--ql-ink);
+  font: 560 13px/1.35 var(--ql-mono);
+}
+.qldh-sub {
+  color: var(--ql-muted);
+  font: 460 12px/1.35 var(--ql-mono);
+}
+body.ql-theme[data-page="admin-network-dhcp"] .cbi-section[data-tab="__leases__"].qldh-ready {
+  display: grid !important;
+  gap: 20px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+/* Keep real native DHCP, DNS, Static Routes & Firewall tables 100% visible & interactive */
+
+/* F. DNS RESOLVER WORKBENCH (admin-network-dns) */
+.qldns-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.qldns-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 10px 0 12px;
+  border: 1px solid color-mix(in srgb, var(--ql-action) 30%, var(--ql-line));
+  border-radius: 8px;
+  background: var(--ql-tint);
+  color: var(--ql-accent);
+  font: 600 13px/1 var(--ql-mono);
+}
+.qldns-tag button {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.qldns-tag button:hover { background: rgb(0 0 0 / 10%); }
+.qldns-add-row {
+  display: flex;
+  gap: 10px;
+}
+.qldns-host-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--ql-rule);
+  border-radius: 10px;
+  background: light-dark(#fafbf9, #151e1b);
+}
+/* Keep real native dnsmasq tabs & options visible */
+body.ql-theme[data-page="admin-network-dns"] .qlp-native-drawer #cbi-dhcp-dnsmasq {
+  display: block !important;
+}
+
+/* G. STATIC ROUTES CONSOLE (admin-network-routes) */
+.qlrt-empty {
+  padding: 36px 22px;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.qlrt-empty strong {
+  color: var(--ql-ink);
+  font: 640 15px/1.3 var(--ql-sans);
+}
+.qlrt-empty p {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--ql-muted);
+  font: 460 13px/1.55 var(--ql-sans);
+}
+body.ql-theme[data-page="admin-network-routes"] #view .cbi-map-tabbed {
+  margin-top: 16px;
+}
+body.ql-theme[data-page="admin-network-routes"] #cbi-network-route.qlrt-ready > h3,
+/* Static Routes: full-width summary row above table & Add button cleanly right-aligned */
+body.ql-theme[data-page="admin-network-routes"] #cbi-network-route > .qlrt-summary {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+  margin-bottom: 14px !important;
+}
+body.ql-theme[data-page="admin-network-routes"] #cbi-network-route > .cbi-section-create {
+  grid-area: 2 / 1 / 3 / -1 !important;
+  justify-self: end !important;
+  padding: 0 0 10px !important;
+}
+body.ql-theme[data-page="admin-network-routes"] #cbi-network-route > .table {
+  grid-row: 3 !important;
+  border: 1px solid var(--ql-line) !important;
+  border-radius: 14px !important;
+  background: var(--ql-paper) !important;
+  overflow: hidden !important;
+}
+
+/* ============================================================================
+   Smart Queue Management (SQM) — Flagship Qinglan V3 Redesign
+   - 3-card top status & bandwidth summary strip (live kbit/s <-> Mbps + presets)
+   - Single-surface unified queue card (zero 120px void, zero 50% empty right half)
+   - Flush horizontal underline tabs with right-aligned Delete button on same bar
+   - Full-width balanced 2-column rows (title+desc left | 380px control right)
+   ============================================================================ */
+body.ql-theme[data-page="admin-network-sqm"] #view > #cbi-sqm {
+  display: grid !important;
+  gap: 20px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm > .cbi-map-descr {
+  display: none !important;
+}
+
+/* Live SQM Summary Strip */
+.qlsqm-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.qlsqm-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.qlsqm-preset-btn {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--ql-line);
+  border-radius: 7px;
+  background: light-dark(#f6f9f7, #141e1b);
+  color: var(--ql-ink);
+  font: 540 11.5px/1 var(--ql-mono);
+  cursor: pointer;
+  transition: border-color .14s ease, background-color .14s ease, color .14s ease;
+}
+
+.qlsqm-preset-btn:hover {
+  border-color: var(--ql-accent);
+  background: light-dark(#e9f4ee, #1b2d26);
+  color: var(--ql-accent);
+}
+
+.qlsqm-bw-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.qlsqm-bw-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 11px;
+  border: 1px solid var(--ql-rule);
+  border-radius: 9px;
+  background: light-dark(#f8faf8, #141e1b);
+}
+
+.qlsqm-bw-item small {
+  color: var(--ql-muted);
+  font: 500 11px/1.25 var(--ql-sans);
+}
+
+.qlsqm-bw-item strong {
+  color: var(--ql-ink);
+  font: 660 16px/1.25 var(--ql-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.qlsqm-bw-item span {
+  color: var(--ql-muted);
+  font: 460 11px/1.25 var(--ql-mono);
+}
+
+.qlsqm-mbps-pill {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: 8px;
+  padding: 2px 7px;
+  border: 1px solid light-dark(#c6dfd1, #2e4c3f);
+  border-radius: 6px;
+  background: light-dark(#edf7f1, #192b24);
+  color: var(--ql-accent);
+  font: 580 11.5px/1.25 var(--ql-mono);
+  vertical-align: middle;
+}
+
+/* Native SQM Queue Section Container */
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue {
+  position: relative;
+  display: grid !important;
+  gap: 16px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue > h3 {
+  display: none !important;
+}
+
+/* Each SQM Instance becomes a clean single-surface card */
+body.ql-theme[data-page="admin-network-sqm"] #maincontent #view #cbi-sqm-queue > .cbi-section-node {
+  position: relative !important;
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid var(--ql-line) !important;
+  border-radius: 14px !important;
+  background: var(--ql-paper) !important;
+  overflow: hidden !important;
+  box-shadow: none !important;
+}
+
+/* Place native Delete button cleanly on the far right of the 48px tab header bar! */
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue .cbi-section-remove {
+  position: absolute !important;
+  top: 9px !important;
+  right: 20px !important;
+  z-index: 4 !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+@layer qinglan-controls {
+  body.ql-theme[data-page="admin-network-sqm"] #maincontent #view #cbi-sqm-queue .cbi-section-remove :is(.cbi-button, button) {
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 12px !important;
+    border: 1px solid light-dark(#e3bab4, #5e302a) !important;
+    border-radius: 7px !important;
+    background: light-dark(#fff5f4, #281614) !important;
+    color: light-dark(#b42e20, #f09b91) !important;
+    font: 560 12px/1 var(--ql-sans) !important;
+    box-shadow: none !important;
+  }
+
+  body.ql-theme[data-page="admin-network-sqm"] #maincontent #view #cbi-sqm-queue .cbi-section-remove :is(.cbi-button, button):hover {
+    border-color: light-dark(#c9766b, #8b463d) !important;
+    background: light-dark(#fdeae7, #361d1a) !important;
+  }
+}
+
+/* Flush Horizontal Underline Tab Bar inside the SQM Card */
+@layer qinglan-controls {
+  body.ql-theme[data-page="admin-network-sqm"] #maincontent #view #cbi-sqm-queue ul.cbi-tabmenu:not([hidden], .hidden) {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 24px !important;
+    width: 100% !important;
+    inline-size: 100% !important;
+    max-inline-size: 100% !important;
+    margin: 0 !important;
+    padding: 0 110px 0 24px !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--ql-rule) !important;
+    border-radius: 0 !important;
+    background: light-dark(#fafbf9, #151e1b) !important;
+    box-shadow: none !important;
+  }
+
+  body.ql-theme[data-page="admin-network-sqm"] #maincontent #view #cbi-sqm-queue ul.cbi-tabmenu:not([hidden], .hidden) > li > a {
+    display: inline-flex !important;
+    align-items: center !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    padding: 0 2px !important;
+    border: 0 !important;
+    border-bottom: 2px solid transparent !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: var(--ql-muted) !important;
+    font: 560 13.5px/1 var(--ql-sans) !important;
+    box-shadow: none !important;
+  }
+
+  body.ql-theme[data-page="admin-network-sqm"] #maincontent #view #cbi-sqm-queue ul.cbi-tabmenu:not([hidden], .hidden) > li > a:hover {
+    background: transparent !important;
+    color: var(--ql-ink) !important;
+  }
+
+  body.ql-theme[data-page="admin-network-sqm"] #maincontent #view #cbi-sqm-queue ul.cbi-tabmenu:not([hidden], .hidden) > li:is(.cbi-tab, .active) > a {
+    border-color: transparent !important;
+    border-bottom-color: var(--ql-accent) !important;
+    background: transparent !important;
+    color: var(--ql-accent) !important;
+    font-weight: 660 !important;
+    box-shadow: none !important;
+  }
+}
+
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue .cbi-section-node-tabbed,
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue .qf-tab-body {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+/* Override form-layout.css multi-column .qf-field-group so every SQM row spans cleanly full-width! */
+body.ql-theme[data-page="admin-network-sqm"] #view.qf-view #cbi-sqm-queue .qf-field-group:is(:not([data-tab]), [data-tab-active="true"]),
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue [data-tab][data-tab-active="true"] {
+  display: block !important;
+  grid-template-columns: none !important;
+  gap: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue [data-tab][data-tab-active="false"] {
+  display: none !important;
+}
+
+/* Full-width balanced 2-column rows (Title+Desc Left | 380px Control Right — ZERO dead right half!) */
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue .cbi-value:not(.hidden, [hidden], .cbi-value-hidden, .cbi-value-inactive) {
+  box-sizing: border-box !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 380px) !important;
+  align-items: center !important;
+  column-gap: 32px !important;
+  row-gap: 4px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 16px 24px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--ql-rule) !important;
+  background: transparent !important;
+  transition: background-color .14s ease;
+}
+
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue .cbi-value:not(.hidden, [hidden], .cbi-value-hidden, .cbi-value-inactive):hover {
+  background: light-dark(#fafcfa, #17221e) !important;
+}
+
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue .cbi-value:last-child {
+  border-bottom: 0 !important;
+}
+
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue .cbi-value:has(.cbi-checkbox):not(.hidden, [hidden], .cbi-value-hidden) {
+  grid-template-columns: minmax(0, 1fr) auto !important;
+}
+
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue .cbi-value > .cbi-value-title {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: start !important;
+  color: var(--ql-ink) !important;
+  font: 580 14px/1.4 var(--ql-sans) !important;
+}
+
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue .cbi-value > .cbi-value-field {
+  grid-column: 2 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue .cbi-value > .cbi-value-field:has(> [id]:first-child):not(:has(> :nth-child(2):not(.cbi-value-description), > :nth-child(3))) {
+  display: contents !important;
+}
+
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue .cbi-value:not([data-name="script"]) > .cbi-value-field:has(> [id]:first-child):not(:has(> :nth-child(2):not(.cbi-value-description), > :nth-child(3))) > [id] {
+  grid-column: 2 !important;
+  grid-row: 1 / span 2 !important;
+  width: 100%;
+  min-width: 0 !important;
+  align-self: center !important;
+}
+
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue .cbi-value:has(.cbi-checkbox) > .cbi-value-field > [id] {
+  width: auto !important;
+  justify-self: end !important;
+}
+
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue .cbi-value > .cbi-value-field > .cbi-value-description {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  margin: 2px 0 0 !important;
+  padding: 0 !important;
+  color: var(--ql-muted) !important;
+  font: 440 12.5px/1.55 var(--ql-sans) !important;
+}
+
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue .cbi-value-field :is(input[type="text"], input[type="number"], select, .cbi-dropdown) {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 38px !important;
+  border: 1px solid light-dark(#c5cfc8, #364840) !important;
+  border-radius: 8px !important;
+  background: light-dark(#ffffff, #121b18) !important;
+  color: var(--ql-ink) !important;
+  font: 460 13.5px/1.4 var(--ql-sans) !important;
+}
+
+/* Queue Setup Script multi-paragraph help list sits cleanly full-width below row 1 */
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue .cbi-value[data-name="script"] > .cbi-value-title {
+  align-self: center !important;
+}
+
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue .cbi-value[data-name="script"] > .cbi-value-field > [id] {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  align-self: center !important;
+}
+
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue .cbi-value[data-name="script"] > .cbi-value-field > .cbi-value-description {
+  grid-column: 1 / -1 !important;
+  grid-row: 2 !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) !important;
+  gap: 10px 16px !important;
+  margin-top: 12px !important;
+  padding: 14px 16px !important;
+  border: 1px solid var(--ql-rule) !important;
+  border-radius: 10px !important;
+  background: light-dark(#f8faf8, #141e1b) !important;
+}
+
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue .cbi-value[data-name="script"] > .cbi-value-field > .cbi-value-description > p {
+  margin: 0 !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue .cbi-value[data-name="script"] > .cbi-value-field > .cbi-value-description > p > b {
+  color: var(--ql-ink) !important;
+  font-family: var(--ql-mono) !important;
+}
+
+/* Bottom Add Queue Action Bar */
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue > .cbi-section-create {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue > .cbi-section-create .cbi-button-add {
+  height: 36px !important;
+  padding: 0 16px !important;
+  border-radius: 8px !important;
+}
+
+@media (max-width: 1020px) {
+  .qlsqm-summary { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 780px) {
+  body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue .cbi-value:not(.hidden, [hidden], .cbi-value-hidden, .cbi-value-inactive) {
+    grid-template-columns: minmax(0, 1fr) !important;
+    row-gap: 8px !important;
+  }
+  body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue .cbi-value > .cbi-value-field > [id] {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+  }
+  body.ql-theme[data-page="admin-network-sqm"] #view #cbi-sqm-queue .cbi-value > .cbi-value-field > .cbi-value-description {
+    grid-column: 1 !important;
+    grid-row: 3 !important;
+  }
+}
+
+/* Keep real native route table & add button visible */
+body.ql-theme[data-page="admin-network-routes"] #cbi-network-route.qlrt-ready {
+  display: grid !important;
+  gap: 20px !important;
+  margin-top: 16px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* H. DIAGNOSTICS UNIFIED TERMINAL CONSOLE (admin-network-diagnostics) */
+.qldiag-target-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 172px;
+  gap: 14px;
+  align-items: center;
+}
+.qldiag-target-input {
+  height: 44px !important;
+  font-family: var(--ql-mono) !important;
+  font-size: 14.5px !important;
+}
+.qldiag-tool-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px;
+  border: 1px solid var(--ql-line);
+  border-radius: 14px;
+  background: var(--ql-paper);
+}
+.qldiag-tool-title {
+  color: var(--ql-ink);
+  font: 660 15px/1.3 var(--ql-sans);
+}
+.qldiag-tool-desc {
+  margin-top: 5px;
+  color: var(--ql-muted);
+  font: 460 12.5px/1.5 var(--ql-sans);
+}
+.qldiag-terminal {
+  border: 1px solid light-dark(#1e3a31, #2c433b);
+  border-radius: 14px;
+  background: #101b18;
+  color: #d6ede0;
+  overflow: hidden;
+}
+.qldiag-term-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid rgb(183 226 190 / 12%);
+  background: #0d1613;
+  font: 560 12px/1.2 var(--ql-mono);
+  color: #93bda6;
+}
+.qldiag-term-body {
+  margin: 0;
+  padding: 18px 20px;
+  min-height: 150px;
+  max-height: 360px;
+  overflow: auto;
+  font: 460 13px/1.65 var(--ql-mono);
+  color: #e2f5ea;
+  white-space: pre-wrap;
+}
+body.ql-theme[data-page="admin-network-diagnostics"] #view.qldiag-ready .qt-diag-grid,
+body.ql-theme[data-page="admin-network-diagnostics"] #view.qldiag-ready .qt-panel,
+body.ql-theme[data-page="admin-network-diagnostics"] #view.qldiag-ready .qt-output-card,
+body.ql-theme[data-page="admin-network-diagnostics"] #view.qldiag-ready .cbi-map > .table,
+body.ql-theme[data-page="admin-network-diagnostics"] #view.qldiag-ready .cbi-map > .qt-card,
+body.ql-theme[data-page="admin-network-diagnostics"] #view.qldiag-ready .cbi-map > div:has(textarea, pre):not(.qldiag-terminal),
+body.ql-theme[data-page="admin-network-diagnostics"] #view.qldiag-ready .cbi-map > section:not(.qlp-panel, .qldiag-terminal),
+body.ql-theme[data-page="admin-network-diagnostics"] #view.qldiag-ready .qlp-presets {
+  display: none !important;
+}
+body.ql-theme[data-page="admin-network-diagnostics"] #view.qldiag-ready .cbi-map {
+  display: grid !important;
+  gap: 20px !important;
+}
+
+/* I. SYSTEM SETTINGS LIVE CLOCK & IDENTITY WORKBENCH (admin-system-system) */
+.qlsys-clock-val {
+  color: #ffffff;
+  font: 720 26px/1.2 var(--ql-mono);
+  font-variant-numeric: tabular-nums;
+}
+.qlsys-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+body.ql-theme[data-page="admin-system-system"] div[data-tab="general"].qlsys-ready {
+  display: grid !important;
+  gap: 20px !important;
+  margin-top: 16px !important;
+}
+body.ql-theme[data-page="admin-system-system"] div[data-tab="general"].qlsys-ready > :not(.qlfl-hero, .qlp-grid-2) {
+  display: none !important;
+}
+
+/* J. ADMIN PASSWORD & SSH SECURITY WORKBENCH (admin-system-admin-*) */
+.qlpw-meter {
+  display: grid;
+  gap: 6px;
+}
+.qlpw-meter-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ql-soft);
+  overflow: hidden;
+}
+.qlpw-meter-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--ql-action);
+  transition: width 160ms ease, background-color 160ms ease;
+}
+.qlpw-wrap {
+  position: relative;
+}
+.qlpw-wrap .qlp-input {
+  padding-inline-end: 66px;
+}
+.qlpw-wrap .qlp-btn.is-ghost {
+  position: absolute;
+  top: 5px;
+  inset-inline-end: 5px;
+}
+body.ql-theme[data-page="admin-system-admin-dropbear"] #view.qlssh-ready #cbi-dropbear > .cbi-section,
+body.ql-theme[data-page="admin-system-admin-password"] #view.qlpw-ready #cbi-json > .cbi-section {
+  display: none !important;
+}
+body.ql-theme .qlp-native-drawer .cbi-section {
+  display: block !important;
+}
+
+/* K. CRONTAB VISUAL RULE EDITOR (admin-system-crontab) */
+.qlcron-ruler {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(140px, 1.5fr);
+  gap: 8px;
+}
+.qlcron-slot {
+  padding: 10px 12px;
+  border: 1px solid var(--ql-rule);
+  border-radius: 9px;
+  background: light-dark(#fafbf9, #151e1b);
+  display: grid;
+  gap: 2px;
+}
+.qlcron-slot strong {
+  color: var(--ql-ink);
+  font: 660 12.5px/1.25 var(--ql-sans);
+}
+.qlcron-slot span {
+  color: var(--ql-muted);
+  font: 500 11.5px/1.25 var(--ql-mono);
+}
+body.ql-theme[data-page="admin-system-crontab"] #view.qlcron-ready textarea,
+body.ql-theme[data-page="admin-system-crontab"] #view.qlcron-ready textarea:disabled {
+  min-height: 240px !important;
+  max-height: 360px !important;
+  padding: 18px 22px !important;
+  border: 1px solid light-dark(#244237, #324a40) !important;
+  border-radius: 12px !important;
+  background: #111d1a !important;
+  background-color: #111d1a !important;
+  color: #e2f5ea !important;
+  -webkit-text-fill-color: #e2f5ea !important;
+  opacity: 1 !important;
+  font: 460 13.5px/1.7 var(--ql-mono) !important;
+}
+body.ql-theme[data-page="admin-system-crontab"] #view.qlcron-ready textarea::placeholder {
+  color: #7ea390 !important;
+  -webkit-text-fill-color: #7ea390 !important;
+}
+body.ql-theme[data-page="admin-system-crontab"] #view.qlcron-ready .qlp-cron-guide {
+  display: none !important;
+}
+
+/* L. PACKAGE MANAGER STORAGE & REPO CONSOLE (admin-system-package-manager) */
+.qlpkg-bar-track {
+  height: 9px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 16%);
+  overflow: hidden;
+  margin-top: 4px;
+}
+.qlpkg-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #6ee7b7;
+}
+.qlpkg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.qlpkg-search-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.qlpkg-input-row {
+  display: flex;
+  gap: 8px;
+}
+body.ql-theme[data-page="admin-system-package-manager"] #view.qlpkg-ready .cbi-section:has(.qlpkg-bar-track),
+body.ql-theme[data-page="admin-system-opkg"] #view.qlpkg-ready .cbi-section:has(.qlpkg-bar-track) {
+  display: grid !important;
+  gap: 20px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body.ql-theme[data-page="admin-system-package-manager"] #view.qlpkg-ready .controls,
+body.ql-theme[data-page="admin-system-opkg"] #view.qlpkg-ready .controls {
+  display: none !important;
+}
+
+/* M. REBOOT HARDWARE POWER CONSOLE (admin-system-reboot) */
+.qlrb-checks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.qlrb-check {
+  padding: 16px 18px;
+  border: 1px solid var(--ql-rule);
+  border-radius: 12px;
+  background: light-dark(#fafbf9, #151e1b);
+  display: grid;
+  gap: 6px;
+}
+.qlrb-check strong {
+  color: var(--ql-ink);
+  font: 640 13.5px/1.35 var(--ql-sans);
+}
+.qlrb-check span {
+  color: var(--ql-muted);
+  font: 450 12.5px/1.5 var(--ql-sans);
+}
+/* Reboot page hides legacy duplicates via unified section 12 rule */
+
+@media (max-width: 1040px) {
+  .qlp-grid-2,
+  .qlp-grid-3,
+  .qlp-summary,
+  .qlp-summary.is-hero-first,
+  .qlp-summary.is-two,
+  .qldh-bind-form,
+  .qldiag-target-bar,
+  .qlpkg-search-grid,
+  .qlrb-checks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .qldh-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .qlcron-ruler {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+
+/* ============================================================================
+   12. STRICT 20px UNIFIED SPACING & COMPONENT NORMALIZATION FOR ALL SYSTEM PAGES
+       Eliminates every legacy 0px / 4px / 34px gap mismatch across:
+       System Settings, Password, SSH, Startup, Crontab, Packages, Flash, Reboot
+   ============================================================================ */
+
+/* Unified header group (Crontab, Packages, Reboot, Startup) matching .qf-header */
+.qlp-head-group {
+  display: grid;
+  gap: 6px;
+  margin: 0 !important;
+  padding: 0 0 16px !important;
+  border-bottom: 1px solid var(--ql-line) !important;
+}
+.qlp-head-group .qlp-eyebrow {
+  margin: 0 !important;
+}
+.qlp-head-group h2 {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--ql-ink) !important;
+  font: 720 clamp(26px, 2.5vw, 32px)/1.18 var(--ql-sans) !important;
+  letter-spacing: -.045em !important;
+}
+.qlp-head-group :is(.cbi-map-descr, .cbi-section-descr, p, .qlp-head-desc) {
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--ql-muted) !important;
+  font: 460 13.5px/1.55 var(--ql-sans) !important;
+}
+
+/* Enforce ONE identical 20px vertical rhythm on EVERY System Management container */
+body.ql-theme[data-page^="admin-system-"] #view,
+body.ql-theme[data-page^="admin-system-"] #view.qf-view,
+body.ql-theme[data-page^="admin-system-"] #view > .cbi-map,
+body.ql-theme[data-page^="admin-system-"] #view > div:not(.qlp-head-group, .qf-header, .qlp-subtabs, .cbi-page-actions),
+body.ql-theme[data-page^="admin-system-"] #view #cbi-system,
+body.ql-theme[data-page="admin-system-system"] #view.qf-view #cbi-system,
+body.ql-theme[data-page^="admin-system-"] #view #cbi-system-system,
+body.ql-theme[data-page="admin-system-system"] #view.qf-view #cbi-system-system,
+body.ql-theme[data-page^="admin-system-"] #view #cbi-system-cfg01e48a,
+body.ql-theme[data-page="admin-system-system"] #view.qf-view #cbi-system-system .qse-pane[data-tab-active="true"],
+body.ql-theme[data-page="admin-system-system"] #view.qf-view div[data-tab="general"].qlsys-ready,
+body.ql-theme[data-page^="admin-system-"] #view #cbi-dropbear,
+body.ql-theme[data-page^="admin-system-"] #view #cbi-json,
+body.ql-theme[data-page^="admin-system-"] #view .cbi-map-tabbed,
+body.ql-theme[data-page^="admin-system-"] #view .cbi-section[data-tab="init"].qls-ready,
+body.ql-theme[data-page^="admin-system-"] #view .cbi-section[data-tab="操作"].qlfl-ready,
+body.ql-theme[data-page^="admin-system-"] #view .cbi-section:has(.qlpkg-bar-track) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  row-gap: 20px !important;
+  column-gap: 20px !important;
+  margin: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+body.ql-theme[data-page="admin-system-system"] #view.qf-view #cbi-system-system {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 20px !important;
+  width: 100% !important;
+}
+body.ql-theme[data-page="admin-system-system"] #view.qf-view #cbi-system-system > #cbi-system-cfg01e48a,
+body.ql-theme[data-page="admin-system-system"] #view.qf-view div[data-tab="general"].qlsys-ready {
+  width: 100% !important;
+}
+body.ql-theme[data-page="admin-system-system"] #view.qf-view #cbi-system-system > .cbi-tabmenu {
+  align-self: flex-start !important;
+}
+body.ql-theme[data-page^="admin-system-"] #view {
+  padding-bottom: 32px !important;
+}
+
+/* Strip stray margins on direct blocks so ONLY the 20px grid gap controls spacing */
+body.ql-theme[data-page^="admin-system-"] #view :is(
+  .qf-header,
+  .qlp-head-group,
+  .qlp-subtabs,
+  .cbi-tabmenu,
+  .qlp-summary,
+  .qlp-panel,
+  .qlp-grid-2,
+  .qlfl-hero,
+  .qlfl-grid,
+  .qlfl-danger,
+  .qls-list,
+  .qlp-native-drawer,
+  .cbi-page-actions,
+  .qf-savebar,
+  .cbi-section
+) {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* Also strip stray paragraph margin around Crontab textarea */
+body.ql-theme[data-page="admin-system-crontab"] #view > p:has(textarea) {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Normalize ALL System Management tab bars to one compact segmented pill bar */
+body.ql-theme[data-page^="admin-system-"] #view .cbi-tabmenu,
+body.ql-theme[data-page^="admin-system-"] #view.qf-view .cbi-tabmenu,
+body.ql-theme[data-page="admin-system-system"] #view.qf-view #cbi-system-system .cbi-tabmenu,
+body.ql-theme[data-page^="admin-system-"] #view .qlp-subtabs {
+  justify-self: start !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+  padding: 4px !important;
+  border: 1px solid var(--ql-line) !important;
+  border-radius: 10px !important;
+  background: var(--ql-soft) !important;
+}
+body.ql-theme[data-page^="admin-system-"] #view .cbi-tabmenu {
+  display: inline-flex !important;
+  flex-wrap: wrap;
+  gap: 4px !important;
+  padding: 4px !important;
+  border: 1px solid var(--ql-line) !important;
+  border-radius: 10px !important;
+  background: var(--ql-soft) !important;
+}
+body.ql-theme[data-page^="admin-system-"] #view .cbi-tabmenu > li {
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+body.ql-theme[data-page^="admin-system-"] #view .cbi-tabmenu > li > a {
+  display: inline-flex !important;
+  align-items: center;
+  height: 32px !important;
+  padding: 0 14px !important;
+  border: 1px solid transparent !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: var(--ql-muted) !important;
+  font: 560 13px/1 var(--ql-sans) !important;
+  text-decoration: none !important;
+}
+body.ql-theme[data-page^="admin-system-"] #view .cbi-tabmenu > li.cbi-tab > a,
+body.ql-theme[data-page^="admin-system-"] #view .cbi-tabmenu > li.active > a {
+  border-color: var(--ql-line) !important;
+  background: var(--ql-paper) !important;
+  color: var(--ql-ink) !important;
+  font-weight: 650 !important;
+}
+
+/* Package Manager: normalize spacing between search card, tabs & table */
+body.ql-theme[data-page="admin-system-package-manager"] #view.qlpkg-ready .cbi-section:not(:has(.qlpkg-bar-track)),
+body.ql-theme[data-page="admin-system-opkg"] #view.qlpkg-ready .cbi-section:not(:has(.qlpkg-bar-track)) {
+  display: grid !important;
+  gap: 16px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body.ql-theme[data-page="admin-system-package-manager"] #view.qlpkg-ready .table,
+body.ql-theme[data-page="admin-system-opkg"] #view.qlpkg-ready .table {
+  border: 1px solid var(--ql-line) !important;
+  border-radius: 14px !important;
+  background: var(--ql-paper) !important;
+  overflow: hidden;
+}
+
+/* Reboot page: keep wrapped .qlp-head-group + .qlrb-panel visible, hide legacy duplicate */
+body.ql-theme[data-page="admin-system-reboot"] #view.qlrb-ready > :not(.qlp-head-group, .qlrb-panel) {
+  display: none !important;
+}
+
+/* Consistent deep-pine primary save CTA on Password & Crontab savebars */
+body.ql-theme:is([data-page="admin-system-admin-password"], [data-page="admin-system-crontab"]) #view .cbi-page-actions .cbi-button-save,
+body.ql-theme:is([data-page="admin-system-admin-password"], [data-page="admin-system-crontab"]) #view .cbi-page-actions .cbi-button-save:disabled {
+  height: 38px !important;
+  padding: 0 20px !important;
+  border-color: var(--ql-action) !important;
+  border-radius: 8px !important;
+  background: var(--ql-action) !important;
+  background-color: var(--ql-action) !important;
+  color: var(--ql-on-action) !important;
+  font-weight: 620 !important;
+  opacity: 1 !important;
+}
+
+/* Clean visual presentation when any native collapsible drawer is expanded */
+.qlp-native-drawer[open] .qlp-native-drawer-body {
+  background: light-dark(#fafbf9, #151e1b);
+}
+.qlp-native-drawer[open] .cbi-section {
+  border: 1px solid var(--ql-line) !important;
+  border-radius: 12px !important;
+  background: var(--ql-paper) !important;
+  padding: 16px 18px !important;
+}
+
+
+/* ============================================================================
+   13. STRICT 20px UNIFIED SPACING & CONTROL NORMALIZATION FOR ALL NETWORK PAGES
+       Matches System Management's exact Swiss-grid 20px discipline & pill tabs:
+       Interfaces, Wireless, DHCP, DNS, Firewall (all sub-pages), Routes, Diagnostics
+   ============================================================================ */
+
+/* Enforce ONE identical 20px vertical rhythm across EVERY Network container */
+body.ql-theme[data-page^="admin-network-"] #view,
+body.ql-theme[data-page^="admin-network-"] #view.qf-view,
+body.ql-theme[data-page^="admin-network-"] #view.qns-view,
+body.ql-theme[data-page^="admin-network-"] #view > .cbi-map,
+body.ql-theme[data-page^="admin-network-"] #view #cbi-network,
+body.ql-theme[data-page^="admin-network-"] #view #cbi-wireless,
+body.ql-theme[data-page^="admin-network-"] #view #cbi-dhcp,
+body.ql-theme[data-page^="admin-network-"] #view #cbi-firewall,
+body.ql-theme[data-page^="admin-network-"] #view .cbi-map-tabbed,
+body.ql-theme[data-page^="admin-network-"] #view .cbi-section[data-tab-active="true"] {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  row-gap: 20px !important;
+  column-gap: 20px !important;
+  margin: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+body.ql-theme[data-page^="admin-network-"] #view {
+  padding-bottom: 32px !important;
+}
+
+/* Strip stray margins on direct blocks so ONLY the 20px grid gap controls spacing */
+body.ql-theme[data-page^="admin-network-"] #view :is(
+  .qf-header,
+  .qlp-head-group,
+  .qlp-subtabs,
+  .cbi-tabmenu,
+  .qlp-summary,
+  .qlp-panel,
+  .qlp-grid-2,
+  .qlp-grid-3,
+  .qlw-radios,
+  .qlw-clients,
+  .qlfw-policies,
+  .qlfw-main-grid,
+  .qls-list,
+  .ql-ww,
+  .qldiag-terminal,
+  .qlp-native-drawer,
+  .cbi-page-actions,
+  .qf-savebar,
+  .cbi-section
+) {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* Remove stray header toggle button ("路由说明 ▾") so all 7 Network headers match */
+body.ql-theme[data-page^="admin-network-"] #view > .qf-header .qf-help-toggle,
+body.ql-theme[data-page^="admin-network-"] #view > .qf-header .qf-descr-toggle,
+body.ql-theme[data-page="admin-network-routes"] #view > .qf-header > :not(.qf-heading) {
+  display: none !important;
+}
+
+/* Normalize ALL Network & System tab bars to ONE identical compact segmented pill bar
+   (#maincontent ID specificity cleanly overrides tabs.css / network-services.css / system-editor.css) */
+body.ql-theme:is([data-page^="admin-network-"], [data-page^="admin-system-"]) #maincontent #view ul.cbi-tabmenu:not([hidden], .hidden) {
+  justify-self: start !important;
+  align-self: flex-start !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+  padding: 4px !important;
+  border: 1px solid var(--ql-line) !important;
+  border-radius: 10px !important;
+  background: var(--ql-soft) !important;
+  box-shadow: none !important;
+}
+body.ql-theme:is([data-page^="admin-network-"], [data-page^="admin-system-"]) #maincontent #view ul.cbi-tabmenu:not([hidden], .hidden) > li {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+body.ql-theme:is([data-page^="admin-network-"], [data-page^="admin-system-"]) #maincontent #view ul.cbi-tabmenu:not([hidden], .hidden) > li > a {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 14px !important;
+  border: 1px solid transparent !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: var(--ql-muted) !important;
+  font: 560 13px/1 var(--ql-sans) !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+}
+body.ql-theme:is([data-page^="admin-network-"], [data-page^="admin-system-"]) #maincontent #view ul.cbi-tabmenu:not([hidden], .hidden) > li:is(.cbi-tab, .active) > a {
+  border-color: var(--ql-line) !important;
+  background: var(--ql-paper) !important;
+  color: var(--ql-ink) !important;
+  font-weight: 650 !important;
+}
+body.ql-theme:is([data-page^="admin-network-"], [data-page^="admin-system-"]) #maincontent #view ul.cbi-tabmenu > li > a::after {
+  display: none !important;
+  content: none !important;
+}
+body.ql-theme[data-page^="admin-network-"] #view .cbi-tabmenu > li > a::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Harmonize WAN Wizard button & input controls with global 40px scale */
+body.ql-theme[data-page="admin-network-network"] .ql-ww input[type="text"],
+body.ql-theme[data-page="admin-network-network"] .ql-ww input[type="password"],
+body.ql-theme[data-page="admin-network-network"] .ql-ww select {
+  height: 40px !important;
+  border-radius: 8px !important;
+}
+body.ql-theme[data-page="admin-network-network"] .ql-ww .ql-ww-save {
+  height: 40px !important;
+  padding: 0 18px !important;
+  border-radius: 9px !important;
+  font-size: 13.5px !important;
+}
+
+/* Firewall sub-pages (Forwards / Rules / SNAT / IPSets) architectural wrapper */
+/* Keep real native firewall rule tables visible & interactive */
+
+
+/* Layer-matched overrides inside @layer qinglan-controls so !important beats
+   earlier @layer qinglan-controls rules in tabs.css & action-controls.css */
+@layer qinglan-controls {
+  body.ql-theme:is([data-page^="admin-network-"], [data-page^="admin-system-"]) #maincontent #view ul.cbi-tabmenu:not([hidden], .hidden),
+  body.ql-theme:is([data-page^="admin-network-"], [data-page^="admin-system-"]) #maincontent #view .qlp-subtabs > ul.tabs {
+    display: inline-flex !important;
+    flex-flow: row wrap !important;
+    align-items: center !important;
+    justify-self: start !important;
+    align-self: flex-start !important;
+    inline-size: fit-content !important;
+    width: fit-content !important;
+    max-inline-size: 100% !important;
+    gap: 4px !important;
+    margin: 0 !important;
+    padding: 4px !important;
+    border: 1px solid light-dark(#d4dfd6, #293831) !important;
+    border-radius: 10px !important;
+    background: light-dark(#eaf0eb, #111916) !important;
+    box-shadow: none !important;
+  }
+
+  body.ql-theme:is([data-page^="admin-network-"], [data-page^="admin-system-"]) #maincontent #view ul.cbi-tabmenu:not([hidden], .hidden) > li,
+  body.ql-theme:is([data-page^="admin-network-"], [data-page^="admin-system-"]) #maincontent #view .qlp-subtabs > ul.tabs > li {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+
+  body.ql-theme:is([data-page^="admin-network-"], [data-page^="admin-system-"]) #maincontent #view ul.cbi-tabmenu:not([hidden], .hidden) > li > a,
+  body.ql-theme:is([data-page^="admin-network-"], [data-page^="admin-system-"]) #maincontent #view .qlp-subtabs > ul.tabs > li > a {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 14px !important;
+    border: 1px solid transparent !important;
+    border-radius: 7px !important;
+    background: transparent !important;
+    color: var(--ql-muted) !important;
+    font: 560 13px/1 var(--ql-sans) !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+    white-space: nowrap !important;
+  }
+
+  body.ql-theme:is([data-page^="admin-network-"], [data-page^="admin-system-"]) #maincontent #view ul.cbi-tabmenu:not([hidden], .hidden) > li:is(.cbi-tab, .active) > a,
+  body.ql-theme:is([data-page^="admin-network-"], [data-page^="admin-system-"]) #maincontent #view .qlp-subtabs > ul.tabs > li.active > a {
+    border-color: light-dark(#c0d3c5, #3e6252) !important;
+    background: light-dark(#ffffff, #22362e) !important;
+    color: light-dark(#154c38, #e6f7ec) !important;
+    font-weight: 650 !important;
+    box-shadow: 0 1px 3px rgb(10 35 20 / 12%) !important;
+  }
+
+  body.ql-theme:is([data-page^="admin-network-"], [data-page^="admin-system-"]) #maincontent #view ul.cbi-tabmenu > li > a::after {
+    display: none !important;
+    content: none !important;
+  }
+
+  body.ql-theme:is([data-page="admin-system-admin-password"], [data-page="admin-system-crontab"]) #maincontent #view .cbi-page-actions .cbi-button-save:is(:enabled, :disabled) {
+    height: 38px !important;
+    padding: 0 20px !important;
+    border-color: var(--ql-action) !important;
+    border-radius: 8px !important;
+    background: var(--ql-action) !important;
+    background-color: var(--ql-action) !important;
+    color: var(--ql-on-action) !important;
+    font-weight: 620 !important;
+    opacity: 1 !important;
+  }
+}
+
+/* Also unify unlayered form-layout.css / system-editor.css primary tabbars on Routes & System Settings */
+body.ql-theme:is([data-page="admin-network-routes"], [data-page="admin-system-system"]) #maincontent #view.qf-view ul.cbi-tabmenu {
+  display: inline-flex !important;
+  flex-flow: row wrap !important;
+  align-items: center !important;
+  justify-self: start !important;
+  align-self: flex-start !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  gap: 4px !important;
+  margin: 0 !important;
+  padding: 4px !important;
+  border: 1px solid var(--ql-line) !important;
+  border-radius: 10px !important;
+  background: var(--ql-soft) !important;
+  box-shadow: none !important;
+}
+body.ql-theme:is([data-page="admin-network-routes"], [data-page="admin-system-system"]) #maincontent #view.qf-view ul.cbi-tabmenu > li > a {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 32px !important;
+  padding: 0 14px !important;
+  border: 1px solid transparent !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: var(--ql-muted) !important;
+  font: 560 13px/1 var(--ql-sans) !important;
+  box-shadow: none !important;
+}
+body.ql-theme:is([data-page="admin-network-routes"], [data-page="admin-system-system"]) #maincontent #view.qf-view ul.cbi-tabmenu > li:is(.cbi-tab, .active) > a {
+  border-color: var(--ql-line) !important;
+  background: var(--ql-paper) !important;
+  color: var(--ql-ink) !important;
+  font-weight: 650 !important;
+  box-shadow: 0 1px 2px rgb(10 35 20 / 6%) !important;
+}
+
+/* Static Routes 4-field horizontal quick-add form (matches DHCP quick-bind) */
+.qlrt-form {
+  display: grid;
+  grid-template-columns: minmax(135px, .9fr) minmax(150px, 1.15fr) minmax(140px, 1fr) 88px auto;
+  gap: 12px;
+  align-items: end;
+}
+@media (max-width: 1040px) {
+  .qlrt-form { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Beat form-layout.css (admin-network-routes) & system-editor.css (admin-system-system)
+   2-ID @layer qinglan-controls !important tabmenu rules using 3-ID specificity! */
+@layer qinglan-controls {
+  body.ql-theme[data-page="admin-network-routes"] #maincontent #view.qf-view #cbi-network > ul.cbi-tabmenu:not([hidden], .hidden),
+  body.ql-theme[data-page="admin-system-system"] #maincontent #view.qf-view #cbi-system-system > ul.cbi-tabmenu:not([hidden], .hidden) {
+    display: inline-flex !important;
+    flex-flow: row wrap !important;
+    align-items: center !important;
+    justify-self: start !important;
+    align-self: flex-start !important;
+    inline-size: fit-content !important;
+    width: fit-content !important;
+    max-inline-size: 100% !important;
+    gap: 4px !important;
+    margin: 0 !important;
+    padding: 4px !important;
+    border: 1px solid light-dark(#d4dfd6, #293831) !important;
+    border-radius: 10px !important;
+    background: light-dark(#eaf0eb, #111916) !important;
+    box-shadow: none !important;
+  }
+  body.ql-theme[data-page="admin-network-routes"] #maincontent #view.qf-view #cbi-network > ul.cbi-tabmenu:not([hidden], .hidden) > li,
+  body.ql-theme[data-page="admin-system-system"] #maincontent #view.qf-view #cbi-system-system > ul.cbi-tabmenu:not([hidden], .hidden) > li {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+  body.ql-theme[data-page="admin-network-routes"] #maincontent #view.qf-view #cbi-network > ul.cbi-tabmenu:not([hidden], .hidden) > li > a,
+  body.ql-theme[data-page="admin-system-system"] #maincontent #view.qf-view #cbi-system-system > ul.cbi-tabmenu:not([hidden], .hidden) > li > a {
+    display: inline-flex !important;
+    align-items: center !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 14px !important;
+    border: 1px solid transparent !important;
+    border-radius: 7px !important;
+    background: transparent !important;
+    color: var(--ql-muted) !important;
+    font: 560 13px/1 var(--ql-sans) !important;
+    box-shadow: none !important;
+    white-space: nowrap !important;
+  }
+  body.ql-theme[data-page="admin-network-routes"] #maincontent #view.qf-view #cbi-network > ul.cbi-tabmenu:not([hidden], .hidden) > li:is(.cbi-tab, .active) > a,
+  body.ql-theme[data-page="admin-system-system"] #maincontent #view.qf-view #cbi-system-system > ul.cbi-tabmenu:not([hidden], .hidden) > li:is(.cbi-tab, .active) > a {
+    border-color: light-dark(#c0d3c5, #3e6252) !important;
+    background: light-dark(#ffffff, #22362e) !important;
+    color: light-dark(#154c38, #e6f7ec) !important;
+    font-weight: 650 !important;
+    box-shadow: 0 1px 3px rgb(10 35 20 / 12%) !important;
+  }
+  body.ql-theme[data-page="admin-network-routes"] #maincontent #view.qf-view #cbi-network > ul.cbi-tabmenu > li > a::after,
+  body.ql-theme[data-page="admin-system-system"] #maincontent #view.qf-view #cbi-system-system > ul.cbi-tabmenu > li > a::after {
+    display: none !important;
+    content: none !important;
+  }
+}
+
+/* ==========================================================================
+   V. STATIC ROUTES OUTER-BOX FIX, IPSETS, KEY VAULT & ASU CONFIG REDESIGN
+   ========================================================================== */
+/* Strip stray outer white card wrapper on Static Routes (#cbi-network, .qf-tab-body, .cbi-map-tabbed)
+   so all 3 cards float directly on #f6f7f4 mineral canvas with exact 20px gaps */
+body.ql-theme[data-page="admin-network-routes"] #maincontent #view.qf-view > #cbi-network,
+body.ql-theme[data-page="admin-network-routes"] #maincontent #view #cbi-network,
+body.ql-theme[data-page="admin-network-routes"] #maincontent #view #cbi-network > .qf-tab-body,
+body.ql-theme[data-page="admin-network-routes"] #maincontent #view #cbi-network .cbi-map-tabbed,
+body.ql-theme[data-page="admin-network-routes"] #maincontent #view #cbi-network div.cbi-section[data-tab],
+body.ql-theme[data-page="admin-network-routes"] #maincontent #view #cbi-network .cbi-tabcontainer > div[data-tab] {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  display: grid !important;
+  gap: 20px !important;
+}
+body.ql-theme[data-page="admin-network-routes"] #maincontent #view #cbi-network div.cbi-section[data-tab]:not([data-tab-active="true"]) {
+  display: none !important;
+}
+
+body.ql-theme[data-page="admin-network-firewall-ipsets"] #view #cbi-firewall > .cbi-map-descr,
+body.ql-theme[data-page="admin-network-firewall-ipsets"] #view #cbi-firewall-fwver {
+  display: none !important;
+}
+
+/* SSH Keys: eliminate stray h2 card shadow, unify 20px rhythm & CTA */
+body.ql-theme[data-page="admin-system-admin-sshkeys"] #view > div {
+  display: grid;
+  gap: 20px;
+}
+body.ql-theme[data-page="admin-system-admin-sshkeys"] #view .qlp-head-group h2 {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+body.ql-theme[data-page="admin-system-admin-sshkeys"] #view .cbi-section-node {
+  margin: 0 !important;
+  padding: 20px 22px !important;
+  border: 1px solid var(--ql-line) !important;
+  border-radius: 16px !important;
+  background: var(--ql-paper) !important;
+  box-shadow: none !important;
+}
+body.ql-theme[data-page="admin-system-admin-sshkeys"] #view .cbi-dynlist {
+  display: grid;
+  gap: 16px;
+}
+body.ql-theme[data-page="admin-system-admin-sshkeys"] #view .qinglan-key-item {
+  border: 1px solid var(--ql-line) !important;
+  border-radius: 12px !important;
+  background: var(--ql-rail) !important;
+  padding: 16px 18px !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+body.ql-theme[data-page="admin-system-admin-sshkeys"] #view .cbi-dynlist .add-item {
+  display: flex !important;
+  gap: 10px !important;
+  align-items: center !important;
+  margin: 0 !important;
+}
+body.ql-theme[data-page="admin-system-admin-sshkeys"] #view .cbi-dynlist .add-item input.cbi-input-text {
+  flex: 1 1 auto !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  border-radius: 9px !important;
+}
+
+/* Repo Keys: Architectural Key Vault (hide raw giant-textarea native sections) */
+body.ql-theme[data-page="admin-system-admin-repokeys"] #view #cbi-json > .cbi-map-descr,
+body.ql-theme[data-page="admin-system-admin-repokeys"] #view.qlrk-ready #cbi-json > .cbi-section {
+  display: none !important;
+}
+body.ql-theme[data-page="admin-system-admin-repokeys"] #view #cbi-json {
+  display: grid;
+  gap: 20px;
+}
+.qlrk-shell {
+  display: grid;
+  gap: 20px;
+}
+.qlrk-list {
+  display: grid;
+  gap: 12px;
+}
+.qlrk-item {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px solid var(--ql-line);
+  border-radius: 12px;
+  background: var(--ql-rail);
+}
+.qlrk-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.qlrk-item-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.qlrk-key-name {
+  font: 620 14px/1.3 var(--ql-mono);
+  color: var(--ql-ink);
+}
+.qlrk-details > summary {
+  cursor: pointer;
+  color: var(--ql-accent);
+  font: 560 12.5px/1.4 var(--ql-sans);
+  user-select: none;
+}
+.qlrk-details > pre {
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--ql-rule);
+  background: var(--ql-paper);
+  color: var(--ql-muted);
+  font: 450 12px/1.55 var(--ql-mono);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.qlrk-add-body {
+  display: grid;
+  gap: 14px;
+}
+.qlrk-textarea {
+  width: 100%;
+  min-height: 108px;
+  padding: 12px 14px;
+  border: 1px solid var(--ql-line);
+  border-radius: 10px;
+  background: var(--ql-rail);
+  color: var(--ql-ink);
+  font: 450 13px/1.55 var(--ql-mono);
+  resize: vertical;
+}
+.qlrk-add-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* Primary Add Key CTA on SSH Keys & Repo Keys */
+body.ql-theme:is([data-page="admin-system-admin-sshkeys"], [data-page="admin-system-admin-repokeys"])
+  #view button.qlp-key-add-btn {
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 18px !important;
+  border: 1px solid var(--ql-action) !important;
+  border-radius: 9px !important;
+  background: var(--ql-action) !important;
+  color: var(--ql-on-action) !important;
+  font: 600 13.5px/1 var(--ql-sans) !important;
+  white-space: nowrap !important;
+  opacity: 1 !important;
+}
+body.ql-theme:is([data-page="admin-system-admin-sshkeys"], [data-page="admin-system-admin-repokeys"])
+  #view button:is(.qinglan-key-delete, .cbi-button-negative) {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+  border: 1px solid light-dark(#e3aba4, #6f352e) !important;
+  background: light-dark(#fff5f4, #2a1715) !important;
+  color: light-dark(#b42e20, #f39c92) !important;
+  font: 580 12.5px/1 var(--ql-sans) !important;
+  opacity: 1 !important;
+}
+
+/* Attended Sysupgrade Overview & Configuration */
+body.ql-theme[data-page="admin-system-attendedsysupgrade-overview"] #view.qlasu-ready {
+  display: grid;
+  gap: 20px;
+}
+body.ql-theme[data-page="admin-system-attendedsysupgrade-overview"] #view.qlasu-ready > p,
+body.ql-theme[data-page="admin-system-attendedsysupgrade-overview"] #view.qlasu-ready > button {
+  display: none !important;
+}
+.qlasu-shell {
+  display: grid;
+  gap: 20px;
+}
+.qlasu-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.qlasu-step {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 20px 22px;
+}
+.qlasu-step h4 {
+  margin: 0;
+  color: var(--ql-ink);
+  font: 650 15px/1.4 var(--ql-sans);
+}
+.qlasu-step p {
+  margin: 0;
+  color: var(--ql-muted);
+  font: 450 13px/1.6 var(--ql-sans);
+}
+body.ql-theme[data-page="admin-system-attendedsysupgrade-configuration"] #view #cbi-attendedsysupgrade {
+  display: grid;
+  gap: 20px;
+}
+body.ql-theme[data-page="admin-system-attendedsysupgrade-configuration"] #view.qlasuc-ready #cbi-attendedsysupgrade > .cbi-map-descr,
+body.ql-theme[data-page="admin-system-attendedsysupgrade-configuration"] #view.qlasuc-ready #cbi-attendedsysupgrade > .cbi-section {
+  display: none !important;
+}
+.qlasuc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+.qlasuc-right {
+  display: flex;
+  flex-direction: column;
+}
+.qlasuc-right .qlp-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--ql-rule);
+}
+.qlasuc-right .qlp-setting-row:first-child { padding-top: 0; }
+.qlasuc-right .qlp-setting-info {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.qlasuc-right .qlp-setting-info strong {
+  color: var(--ql-ink);
+  font: 600 13.5px/1.4 var(--ql-sans);
+}
+.qlasuc-right .qlp-setting-info span {
+  color: var(--ql-muted);
+  font: 450 12px/1.5 var(--ql-sans);
+}
+.qlasuc-note {
+  margin-top: auto;
+  padding-top: 16px;
+  color: var(--ql-muted);
+  font: 450 12.5px/1.6 var(--ql-sans);
+}
+@media (max-width: 900px) {
+  .qlasu-steps,
+  .qlasuc-grid { grid-template-columns: minmax(0, 1fr); }
+}

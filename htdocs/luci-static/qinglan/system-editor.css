@@ -7,25 +7,26 @@ body.ql-theme[data-page="admin-system-system"] #view.qf-view {
     gap: 0;
 
     & > .qf-header {
-        align-items: center;
+        align-items: flex-end;
         gap: 14px;
-        margin: 0;
-        padding: 16px var(--qs-inset);
-        border: 1px solid light-dark(#244e40, #395246);
-        border-radius: var(--qs-radius) var(--qs-radius) 0 0;
-        background: light-dark(#1b493e, #203d34);
-        color: #f1f8f3;
+        margin: 0 0 18px;
+        padding: 0 0 14px;
+        border: 0;
+        border-bottom: 1px solid var(--ql-line);
+        border-radius: 0;
+        background: transparent;
+        color: var(--ql-ink);
     }
     & .qf-title {
-        color: inherit;
-        font-size: clamp(1.45rem, 2vw, 1.9rem);
-        line-height: 1.18;
+        color: var(--ql-ink);
+        font: 720 clamp(26px, 2.6vw, 36px)/1.18 var(--ql-sans);
+        letter-spacing: -.045em;
     }
     & .qf-description {
-        margin: 4px 0 0;
-        color: #d3e7db;
-        font-size: .84rem;
-        line-height: 1.45;
+        margin: 6px 0 0;
+        color: var(--ql-muted);
+        font-size: .875rem;
+        line-height: 1.5;
     }
     & > #cbi-system {
         --section-gap: 0px;
@@ -68,9 +69,9 @@ body.ql-theme[data-page="admin-system-system"] #view.qf-view {
         display: grid !important;
         grid-template-columns: minmax(0, 1fr);
         align-items: stretch;
-        gap: 0 16px;
+        gap: 0 22px;
         margin: 0;
-        padding: 16px 0 0;
+        padding: 22px 0 0;
         border: 0;
         background: transparent;
     }
@@ -111,7 +112,7 @@ body.ql-theme[data-page="admin-system-system"] #view.qf-view {
         gap: 5px;
     }
     & #cbi-system-system .qse-pane > .cbi-value[data-qse-group].qse-last {
-        margin-bottom: 14px;
+        margin-bottom: 22px;
         border-end-start-radius: var(--qs-radius);
         border-end-end-radius: var(--qs-radius);
     }
@@ -153,17 +154,17 @@ body.ql-theme[data-page="admin-system-system"] #view.qf-view {
     }
 
     & #cbi-system-system .qse-pane > .cbi-value[data-qse-group][data-name="_systime"] {
-        background: light-dark(#eef6f1, #21392d);
-        & .cbi-value-title { color: var(--ql-accent); }
+        background: var(--ql-bg);
+        & .cbi-value-title { color: var(--ql-muted); font-size: .78rem; font-weight: 600; }
         & .cbi-value-field { min-width: 0; }
         & .cbi-value-field > br { display: none; }
         & .qse-clock-value {
             display: block;
             max-width: 100%;
             color: var(--ql-ink);
-            font: 600 clamp(1.15rem, 1.55vw, 1.5rem)/1.35 var(--ql-sans);
+            font: 640 clamp(1.15rem, 1.5vw, 1.45rem)/1.35 var(--ql-mono);
             font-variant-numeric: tabular-nums;
-            letter-spacing: -.025em;
+            letter-spacing: -.02em;
             overflow-wrap: anywhere;
             user-select: text;
         }
@@ -176,7 +177,7 @@ body.ql-theme[data-page="admin-system-system"] #view.qf-view {
             margin: 10px 0 0;
         }
     }
-    & > .qf-savebar { margin: 0; border-radius: 10px; }
+    & > .qf-savebar { margin: 22px 0 0; border-radius: 12px; }
 }
 
 /* Use the form's space rather than the window width. Each card is a group
@@ -199,10 +200,7 @@ body.ql-theme[data-page="admin-system-system"] #view.qf-view {
 
 @layer qinglan-controls {
     body.ql-theme #view.qf-view:has(#cbi-system-system) > .qf-header .qf-action-jump {
-        border-color: #78988a !important;
-        background: transparent !important;
-        color: #f1f8f3 !important;
-        &:hover { background: #355e4c !important; }
+        display: none !important;
     }
     body.ql-theme #view.qf-view #cbi-system-system {
         & .qse-pane [data-name="server"] .cbi-dynlist {
@@ -219,17 +217,16 @@ body.ql-theme[data-page="admin-system-system"] #view.qf-view {
             width: 100% !important;
             inline-size: 100% !important;
             margin: 0 !important;
-            padding: 8px var(--qs-inset) !important;
+            padding: 5px !important;
             border: 1px solid var(--ql-line) !important;
-            border-top: 0 !important;
-            border-radius: 0 0 var(--qs-radius) var(--qs-radius) !important;
+            border-radius: 10px !important;
             background: var(--ql-paper) !important;
-            & > li > a { justify-content: center !important; }
+            & > li > a { justify-content: center !important; border-radius: 7px !important; }
             & > li.cbi-tab > a {
-                border-color: transparent !important;
+                border-color: color-mix(in srgb, var(--ql-accent) 36%, var(--ql-line)) !important;
                 background: var(--ql-tint) !important;
                 color: var(--ql-accent) !important;
-                box-shadow: inset 0 -2px var(--ql-accent) !important;
+                box-shadow: none !important;
             }
         }
         & .qse-pane [data-name="_systime"] .control-group {

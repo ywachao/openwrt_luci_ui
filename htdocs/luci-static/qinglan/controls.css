@@ -7,18 +7,18 @@
     --qc-height: 36px;
     --qc-compact: 30px;
     --qc-radius: 8px;
-    --qc-border: light-dark(#839389, #78867d);
-    --qc-surface: light-dark(#fdfefc, #202725);
-    --qc-soft: light-dark(#edf2ed, #2a3630);
+    --qc-border: light-dark(#c5cfc8, #44554d);
+    --qc-surface: light-dark(#ffffff, #1b2421);
+    --qc-soft: light-dark(#f2f5f2, #232f2a);
     --qc-ink: var(--ql-ink);
     --qc-muted: var(--ql-muted);
     --qc-accent: var(--ql-accent);
-    --qc-primary: light-dark(#205f49, #a3ddba);
-    --qc-on-primary: light-dark(#fff, #112e20);
+    --qc-primary: light-dark(#17604d, #28624d);
+    --qc-on-primary: #f5fcf6;
     --qc-danger: light-dark(#963f38, #ffb6a9);
     --qc-danger-surface: light-dark(#fcf0ed, #3b2a28);
     --qc-focus: var(--ql-focus);
-    --qc-disabled: light-dark(#66736a, #a3afa7);
+    --qc-disabled: light-dark(#6b7870, #8fa096);
   }
 
   /* A textarea used for terminal output or an editor's input sink has its own

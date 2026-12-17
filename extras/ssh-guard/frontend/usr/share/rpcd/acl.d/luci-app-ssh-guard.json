@@ -1,0 +1,15 @@
+{
+	"luci-app-ssh-guard": {
+		"description": "管理受保护 SSH 目标",
+		"read": {
+			"ubus": {
+				"luci.ssh_guard": [ "status" ]
+			}
+		},
+		"write": {
+			"ubus": {
+				"luci.ssh_guard": [ "apply" ]
+			}
+		}
+	}
+}

@@ -1,4 +1,7 @@
 /* The theme's palette follows LuCI's browser-local Qinglan appearance setting. */
+html[data-theme="qinglan"][data-darkmode="true"] { color-scheme: dark; }
+html[data-theme="qinglan"][data-darkmode="false"] { color-scheme: light; }
+
 :is(body.ql-theme, html.ql-theme body) {
   --ql-bg: light-dark(#f6f7f4, #121b19);
   --ql-paper: light-dark(#ffffff, #1a2421);
@@ -19,9 +22,19 @@
   --ql-focus: light-dark(#337b62, #96d9b2);
   --ql-sans: Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
   --ql-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --ql-gutter: clamp(22px, 3.7vw, 60px);
-  --ql-page-top: clamp(24px, 2.6vw, 41px);
-  --ql-rail-width: 216px;
+  --ql-gutter: clamp(22px, 3.2vw, 48px);
+  --ql-page-top: clamp(22px, 2.2vw, 34px);
+  --ql-rail-width: 244px;
+  --ql-space-page: 20px;
+  --ql-space-grid: 20px;
+  --ql-pad-card: 20px 22px;
+  --ql-radius-card: 16px;
+  --ql-radius-inset: 12px;
+  --ql-radius-control: 9px;
+  --ql-h-btn-primary: 40px;
+  --ql-h-btn: 36px;
+  --ql-h-btn-sm: 32px;
+  --ql-h-input: 40px;
 
   --font-family-sans-serif: var(--ql-sans);
   --background-color: var(--ql-bg);
@@ -172,9 +185,26 @@ body.ql-theme:has(#view.ov-overview) #mainmenu .sidenav-header .brand.ql-brand:h
   list-style: none;
 }
 
+.ql-theme #mainmenu .ql-home-slot {
+  margin: 0 0 12px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--ql-rule);
+}
+
+.ql-theme #mainmenu .ql-home-slot a.ql-link {
+  font-weight: 600;
+}
+
 .ql-theme #mainmenu .ql-group {
   min-width: 0;
-  margin: 0 0 17px;
+  margin: 0 0 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ql-rule);
+}
+
+.ql-theme #mainmenu .ql-group:first-child {
+  padding-top: 0;
+  border-top: 0;
 }
 
 .ql-theme #mainmenu .ql-group-title {
@@ -184,16 +214,40 @@ body.ql-theme:has(#view.ov-overview) #mainmenu .sidenav-header .brand.ql-brand:h
   box-sizing: border-box;
   width: 100%;
   height: auto;
-  min-height: 29px;
-  margin: 0 0 3px;
-  padding: 5px 10px;
+  min-height: 28px;
+  margin: 0 0 4px;
+  padding: 2px 4px;
   border: 0;
   border-radius: 6px;
   background: transparent;
   box-shadow: none;
   color: var(--ql-muted);
-  font: 620 12px/1.45 var(--ql-sans);
+  font: 640 11.5px/1.4 var(--ql-sans);
+  letter-spacing: .02em;
   text-align: start;
+}
+
+.ql-theme #mainmenu .ql-group-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+
+.ql-theme #mainmenu .ql-group-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--ql-soft);
+  color: var(--ql-muted);
+  font: 600 10.5px/18px var(--ql-mono);
+  text-align: center;
+}
+
+.ql-theme #mainmenu .ql-group.ql-current-group .ql-group-count {
+  background: var(--ql-tint);
+  color: var(--ql-accent);
 }
 
 .ql-theme #mainmenu button.ql-group-title,
@@ -210,26 +264,28 @@ body.ql-theme:has(#view.ov-overview) #mainmenu .sidenav-header .brand.ql-brand:h
 .ql-theme #mainmenu .ql-links {
   display: grid;
   min-width: 0;
-  gap: 3px;
+  gap: 2px;
 }
 
 .ql-theme #mainmenu .ql-links[hidden] { display: none; }
 
 .ql-theme #mainmenu a.ql-link {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: 38px;
-  padding: 8px 11px;
+  min-height: 34px;
+  padding: 6px 11px;
   border: 1px solid transparent;
   border-radius: 8px;
   color: var(--ql-muted);
-  font: 520 14px/1.4 var(--ql-sans);
+  font: 520 13.5px/1.35 var(--ql-sans);
   text-decoration: none;
   overflow-wrap: anywhere;
+  transition: background-color 120ms ease, color 120ms ease;
 }
 
 .ql-theme #mainmenu .ql-label { min-width: 0; }
@@ -237,9 +293,22 @@ body.ql-theme:has(#view.ov-overview) #mainmenu .sidenav-header .brand.ql-brand:h
 
 .ql-theme #mainmenu .ql-link:is([aria-current="page"], .is-active),
 .ql-theme #mainmenu .is-active > .ql-link {
+  border-color: color-mix(in srgb, var(--ql-accent) 26%, var(--ql-line));
   background: var(--ql-tint);
   color: var(--ql-accent);
-  font-weight: 680;
+  font-weight: 650;
+}
+
+.ql-theme #mainmenu .ql-link:is([aria-current="page"], .is-active)::before,
+.ql-theme #mainmenu .is-active > .ql-link::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--ql-accent);
 }
 
 .ql-theme :is(.ql-icon, .ql-toggle > svg) {
@@ -269,8 +338,8 @@ body.ql-theme:has(#view.ov-overview) #mainmenu .sidenav-header .brand.ql-brand:h
   align-items: center;
   gap: 8px;
   min-width: 0;
-  margin: 0 0 19px;
-  padding: 0 9px;
+  margin: 0 0 12px;
+  padding: 0 10px;
   border: 1px solid var(--ql-line);
   border-radius: 8px;
   background: var(--ql-paper);
@@ -338,7 +407,10 @@ body.ql-theme:has(#view.ov-overview) #mainmenu .sidenav-header .brand.ql-brand:h
 }
 .ql-theme #mainmenu .ql-navigation [hidden] { display: none !important; }
 
-/* Native header actions, indicators and the appearance popup stay in place. */
+/* Hide navigation.js fallback h1.ql-page-title when the view renders its own heading */
+.ql-theme #maincontent > .container:has(#view :is(.qf-header, .qlp-head-group, .ql-l3-head, h2)) > h1.ql-page-title {
+  display: none !important;
+}
 .ql-theme .main-right { background: var(--ql-bg); }
 .ql-theme .main-right > header.bg-primary {
   border-block-end: 1px solid var(--ql-line);
@@ -357,7 +429,37 @@ body.ql-theme:has(#view.ov-overview) #mainmenu .sidenav-header .brand.ql-brand:h
 
 .ql-theme .main-right > header .flex1 { min-width: 0; }
 .ql-theme .main-right > header .header-actions { flex: 0 1 auto; gap: 9px; }
-.ql-theme .main-right > header .status { gap: 4px; }
+.ql-theme .main-right > header .status { gap: 6px; display: inline-flex; align-items: center; }
+.ql-theme .main-right > header #indicators > [data-indicator="poll-status"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  height: 32px !important;
+  padding: 0 12px !important;
+  border: 1px solid var(--ql-line) !important;
+  border-radius: 999px !important;
+  background: var(--ql-paper) !important;
+  color: var(--ql-muted) !important;
+  font: 520 12px/1 var(--ql-sans) !important;
+  box-shadow: none !important;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+.ql-theme .main-right > header #indicators > [data-indicator="poll-status"]::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ql-muted);
+  flex: none;
+}
+.ql-theme .main-right > header #indicators > [data-indicator="poll-status"][data-style="active"]::before {
+  background: light-dark(#16a34a, #5eead4);
+  box-shadow: 0 0 0 3px light-dark(rgb(22 163 74 / 15%), rgb(94 234 212 / 18%));
+}
+.ql-theme .main-right > header #indicators > [data-indicator="poll-status"]:hover {
+  border-color: var(--ql-accent) !important;
+  color: var(--ql-ink) !important;
+}
 
 .ql-theme .main-right > header .ql-breadcrumb {
   display: flex;
@@ -595,103 +697,357 @@ body.ql-theme[data-page^="admin-services-oaf"] .view-mode-btn.is-active {
 
 body.ql-theme[data-page^="admin-services-oaf"] input:checked + .slider { background-color: var(--ql-action); }
 
-/* Authentication shares the dashboard palette and stays in the normal document
-   flow when an authenticator supplies a challenge, long prompt or extra fields. */
+/* Authentication: Full-viewport asymmetric split-screen hardware console
+   (44% deep-pine full-bleed device monolith + 56% clean mineral auth workspace). */
 body.ql-login {
   height: auto;
   min-height: 100vh;
   min-height: 100dvh;
-}
-
-.ql-login .login-page[data-login-style="centered"] {
-  padding: clamp(20px, 6vw, 64px);
+  margin: 0;
   background: var(--ql-bg);
 }
 
-.ql-login .login-page[data-login-style="centered"] > .login-container {
-  width: min(100%, 410px);
-  margin: auto;
-  padding: clamp(24px, 5.5vw, 40px);
-  border: 1px solid var(--ql-line);
-  border-radius: 18px;
-  background: var(--ql-paper);
-  box-shadow: 0 8px 32px rgb(20 45 34 / 6%);
+.ql-login .login-page.ql-split-login,
+.ql-login .login-page[data-login-style="split"] {
+  display: block;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: var(--ql-bg) !important;
+  background-image: none !important;
+}
+
+.ql-login .login-page.ql-split-login > .login-container.ql-login-shell {
+  display: grid !important;
+  grid-template-columns: minmax(380px, 44%) minmax(0, 1fr);
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--ql-bg) !important;
+  box-shadow: none !important;
+  overflow: hidden;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
-.ql-login .login-page .login-form > .brand {
-  justify-content: flex-start;
-  gap: 13px;
-  min-width: 0;
-  margin: 0 0 28px;
+.ql-login .ql-login-aside {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding: clamp(36px, 5vw, 64px);
+  background: linear-gradient(155deg, #0d2a22 0%, #143a30 56%, #1b4a3c 100%);
+  color: #edf6ef;
+  border-inline-end: 1px solid light-dark(#1f493d, #264238);
+  overflow: hidden;
+}
+
+.ql-login .ql-login-aside::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgb(183 226 190 / 7%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(183 226 190 / 7%) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(160deg, rgb(0 0 0 / 30%) 0%, #000 72%);
+  pointer-events: none;
+}
+
+.ql-login .ql-login-aside::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -180px;
+  bottom: -180px;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle at center,
+    transparent 0,
+    transparent 62px,
+    rgb(183 226 190 / 16%) 62px,
+    rgb(183 226 190 / 16%) 63px
+  );
+  mask-image: radial-gradient(circle at center, #000 0%, #000 68%, transparent 72%);
+  pointer-events: none;
+}
+
+.ql-login .ql-login-aside-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ql-login .ql-login-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ql-login .ql-login-aside .ql-brand-symbol {
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgb(191 228 198 / 28%);
+  border-radius: 9px;
+  background-color: rgb(11 33 27 / 72%);
+}
+
+.ql-login .ql-login-brand-text {
+  color: #d6ede0;
+  font: 620 12.5px/1 var(--ql-mono);
+  letter-spacing: .12em;
+}
+
+.ql-login .ql-login-env {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border: 1px solid rgb(191 228 198 / 24%);
+  border-radius: 999px;
+  background: rgb(12 36 29 / 56%);
+  color: #cbe8d7;
+  font: 560 11px/1.2 var(--ql-mono);
+  letter-spacing: .06em;
+}
+
+.ql-login .ql-login-env i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 3px rgb(74 222 128 / 22%);
+}
+
+.ql-login .ql-login-aside-main {
+  display: grid;
+  gap: 12px;
+  max-width: 440px;
+}
+
+.ql-login .ql-login-kicker {
+  color: #88baa2;
+  font: 600 11.5px/1.2 var(--ql-mono);
+  letter-spacing: .14em;
+}
+
+.ql-login .ql-login-host {
+  margin: 0;
   padding: 0;
   border: 0;
-  color: var(--ql-ink);
-  font: 700 clamp(23px, 5vw, 30px)/1.16 var(--ql-sans);
+  color: #ffffff;
+  font: 760 clamp(38px, 4.2vw, 54px)/1.06 var(--ql-sans);
   letter-spacing: -.045em;
   overflow-wrap: anywhere;
 }
 
-.ql-login .login-form > .brand::before {
-  content: "";
-  flex: 0 0 42px;
-  width: 42px;
-  height: 42px;
-  border-radius: 11px;
-  background: linear-gradient(#abebbd, #abebbd) 9px 23px/5px 11px no-repeat,
-    linear-gradient(#abebbd, #abebbd) 18px 16px/5px 18px no-repeat,
-    linear-gradient(#abebbd, #abebbd) 27px 8px/5px 26px no-repeat, #173c30;
+.ql-login .ql-login-host::before {
+  content: none !important;
+  display: none !important;
 }
 
-.ql-login .login-page .login-form > .form-login {
+.ql-login .ql-login-model {
+  margin: 4px 0 0;
+  color: #b7d7c6;
+  font: 480 15px/1.55 var(--ql-mono);
+}
+
+.ql-login .ql-login-specs {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 16px 20px;
+  margin: 0;
+  padding-top: 22px;
+  border-top: 1px solid rgb(191 228 198 / 18%);
+}
+
+.ql-login .ql-login-specs > div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.ql-login .ql-login-specs dt {
+  color: #8db5a0;
+  font: 500 11.5px/1.3 var(--ql-sans);
+}
+
+.ql-login .ql-login-specs dd {
+  margin: 0;
+  color: #edf8f1;
+  font: 560 12.5px/1.4 var(--ql-mono);
+  overflow-wrap: anywhere;
+}
+
+.ql-login .ql-login-main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch !important;
+  justify-content: center;
+  padding: clamp(28px, 5vw, 64px);
+  background: light-dark(#f6f7f4, #101917);
+}
+
+.ql-login .ql-login-topbar {
+  position: absolute;
+  top: clamp(20px, 3vw, 32px);
+  inset-inline: clamp(24px, 4vw, 48px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ql-login .ql-login-host-chip {
+  color: var(--ql-muted);
+  font: 520 12px/1.3 var(--ql-mono);
+}
+
+.ql-login .ql-login-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--ql-line);
+  border-radius: 7px;
+  background: var(--ql-paper);
+  color: var(--ql-ink);
+  font: 560 12.5px/1 var(--ql-sans);
+  cursor: pointer;
+}
+
+.ql-login .ql-login-mode-btn:hover {
+  border-color: var(--ql-action);
+  color: var(--ql-action);
+}
+
+.ql-login .ql-login-form-wrap {
+  width: min(100%, 400px);
+  margin: auto;
+  display: grid;
+  gap: 26px;
+}
+
+.ql-login .ql-login-head {
+  display: grid;
+  gap: 8px;
+  text-align: start;
+  padding: 0;
+  margin: 0;
+}
+
+.ql-login .ql-login-eyebrow {
+  color: var(--ql-action);
+  font: 640 11.5px/1.2 var(--ql-mono);
+  letter-spacing: .12em;
+}
+
+.ql-login .ql-login-head h2 {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--ql-ink);
+  font: 740 28px/1.2 var(--ql-sans);
+  letter-spacing: -.035em;
+  text-align: start !important;
+}
+
+.ql-login .ql-login-head p {
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--ql-muted);
+  font: 460 14px/1.55 var(--ql-sans);
+  text-align: start !important;
+}
+
+.ql-login .login-page .login-form .form-login {
+  display: grid;
   gap: 22px;
   padding: 0;
 }
 
-.ql-login .login-page .form-login .input-container { gap: 17px; }
+.ql-login .login-page .form-login .input-container {
+  display: grid;
+  gap: 18px;
+}
+
+.ql-login .login-page .form-login .input-group {
+  position: relative;
+}
 
 .ql-login .login-page .form-login .input-group > label[for] {
   position: static !important;
   display: block;
   width: auto !important;
   height: auto !important;
-  margin: 0 0 7px !important;
+  margin: 0 0 8px !important;
   overflow: visible !important;
   clip: auto !important;
   clip-path: none !important;
   white-space: normal !important;
-  color: var(--ql-muted);
+  color: var(--ql-ink);
   font: 600 13px/1.4 var(--ql-sans);
 }
 
 .ql-login .login-page .form-login .input-group::before {
   top: auto;
-  bottom: 13px;
-  inset-inline-start: 13px;
-  width: 18px;
-  height: 18px;
+  bottom: 14px;
+  inset-inline-start: 14px;
+  width: 17px;
+  height: 17px;
   translate: none;
   background-color: var(--ql-muted);
 }
 
 .ql-login .login-page .form-login .input-group > input:not([type="hidden"]) {
   width: 100%;
-  min-height: 44px;
-  padding: 9px 12px;
-  padding-inline-start: 40px;
-  border: 1px solid var(--ql-strong-line);
-  border-radius: 8px;
-  background: var(--ql-rail);
+  min-height: 46px;
+  padding: 10px 64px 10px 42px;
+  border: 1px solid light-dark(#c5cfc8, #3d5047);
+  border-radius: 9px;
+  background: var(--ql-paper);
   box-shadow: none;
   color: var(--ql-ink);
-  font: 400 16px/1.45 var(--ql-sans);
+  font: 460 15px/1.45 var(--ql-sans);
 }
 
 .ql-login .login-page .form-login .input-group > input:focus {
   border-color: var(--ql-focus);
-  outline: 2px solid var(--ql-focus);
-  outline-offset: 2px;
+  outline: 2px solid color-mix(in srgb, var(--ql-focus) 32%, transparent);
+  outline-offset: 1px;
+}
+
+.ql-login .ql-pw-toggle {
+  position: absolute;
+  bottom: 7px;
+  inset-inline-end: 8px;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ql-muted);
+  font: 560 12px/1 var(--ql-sans);
+  cursor: pointer;
+}
+
+.ql-login .ql-pw-toggle:hover {
+  background: color-mix(in srgb, var(--ql-action) 10%, transparent);
+  color: var(--ql-action);
 }
 
 .ql-login .form-login .input-group > .border,
@@ -699,16 +1055,40 @@ body.ql-login {
 .ql-login .form-login .input-group:has(> input[type="hidden"]) { display: none; }
 
 .ql-login .login-page .form-login .cbi-button-apply {
-  min-height: 46px;
-  margin: 3px 0 0;
-  border-radius: 8px;
+  width: 100%;
+  min-height: 48px;
+  margin: 4px 0 0;
+  border-radius: 9px;
   background-color: var(--ql-action) !important;
-  color: var(--ql-on-action);
-  font: 650 15px/1.45 var(--ql-sans);
-  letter-spacing: .015em;
+  border-color: var(--ql-action) !important;
+  color: var(--ql-on-action) !important;
+  font: 640 15px/1.4 var(--ql-sans);
+  letter-spacing: .02em;
+}
+
+.ql-login .ql-login-footnote {
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--ql-line);
+  color: var(--ql-muted);
+  font: 450 12px/1.5 var(--ql-sans);
 }
 
 .ql-login .login-form .auth-plugin :is(img, video, canvas, iframe) { max-width: 100%; }
+
+@media (max-width: 860px) {
+  .ql-login .login-page.ql-split-login > .login-container.ql-login-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ql-login .ql-login-aside {
+    gap: 16px;
+    padding: 22px 24px;
+    border-inline-end: 0;
+    border-bottom: 1px solid light-dark(#1f493d, #264238);
+  }
+  .ql-login .ql-login-specs { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 14px; }
+  .ql-login .ql-login-main { padding: 64px 24px 36px; justify-content: flex-start; }
+}
 
 @media (max-width: 1050px) {
   :is(body.ql-theme, html.ql-theme body) { --ql-gutter: 24px; --ql-rail-width: 192px; }
@@ -975,12 +1355,50 @@ body.ql-theme[data-page="admin-services-oaf-users-list"] .user-device-mac {
 /* A few LuCI views supply their title only after their first RPC. Prefer the
    view's own page heading after it arrives; section and table headings remain. */
 @supports selector(:has(*)) {
-  .ql-theme[data-page="admin-system-admin-sshkeys"] #maincontent > .container:has(> #view > div > h2:first-child:not(:empty)) > .ql-page-title,
   .ql-theme #maincontent > .container:has(> h2[name="content"]:not(:empty)) > .ql-page-title,
+  .ql-theme #maincontent > .container:has(> #view > div > h2:first-child:not(:empty)) > .ql-page-title,
   .ql-theme #maincontent > .container:has(> #view > .cbi-map > h2:not(:empty)) > .ql-page-title,
-  .ql-theme #maincontent > .container:has(> #view > h2:not(:empty)) > .ql-page-title {
+  .ql-theme #maincontent > .container:has(> #view > form > .cbi-map > h2:not(:empty)) > .ql-page-title,
+  .ql-theme #maincontent > .container:has(> #view > h2:not(:empty)) > .ql-page-title,
+  .ql-theme #maincontent > .container:has(> #view > .qf-header) > .ql-page-title,
+  .ql-theme #maincontent > .container:has(> #view > .ql-l3-page) > .ql-page-title,
+  .ql-theme #maincontent > .container:has(> #view > .ql-ov) > .ql-page-title,
+  .ql-theme #maincontent > .container:has(> #view.ql-routing) > .ql-page-title {
     display: none;
   }
+}
+
+/* Global linear section card separation across all LuCI forms and tables */
+.ql-theme #view .cbi-map > .cbi-section + .cbi-section,
+.ql-theme #view .cbi-section + .cbi-section,
+.ql-theme #view .qf-tab-body > [data-tab-active="true"] > .cbi-section + .cbi-section {
+  margin-top: 20px !important;
+}
+
+/* Startup services table: clear semantic hierarchy instead of 5 identical buttons */
+.ql-theme[data-page="admin-system-startup"] .table .tr .td:last-child {
+  white-space: nowrap;
+}
+.ql-theme[data-page="admin-system-startup"] .table .tr .cbi-button-positive {
+  background: var(--ql-tint) !important;
+  color: var(--ql-accent) !important;
+  border-color: color-mix(in srgb, var(--ql-accent) 34%, var(--ql-line)) !important;
+}
+.ql-theme[data-page="admin-system-startup"] .table .tr .cbi-button-negative {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--ql-danger) !important;
+}
+.ql-theme[data-page="admin-system-startup"] .table .tr .cbi-button-negative:hover {
+  background: light-dark(#fcf0ed, #3b2a28) !important;
+}
+
+/* Software / Package Manager: prevent awkward mid-word package name breaks */
+.ql-theme:is([data-page^="admin-system-package-manager"], [data-page^="admin-system-opkg"]) #packages td:first-child {
+  font-family: var(--ql-mono);
+  font-weight: 600;
+  white-space: nowrap;
+  word-break: keep-all;
 }
 
 .ql-theme #mainmenu .ql-more > summary > .ql-icon {

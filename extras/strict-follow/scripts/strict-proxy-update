@@ -1,0 +1,305 @@
+#!/bin/sh
+# Follow the active HOME selection; keep strict traffic behind its own guard.
+set -eu
+umask 077
+[ "$#" -le 1 ] || exit 2
+strict_mode=${1:---if-due}
+case "$strict_mode" in --if-due|--force|--refresh-endpoints|--follow) ;; *) exit 2 ;; esac
+
+strict_root=/etc/strict-proxy
+strict_tools=/usr/share/strict-proxy
+strict_runtime=/tmp/strict-proxy-maintenance
+strict_stage=
+strict_previous_stage=
+strict_cross=0
+strict_in_transaction=0
+strict_keep_stage=0
+strict_failure_reason=
+strict_stopped_for_change=0
+strict_probe_created=0
+strict_initial_pid=
+strict_initial_start=
+strict_rollback_allowed=0
+strict_files='guard.nft config.yaml settings.json guard-settings.json source.yaml selection.json'
+
+strict_state() { ruby "$strict_tools/follow-state.rb" "$@"; }
+strict_wanted() { strict_state desired >/dev/null 2>&1; }
+strict_internal() { env STRICT_PROXY_INTERNAL=1 STRICT_PROXY_TRANSACTION=1 /etc/init.d/strict-proxy "$@"; }
+strict_fail() {
+    strict_failure_reason=$1
+    [ "$strict_failure_reason" != home_selection_changed ] || strict_cross=1
+    exit 1
+}
+
+strict_health() {
+    strict_pid=$(pidof strict-mihomo) || return 1
+    case "$strict_pid" in ''|*[!0-9]*) return 1 ;; esac
+    awk '$1=="Uid:" {u=($2==454 && $3==454 && $4==454 && $5==454)} $1=="NoNewPrivs:" {n=($2==1)} END {exit !(u&&n)}' "/proc/$strict_pid/status" || return 1
+    nft list chain inet strict_guard uid_output >/dev/null 2>&1 || return 1
+    nft list chain inet strict_guard strict_forward >/dev/null 2>&1 || return 1
+    curl --config "$strict_root/controller.curl" --max-time 5 --output /dev/null >/dev/null 2>&1
+}
+
+strict_ssh_safe() {
+    [ -e /etc/ssh-guard/transaction.json ] || return 0
+    ruby -rjson -e 's=JSON.parse(File.read(ARGV.fetch(0))).fetch("state"); exit(%w[committed committed_pending_cleanup rolled_back].include?(s) ? 0 : 1)' \
+        /etc/ssh-guard/transaction.json >/dev/null 2>&1
+}
+
+strict_stop() {
+    strict_internal stop >/dev/null 2>&1 || return 1
+    strict_stop_attempt=0
+    while pidof strict-mihomo >/dev/null 2>&1; do
+        [ "$strict_stop_attempt" -lt 8 ] || return 1
+        strict_stop_attempt=$((strict_stop_attempt + 1))
+        sleep 1
+    done
+}
+
+strict_quarantine() {
+    # Revoke old endpoints before waiting for a potentially failed service stop.
+    # The guard loader also preserves this empty set while pending is blocked.
+    nft flush set inet strict_guard allow_nodes4 >/dev/null 2>&1 && return 0
+    /etc/init.d/strict-guard reload >/dev/null 2>&1 || return 1
+    nft flush set inet strict_guard allow_nodes4 >/dev/null 2>&1
+}
+
+strict_same_process() {
+    if [ "$strict_stopped_for_change" -eq 1 ] || [ -z "$strict_initial_pid" ]; then
+        ! pidof strict-mihomo >/dev/null 2>&1
+        return
+    fi
+    strict_health || return 1
+    [ "$strict_pid" = "$strict_initial_pid" ] &&
+        [ "$(awk '{print $22}' "/proc/$strict_pid/stat")" = "$strict_initial_start" ]
+}
+
+strict_runtime_ready() {
+    if [ -e "$strict_runtime" ] || [ -L "$strict_runtime" ]; then
+        [ -d "$strict_runtime" ] && [ ! -L "$strict_runtime" ] || return 1
+        [ "$(stat -c %u "$strict_runtime")" = 0 ] && [ "$(stat -c %a "$strict_runtime")" = 700 ]
+    else
+        mkdir -m 700 "$strict_runtime"
+    fi
+}
+
+strict_record_success() {
+    if [ "$strict_mode" = --refresh-endpoints ]; then
+        awk '{printf "%d\n", $1}' /proc/uptime >"$strict_runtime/last-success"
+    else
+        date +%s >"$strict_root/last-update"
+    fi
+}
+
+strict_install_file() {
+    strict_install_source=$1
+    strict_install_name=$2
+    strict_install_target=$strict_root/$strict_install_name
+    strict_install_temp=$strict_install_target.new.$$
+    cp "$strict_install_source" "$strict_install_temp" || return 1
+    if [ "$strict_install_name" = config.yaml ]; then
+        chown root:strictproxy "$strict_install_temp" && chmod 640 "$strict_install_temp" || {
+            rm -f "$strict_install_temp"; return 1;
+        }
+    else
+        chown root:root "$strict_install_temp" && chmod 600 "$strict_install_temp" || {
+            rm -f "$strict_install_temp"; return 1;
+        }
+    fi
+    mv -f "$strict_install_temp" "$strict_install_target"
+}
+
+strict_wait_health() {
+    strict_attempt=0
+    while [ "$strict_attempt" -lt 10 ]; do
+        strict_health && return 0
+        strict_attempt=$((strict_attempt + 1))
+        sleep 1
+    done
+    return 1
+}
+
+strict_probe() {
+    # A dedicated namespace avoids colliding with the owner's strict-check tests.
+    if [ -e /tmp/strict-follow.owner ]; then
+        "$strict_tools/follow-test-netns.sh" remove >"$strict_stage/probe-cleanup.log" 2>&1 || return 1
+    fi
+    "$strict_tools/follow-test-netns.sh" create >"$strict_stage/probe-create.log" 2>&1 || return 1
+    strict_probe_created=1
+    strict_probe_code=0
+    timeout 60 ip netns exec strict-follow ruby "$strict_tools/follow-probe.rb" "$strict_root/settings.json" \
+        >"$strict_stage/client-probe.json" 2>"$strict_stage/client-probe.err" || strict_probe_code=$?
+    "$strict_tools/follow-test-netns.sh" remove >"$strict_stage/probe-cleanup.log" 2>&1 || return 1
+    strict_probe_created=0
+    [ "$strict_probe_code" -eq 0 ]
+}
+
+strict_backup() {
+    strict_previous_stage=$(mktemp -d /tmp/strict-prepare.XXXXXX) || return 1
+    for strict_file in $strict_files; do
+        if [ -f "$strict_root/$strict_file" ] && [ ! -L "$strict_root/$strict_file" ]; then
+            cp -p "$strict_root/$strict_file" "$strict_previous_stage/$strict_file" || return 1
+            chmod 600 "$strict_previous_stage/$strict_file" || return 1
+        elif [ "$strict_file" != selection.json ]; then
+            return 1
+        fi
+    done
+}
+
+strict_rollback() {
+    strict_stop || return 1
+    strict_restored=1
+    for strict_file in $strict_files; do
+        if [ -f "$strict_previous_stage/$strict_file" ]; then
+            strict_install_file "$strict_previous_stage/$strict_file" "$strict_file" || strict_restored=0
+        elif [ "$strict_file" = selection.json ]; then
+            rm -f "$strict_root/selection.json" || strict_restored=0
+        fi
+    done
+    [ "$strict_restored" -eq 1 ] || return 1
+    # A new source/role may never silently fall back to the previous provider.
+    if [ "$strict_rollback_allowed" -eq 1 ] && [ "$strict_cross" -eq 0 ] && strict_wanted && strict_state source-current >/dev/null 2>&1 &&
+        [ -f "$strict_previous_stage/selection.json" ]; then
+        strict_state begin "$strict_previous_stage" >/dev/null 2>&1 || return 1
+        strict_internal start >/dev/null 2>&1 && strict_wait_health || return 1
+        strict_state finish "$strict_previous_stage" >/dev/null 2>&1
+    else
+        strict_state block "${strict_failure_reason:-transaction_interrupted}" >/dev/null 2>&1
+    fi
+}
+
+strict_cleanup() {
+    strict_exit=$?
+    trap - EXIT HUP INT TERM
+    if [ "$strict_probe_created" -eq 1 ]; then
+        "$strict_tools/follow-test-netns.sh" remove >/dev/null 2>&1 || strict_keep_stage=1
+    fi
+    if [ -n "$strict_failure_reason" ] &&
+        { [ "$strict_cross" -eq 1 ] || ! strict_state source-current >/dev/null 2>&1; }; then
+        strict_cross=1
+        strict_state block "$strict_failure_reason" >/dev/null 2>&1 || strict_exit=1
+        strict_quarantine || strict_exit=1
+    fi
+    if [ "$strict_in_transaction" -eq 1 ]; then
+        strict_rollback || { strict_keep_stage=1; strict_exit=1; strict_cross=1; }
+    fi
+    if [ -n "$strict_failure_reason" ]; then
+        if [ "$strict_cross" -eq 1 ] || ! strict_state source-current >/dev/null 2>&1; then
+            strict_state block "$strict_failure_reason" >/dev/null 2>&1 || strict_exit=1
+            strict_quarantine || strict_exit=1
+            strict_stop >/dev/null 2>&1 || strict_exit=1
+            logger -t strict-proxy-follow 'New subscription/selection not synchronized; strict proxy remains blocked; HOME unchanged.'
+        else
+            strict_state error "$strict_failure_reason" >/dev/null 2>&1 || true
+            logger -t strict-proxy-follow 'Same-source maintenance failed; previous working configuration retained where possible.'
+        fi
+    fi
+    if [ "$strict_keep_stage" -eq 0 ]; then
+        [ -z "$strict_stage" ] || rm -rf "$strict_stage"
+        [ -z "$strict_previous_stage" ] || rm -rf "$strict_previous_stage"
+    fi
+    exit "$strict_exit"
+}
+
+mkdir -p /var/lock
+exec 9>/var/lock/strict-proxy-update.lock
+flock -n 9 || exit 75
+strict_state init >/dev/null 2>&1 || exit 1
+strict_wanted || exit 0
+strict_ssh_safe || exit 75
+strict_runtime_ready || exit 1
+if strict_health; then
+    strict_initial_pid=$strict_pid
+    strict_initial_start=$(awk '{print $22}' "/proc/$strict_pid/stat") || exit 1
+    if [ ! -e "$strict_root/follow-pending.json" ] && strict_state startup-check >/dev/null 2>&1; then
+        strict_rollback_allowed=1
+    fi
+fi
+
+strict_stage=$(mktemp -d /tmp/strict-prepare.XXXXXX)
+trap strict_cleanup EXIT
+trap 'strict_failure_reason=transaction_interrupted; exit 1' HUP INT TERM
+
+if ! timeout 15 ruby "$strict_tools/follow-selection.rb" capture >"$strict_stage/selection.json" 2>"$strict_stage/capture.err"; then
+    strict_category=$(ruby -rjson -e 'v=JSON.parse(File.read(ARGV[0])); puts(v["category"].to_s)' "$strict_stage/selection.json" 2>/dev/null || true)
+    if [ "$strict_category" = invalid_selection ] || [ "$strict_category" = source_invalid ] ||
+        ! strict_state source-current >/dev/null 2>&1; then strict_cross=1; fi
+    strict_fail home_selection_unavailable
+fi
+strict_state same "$strict_stage" >/dev/null 2>&1 || strict_cross=1
+if [ "$strict_cross" -eq 1 ]; then
+    strict_state block switching_subscription >/dev/null 2>&1 || strict_fail state_write_failed
+    strict_quarantine || strict_fail guard_validation_failed
+    strict_stop || strict_fail strict_stop_failed
+    strict_stopped_for_change=1
+else
+    strict_now=$(date +%s)
+    strict_last=0
+    if [ -f "$strict_root/last-update" ]; then strict_last=$(cat "$strict_root/last-update"); fi
+    case "$strict_last" in ''|*[!0-9]*) strict_last=0 ;; esac
+    strict_age=$((strict_now - strict_last))
+    if [ "$strict_mode" = --if-due ] && [ "$strict_age" -ge 0 ] && [ "$strict_age" -lt 86400 ] &&
+        [ -n "$strict_initial_pid" ] && [ ! -e "$strict_root/follow-pending.json" ]; then exit 0; fi
+    if [ "$strict_mode" = --refresh-endpoints ] && [ -f "$strict_runtime/last-attempt" ] &&
+        [ -n "$strict_initial_pid" ] && [ ! -e "$strict_root/follow-pending.json" ]; then
+        strict_previous=$(cat "$strict_runtime/last-attempt")
+        case "$strict_previous" in ''|*[!0-9]*) strict_previous=0 ;; esac
+        strict_uptime=$(awk '{printf "%d\n", $1}' /proc/uptime)
+        strict_elapsed=$((strict_uptime - strict_previous))
+        if [ "$strict_elapsed" -ge 0 ] && [ "$strict_elapsed" -lt 90 ]; then exit 0; fi
+    fi
+fi
+awk '{printf "%d\n", $1}' /proc/uptime >"$strict_runtime/last-attempt"
+
+if ! timeout 90 ruby "$strict_tools/prepare-settings.rb" "$strict_stage" >"$strict_stage/build.log" 2>&1; then
+    if [ -f "$strict_stage/selection-error.json" ]; then
+        strict_category=$(ruby -rjson -e 'v=JSON.parse(File.read(ARGV[0])); puts(v["category"].to_s)' "$strict_stage/selection-error.json" 2>/dev/null || true)
+        if [ "$strict_category" = invalid_selection ] || [ "$strict_category" = source_invalid ]; then strict_cross=1; fi
+    fi
+    strict_fail preparation_failed
+fi
+if ! strict_state same "$strict_stage" >/dev/null 2>&1; then
+    strict_cross=1
+    strict_state block switching_subscription >/dev/null 2>&1 || strict_fail state_write_failed
+    strict_quarantine || strict_fail guard_validation_failed
+    strict_stop || strict_fail strict_stop_failed
+    strict_stopped_for_change=1
+fi
+ruby "$strict_tools/build-config.rb" "$strict_stage/source.yaml" "$strict_stage/settings.json" "$strict_stage/config.yaml" >>"$strict_stage/build.log" 2>&1 || strict_fail config_build_failed
+ruby "$strict_tools/build-guard.rb" "$strict_stage/guard-settings.json" "$strict_stage/guard.nft" >>"$strict_stage/build.log" 2>&1 || strict_fail guard_build_failed
+/usr/lib/strict-proxy/strict-mihomo -t -d "$strict_stage" -f "$strict_stage/config.yaml" >"$strict_stage/check.log" 2>&1 || strict_fail core_validation_failed
+nft -c -f "$strict_stage/guard.nft" >"$strict_stage/nft-check.log" 2>&1 || strict_fail guard_validation_failed
+strict_wanted && strict_same_process && strict_ssh_safe || strict_fail state_changed
+ruby "$strict_tools/follow-selection.rb" verify "$strict_stage/selection.json" >"$strict_stage/verify.json" 2>&1 || strict_fail home_selection_changed
+
+if [ "$strict_cross" -eq 0 ] && strict_health && [ ! -e "$strict_root/follow-pending.json" ] &&
+    cmp -s "$strict_stage/config.yaml" "$strict_root/config.yaml" &&
+    cmp -s "$strict_stage/guard.nft" "$strict_root/guard.nft" &&
+    cmp -s "$strict_stage/settings.json" "$strict_root/settings.json" &&
+    cmp -s "$strict_stage/source.yaml" "$strict_root/source.yaml" &&
+    strict_state startup-check >/dev/null 2>&1; then
+    strict_state healthy >/dev/null 2>&1 || true
+    strict_record_success
+    exit 0
+fi
+
+strict_backup || strict_fail backup_failed
+strict_wanted && strict_same_process && strict_ssh_safe || strict_fail state_changed
+strict_state begin "$strict_stage" >/dev/null 2>&1 || strict_fail transaction_prepare_failed
+strict_in_transaction=1
+strict_stop || strict_fail strict_stop_failed
+strict_wanted || strict_fail manually_paused
+for strict_file in $strict_files; do
+    strict_install_file "$strict_stage/$strict_file" "$strict_file" || strict_fail config_install_failed
+done
+ruby "$strict_tools/follow-selection.rb" verify "$strict_stage/selection.json" >"$strict_stage/verify.json" 2>&1 || strict_fail home_selection_changed
+strict_internal start >/dev/null 2>&1 || strict_fail strict_start_failed
+strict_wait_health || strict_fail strict_health_failed
+strict_probe || strict_fail client_probe_failed
+strict_install_file "$strict_stage/client-probe.json" last-follow-probe.json || strict_fail config_install_failed
+strict_wanted || strict_fail manually_paused
+ruby "$strict_tools/follow-selection.rb" verify "$strict_stage/selection.json" >"$strict_stage/verify.json" 2>&1 || strict_fail home_selection_changed
+strict_state finish "$strict_stage" >/dev/null 2>&1 || strict_fail transaction_commit_failed
+strict_in_transaction=0
+strict_record_success
+logger -t strict-proxy-follow 'Strict Wi-Fi synchronized to the active HOME subscription and selected nodes; independent guard retained.'

@@ -1,0 +1,3 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+exec /usr/bin/ruby /usr/lib/ssh-guard/manager.rb "$@"

@@ -1,0 +1,269 @@
+<%+header%>
+<style>
+.ql-theme #maincontent > .container:has(#strict-follow-view) > .ql-page-title { display: none; }
+
+#strict-follow-view {
+  --sf-paper: var(--ql-paper, light-dark(#fff, #1e2524));
+  --sf-ink: var(--ql-ink, light-dark(#172b24, #edf3ef));
+  --sf-muted: var(--ql-muted, light-dark(#52665b, #b0c0b7));
+  --sf-line: var(--ql-line, light-dark(#d6dfd8, #3b4941));
+  --sf-accent: var(--ql-accent, light-dark(#19624b, #a0dfb9));
+  --sf-tint: var(--ql-tint, light-dark(#e4f1e8, #284034));
+  --sf-pad: clamp(16px, 2vw, 25px);
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  color: var(--sf-ink);
+  font-family: var(--ql-sans, system-ui, sans-serif);
+  text-align: start;
+}
+#strict-follow-view :is(h1, h2, p, dl, dt, dd) {
+  margin: 0; padding: 0; border: 0;
+  background: none; box-shadow: none; color: inherit; text-align: start;
+}
+#strict-follow-view svg {
+  flex: none; width: 18px; height: 18px;
+  fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+#strict-follow-view .sf-top {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  gap: 5px 14px; margin-bottom: 18px;
+}
+#strict-follow-view h1 { font: 720 clamp(25px, 2.45vw, 35px)/1.24 var(--ql-sans, system-ui, sans-serif); letter-spacing: -.035em; }
+#strict-follow-view .sf-intro { grid-column: 1 / -1; font-size: .9rem; line-height: 1.6; color: var(--sf-muted); }
+#strict-follow-refresh {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 36px; margin: 0; padding: 6px 12px; border: 1px solid var(--sf-line); border-radius: 8px;
+  background: var(--sf-paper); box-shadow: none; color: var(--sf-ink); font: 600 .84rem/1.35 var(--ql-sans, system-ui, sans-serif);
+  white-space: nowrap; cursor: pointer;
+}
+#strict-follow-refresh:hover:enabled { background: var(--sf-tint); border-color: var(--sf-accent); }
+#strict-follow-refresh:focus-visible { outline: 2px solid var(--sf-accent); outline-offset: 3px; }
+#strict-follow-refresh:disabled { opacity: .65; cursor: progress; }
+#strict-follow-view .sf-grid {
+  display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.42fr); gap: 14px;
+}
+#strict-follow-view .sf-panel {
+  display: flex; flex-direction: column; min-width: 0; gap: 15px;
+  margin: 0; padding: var(--sf-pad); border: 1px solid var(--sf-line); border-radius: 14px; background: var(--sf-paper);
+}
+#strict-follow-view h2 { font: 670 1.03rem/1.4 var(--ql-sans, system-ui, sans-serif); }
+#strict-follow-view .sf-state {
+  --sf-state-ink: var(--sf-muted);
+  --sf-state-bg: var(--sf-paper);
+  background: var(--sf-state-bg); gap: 6px;
+}
+#strict-follow-view .sf-state[data-tone="ok"] {
+  --sf-state-ink: light-dark(#18563c, #b6e9c8); --sf-state-bg: light-dark(#eaf4ed, #20362c);
+}
+#strict-follow-view .sf-state[data-tone="warn"] {
+  --sf-state-ink: light-dark(#79531a, #efce91); --sf-state-bg: light-dark(#faf3e6, #372f22);
+}
+#strict-follow-view .sf-state[data-tone="error"] {
+  --sf-state-ink: light-dark(#903d36, #f6b6ac); --sf-state-bg: light-dark(#fbefeb, #3b2b29);
+}
+#strict-follow-view .sf-state h2 { display: flex; align-items: center; gap: 8px; color: var(--sf-state-ink); font-size: .88rem; }
+#strict-follow-view #strict-follow-summary { margin-top: 5px; font-size: clamp(19px, 1.7vw, 26px); font-weight: 680; line-height: 1.35; color: var(--sf-state-ink); }
+#strict-follow-view #strict-follow-detail, #strict-follow-view .sf-note { color: var(--sf-muted); font-size: .84rem; line-height: 1.6; }
+#strict-follow-view .sf-updated { display: flex; flex-wrap: wrap; gap: 2px 8px; margin-top: auto; padding-top: 8px; font-size: .76rem; color: var(--sf-muted); }
+#strict-follow-view .sf-updated dd { font-variant-numeric: tabular-nums; }
+#strict-follow-view .sf-flow {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center; flex: 1; gap: 12px;
+}
+#strict-follow-view .sf-source {
+  min-width: 0; border-inline-start: 3px solid var(--sf-line); padding: 2px 0 2px 12px;
+}
+#strict-follow-view .sf-source:last-child { border-color: var(--sf-accent); }
+#strict-follow-view .sf-flow dt { margin-bottom: 7px; color: var(--sf-muted); font-size: .8rem; font-weight: 620; }
+#strict-follow-view .sf-flow dd { overflow-wrap: anywhere; font: 550 clamp(14px, 1.2vw, 18px)/1.45 var(--ql-mono, ui-monospace, monospace); }
+#strict-follow-view .sf-arrow { color: var(--sf-muted); }
+#strict-follow-view .sf-nodes { grid-column: 1 / -1; }
+#strict-follow-view .sf-roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#strict-follow-view .sf-role { min-width: 0; padding-inline-end: var(--sf-pad); }
+#strict-follow-view .sf-role + .sf-role { border-inline-start: 1px solid var(--sf-line); padding-inline-start: var(--sf-pad); }
+#strict-follow-view .sf-role dt { display: flex; align-items: center; gap: 8px; color: var(--sf-muted); font-size: .84rem; font-weight: 600; }
+#strict-follow-view .sf-role dt svg { color: var(--sf-accent); }
+#strict-follow-view .sf-role dd { margin-top: 7px; overflow-wrap: anywhere; font-size: 1.08rem; line-height: 1.45; font-weight: 640; }
+#strict-follow-view .sf-footer { display: flex; align-items: center; gap: 6px; margin-top: 12px; color: var(--sf-muted); font-size: .78rem; }
+#strict-follow-view .sf-footer svg { width: 14px; height: 14px; }
+@container (max-width: 52rem) {
+  #strict-follow-view .sf-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 36rem) {
+  #strict-follow-view .sf-flow, #strict-follow-view .sf-roles { grid-template-columns: minmax(0, 1fr); }
+  #strict-follow-view .sf-flow { gap: 8px; }
+  #strict-follow-view .sf-arrow { transform: rotate(90deg); margin-inline-start: 5px; }
+  #strict-follow-view .sf-role { padding: 10px 0; }
+  #strict-follow-view .sf-role + .sf-role { border-inline-start: 0; border-top: 1px solid var(--sf-line); padding-inline-start: 0; }
+  #strict-follow-view .sf-role:first-child { padding-top: 0; }
+  #strict-follow-view .sf-role:last-child { padding-bottom: 0; }
+}
+</style>
+<!-- Outline icons: Feather (MIT), Copyright (c) 2013–2023 Cole Bemis.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE. -->
+<div id="strict-follow-view">
+  <div class="sf-top">
+    <h1>严格代理联动</h1>
+    <button type="button" id="strict-follow-refresh">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.65 4.36A9 9 0 0 0 20.5 15"/></svg>
+      刷新状态
+    </button>
+    <p class="sf-intro">HOME-STRICT 自动跟随 HOME 当前启用的订阅，切换期间继续执行保护规则。</p>
+  </div>
+  <div class="sf-grid">
+    <section id="strict-follow-status" class="sf-panel sf-state" aria-labelledby="sf-status-label">
+      <h2 id="sf-status-label"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>联动状态</h2>
+      <p id="strict-follow-summary" role="status">正在读取状态…</p>
+      <p id="strict-follow-detail"></p>
+      <dl class="sf-updated"><dt>最近状态更新</dt><dd id="strict-follow-updated">尚无记录</dd></dl>
+    </section>
+    <section class="sf-panel" aria-labelledby="sf-subscription-label">
+      <h2 id="sf-subscription-label">订阅对照</h2>
+      <div class="sf-flow">
+        <dl class="sf-source"><dt>HOME 当前订阅</dt><dd id="strict-follow-current">待确认</dd></dl>
+        <svg class="sf-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        <dl class="sf-source"><dt>HOME-STRICT 已应用订阅</dt><dd id="strict-follow-applied">待同步</dd></dl>
+      </div>
+    </section>
+    <section class="sf-panel sf-nodes" aria-labelledby="sf-nodes-label">
+      <h2 id="sf-nodes-label">已应用节点</h2>
+      <dl class="sf-roles">
+        <div class="sf-role"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20Z"/></svg>通用访问节点</dt><dd id="strict-follow-general">待同步</dd></div>
+        <div class="sf-role"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Claude 节点</dt><dd id="strict-follow-claude">待同步</dd></div>
+        <div class="sf-role"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 17 6-5-6-5m8 12h8"/></svg>SSH 节点</dt><dd id="strict-follow-ssh">待同步</dd></div>
+      </dl>
+      <p class="sf-note">订阅只有一个自建节点时，三类访问共用该节点。</p>
+    </section>
+  </div>
+  <p class="sf-footer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>页面打开期间，每 10 秒刷新状态。</p>
+</div>
+<script type="text/javascript">
+(function () {
+  'use strict';
+  var endpoint = <%=require("luci.jsonc").stringify(luci.dispatcher.build_url("admin", "services", "strict_follow", "status"))%>;
+  var timer = null;
+  var busy = false;
+  var stopped = false;
+  var button = document.getElementById('strict-follow-refresh');
+  var descriptions = {
+    home_selection_unavailable: 'HOME 代理暂未就绪，等待恢复后再次同步。',
+    invalid_selection: '请在 HOME 中选择可用的代理节点。',
+    switching_subscription: '正在切换到当前订阅，请稍候。',
+    busy: '正在等待已有配置操作完成。',
+    manually_paused: '严格网络已由你暂停，不会自动启动。',
+    stopped: '严格网络已暂停。',
+    probe_failed: '新节点的连通性验证未通过，请检查节点或稍后重试。',
+    client_probe_failed: '新节点的连通性验证未通过，请检查节点或稍后重试。',
+    core_check_failed: '当前节点配置未通过检查。',
+    core_validation_failed: '当前节点配置未通过检查。',
+    guard_check_failed: '保护设置未通过检查，严格网络保持阻断。',
+    guard_validation_failed: '保护设置未通过检查，严格网络保持阻断。',
+    timeout: '本次同步超时，将在后续检查时重试。'
+  };
+
+  function text(id, value) {
+    var field = document.getElementById(id);
+    if (field.textContent !== value) field.textContent = value;
+  }
+
+  function safeLabel(value, fallback) {
+    return typeof value === 'string' && value.length > 0 && value.length <= 256 ? value : fallback;
+  }
+
+  function render(state) {
+    state = state && typeof state === 'object' ? state : {};
+    var applied = state.applied && typeof state.applied === 'object' ? state.applied : {};
+    var roles = applied.role_names && typeof applied.role_names === 'object' ? applied.role_names : {};
+    text('strict-follow-current', safeLabel(state.current_source, '待确认'));
+    text('strict-follow-applied', safeLabel(applied.source, '待同步'));
+    text('strict-follow-general', safeLabel(roles.general_node, '待同步'));
+    text('strict-follow-claude', safeLabel(roles.claude_node, '待同步'));
+    text('strict-follow-ssh', safeLabel(roles.ssh_node, '待同步'));
+    var updated = typeof state.updated_at === 'string' ? new Date(state.updated_at) : null;
+    text('strict-follow-updated', updated && !isNaN(updated.getTime()) ? updated.toLocaleString() : '尚无记录');
+    var summary = '待同步';
+    var detail = '尚未确认当前严格网络的订阅和节点。';
+    var tone = 'neutral';
+    if (state.status === 'unavailable') {
+      summary = '暂时无法读取状态';
+      detail = '当前同步情况未知，可稍后刷新。';
+      tone = 'warn';
+    } else if (state.desired_running === false) {
+      summary = '已暂停';
+      detail = '严格网络不会自动启动，下面显示上次已应用的订阅和节点。';
+    } else if (state.status === 'blocked' || (state.blocked === true && state.status !== 'pending')) {
+      summary = '尚未同步，已阻止联网';
+      detail = '当前订阅尚未验证成功，HOME-STRICT 保持阻断。';
+      tone = 'error';
+    } else if (state.status === 'pending' || state.pending === true) {
+      summary = '正在同步';
+      detail = '正在验证当前节点，切换期间严格网络可能暂时无法联网。';
+      tone = 'warn';
+    } else if (state.desired_running === true && state.running === true && state.status === 'synced' &&
+               state.blocked === false && state.pending === false &&
+               state.current_source && state.current_source === applied.source) {
+      summary = '已同步，正在运行';
+      detail = 'HOME-STRICT 已使用当前订阅和节点。';
+      tone = 'ok';
+    } else if (state.desired_running === true && state.running === false) {
+      summary = '等待恢复';
+      detail = '严格代理尚未运行，后续同步检查会尝试恢复。';
+      tone = 'warn';
+    } else if (state.status === 'error' && state.running === true) {
+      summary = '运行中，最近一次同步未完成';
+      detail = '下方显示已应用的订阅和节点，请留意后续状态。';
+      tone = 'warn';
+    }
+    if (state.error) detail += ' ' + (descriptions[state.error] || '暂时无法完成同步，请稍后刷新。');
+    text('strict-follow-summary', summary);
+    text('strict-follow-detail', detail);
+    document.getElementById('strict-follow-status').dataset.tone = tone;
+  }
+
+  function refresh() {
+    if (busy || stopped) return;
+    if (timer !== null) clearTimeout(timer);
+    busy = true;
+    button.disabled = true;
+    fetch(endpoint, {credentials: 'same-origin', cache: 'no-store', headers: {'Accept': 'application/json'}})
+      .then(function (response) {
+        if (!response.ok) throw new Error('unavailable');
+        return response.json();
+      })
+      .then(render)
+      .catch(function () { render({status: 'unavailable'}); })
+      .then(function () {
+        busy = false;
+        button.disabled = false;
+        if (!stopped) timer = setTimeout(refresh, 10000);
+      });
+  }
+  button.addEventListener('click', refresh);
+  window.addEventListener('pagehide', function () {
+    stopped = true;
+    if (timer !== null) clearTimeout(timer);
+  });
+  window.addEventListener('pageshow', function (event) {
+    if (!event.persisted) return;
+    stopped = false;
+    refresh();
+  });
+  refresh();
+}());
+</script>
+<%+footer%>

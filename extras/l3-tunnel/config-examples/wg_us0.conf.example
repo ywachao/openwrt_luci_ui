@@ -1,0 +1,12 @@
+# WireGuard 隧道配置模板 (/etc/l3-tunnel/wg_us0.conf)
+# 请替换为您的真实密钥与对端地址，切勿提交到公开仓库。
+# 建议权限: chmod 600 /etc/l3-tunnel/wg_us0.conf
+
+[Interface]
+PrivateKey = <YOUR_WG_PRIVATE_KEY>
+
+[Peer]
+PublicKey = <PEER_WG_PUBLIC_KEY>
+Endpoint = 127.0.0.1:51820
+AllowedIPs = 0.0.0.0/0
+PersistentKeepalive = 25

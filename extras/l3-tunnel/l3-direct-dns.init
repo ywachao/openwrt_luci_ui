@@ -1,0 +1,21 @@
+#!/bin/sh /etc/rc.common
+
+START=26
+STOP=10
+USE_PROCD=1
+
+CONF="/etc/l3-tunnel/direct-dnsmasq.conf"
+NFTSET_CONF="/etc/l3-tunnel/direct-guard-nftset.conf"
+
+start_service() {
+	/usr/local/sbin/l3-switch sync-dns --no-restart >/dev/null 2>&1 || true
+	[ -f "$NFTSET_CONF" ] || : > "$NFTSET_CONF"
+
+	procd_open_instance direct_dnsmasq
+	procd_set_param command /usr/sbin/dnsmasq -k -C "$CONF"
+	procd_set_param file "$CONF" "$NFTSET_CONF"
+	procd_set_param respawn 3600 2 0
+	procd_set_param stdout 1
+	procd_set_param stderr 1
+	procd_close_instance
+}

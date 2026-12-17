@@ -1,75 +1,229 @@
-# 青岚 · Qinglan
+<div align="center">
 
-青岚是面向 OpenWrt 25.12 的独立 LuCI 主题，衍生自 Argon 3.1.4。主题自带登录界面、菜单、字体、图标和页面样式，依赖 `luci-base`。版本以 [Makefile](Makefile) 中的 `PKG_VERSION` 和 `PKG_RELEASE` 为准。
+# 青岚 · Qinglan Theme for OpenWrt LuCI
 
-![青岚浅色模式下的无线信道分析，显示两个无线频段和三个示例网络](docs/images/channel-desktop.png)
+**面向 OpenWrt 25.12+ 的现代极简 LuCI 主题（v2.0）与配套可选路由应用套件**
 
-截图来自隔离测试环境，使用模拟无线网络。[查看手机深色模式](docs/images/channel-mobile-dark.png)
+暖矿石浅色 · 沉稳深松深色 · 全站 1px 线性精密设计 · 100% 原生 LuCI 兼容 · 可选扩展服务
 
-## 安装 r16
+[![OpenWrt](https://img.shields.io/badge/OpenWrt-25.12%2B-116653?style=flat-square&logo=openwrt&logoColor=white)](https://openwrt.org/)
+[![Version](https://img.shields.io/badge/Qinglan-v2.0.0-17604d?style=flat-square)](Makefile)
+[![Architecture](https://img.shields.io/badge/Arch-noarch-28624d?style=flat-square)](Makefile)
+[![License](https://img.shields.io/badge/License-Apache--2.0%20%7C%20GPL--2.0-566963?style=flat-square)](LICENSE.md)
 
-已在 GL-MT6000 的 OpenWrt 25.12.6 上验证。安装包架构为 `noarch`，需要 LuCI 和 APK 包管理器。其他固件版本需单独验证。
+</div>
 
-从 [GitHub Releases](https://github.com/ywachao/openwrt_luci_ui/releases/tag/v1.0.0-r16) 下载 APK 和同名的 `.sha256` 文件。也可以在路由器上执行以下命令。最后一步允许安装这个项目提供的未签名 APK。
+---
+
+## 动态演示（全站总览与深浅模式切换）
+
+> 所有演示与截图均来自本地脱敏预览环境（使用 RFC 5737 / RFC 3849 示例网段与虚拟设备），不含任何真实服务器、宽带账号或隐私信息。
+
+<div align="center">
+  <img src="docs/images/demo-walkthrough.gif" alt="青岚主题 v2.0 全站界面与深浅模式动态演示" width="960" />
+</div>
+
+---
+
+## 核心特性
+
+- **双色精密视觉体系（v2.0 规范）**：以**暖矿石浅色**（`#f6f7f4`）与**沉稳深松深色**（`#121b19`）为核心，1px 线性边框替代厚重阴影，严格统一 `20px` 页面网格间距与 `Geist + IBM Plex Mono` 等宽数据排版（完整规范见 [docs/UI-SPEC.md](docs/UI-SPEC.md)）。
+- **浅色 / 深色 / 跟随系统一键切换**：顶栏与登录页均内置外观切换按钮，无闪烁响应系统主题偏好。
+- **全站原生页面结构级重塑**：
+  - **分屏登录控制台**：左侧深松设备铭牌（型号、固件版本、架构、认证通道），右侧独立认证表单，完整保留原生 LuCI 认证与 MFA 接口。
+  - **状态总览仪表盘**：深松公网 IPv4/IPv6 Hero 卡（一键复制 IP / 直达拨号）、物理网口速率状态、无线双频概览、已安装应用自动发现卡片，并保留「展开原生详情」完整入口。
+  - **内置宽带拨号向导（PPPoE / DHCP / 静态 IP）**：在「网络配置 → 宽带与接口」内一步完成宽带拨号配置，免去在原生接口列表中反复切换协议，底层 100% 写入原生 `network.wan`。
+  - **统一三段式全局弹窗**：彻底消除 LuCI 弹窗内容错位瀑布流，固定顶栏 + 单列水平键值滚动区 + 固定底栏操作区。
+  - **可搜索侧栏与快捷键**：读取当前账号真实 LuCI 权限菜单，按 `/` 或 `Cmd/Ctrl + K` 随时模糊检索任意功能页（支持中文别名与拼音关键词）。
+- **第三方复杂插件无侵入视觉融合**：不对 OpenClash、OAF、SQM 等第三方插件的内部 DOM/JS 做破坏性重写，通过 `plugin-layout.css` 自动融合色板、圆角、按钮、胶囊标签与深色模式，插件升级零冲突。
+- **主题本体零强制依赖 + 4 套自研应用可选安装**：仅需 `luci-base` 即可独立运行主题；若需要设备三态分流、SSH 防直连、OpenClash 适配版 OAF 或严格代理联动，可按需在 [extras/](extras/) 中单独安装。
+
+---
+
+## 界面画廊
+
+### 1. 分屏登录控制台（浅色 / 深色）
+
+| 浅色模式 · Light | 深色模式 · Dark |
+| :---: | :---: |
+| ![登录页浅色](docs/images/login-light.png) | ![登录页深色](docs/images/login-dark.png) |
+
+### 2. 状态总览仪表盘（浅色 / 深色）
+
+| 浅色模式 · Light | 深色模式 · Dark |
+| :---: | :---: |
+| ![状态总览浅色](docs/images/overview-light.png) | ![状态总览深色](docs/images/overview-dark.png) |
+
+### 3. 宽带拨号向导 & 无线 Wi-Fi 管理
+
+| 宽带与接口（PPPoE 快捷向导 · 浅色） | 宽带与接口（PPPoE 快捷向导 · 深色） |
+| :---: | :---: |
+| ![宽带拨号浅色](docs/images/wan-wizard-light.png) | ![宽带拨号深色](docs/images/wan-wizard-dark.png) |
+
+| 无线网络管理（密码一键显隐与复制） | 统一三段式全局弹窗 |
+| :---: | :---: |
+| ![无线管理](docs/images/wireless-light.png) | ![统一弹窗](docs/images/modals-demo.png) |
+
+### 4. 状态监控、网络诊断与系统管理
+
+| 实时带宽监控 | 路由表与策略路由（深色） |
+| :---: | :---: |
+| ![实时监控](docs/images/realtime-bandwidth.png) | ![路由状态](docs/images/routing-status.png) |
+
+| 一体化网络诊断控制台 | 系统设置与实时时钟 Hero |
+| :---: | :---: |
+| ![网络诊断](docs/images/network-diagnostics.png) | ![系统设置](docs/images/system-settings.png) |
+
+### 5. 移动端响应式适配（390px 竖屏）
+
+| 状态总览 · 浅色 | 状态总览 · 深色 | L3 透明隧道 · 深色 |
+| :---: | :---: | :---: |
+| <img src="docs/images/mobile-overview-light.png" alt="移动端状态总览浅色" width="260" /> | <img src="docs/images/mobile-overview-dark.png" alt="移动端状态总览深色" width="260" /> | <img src="docs/images/mobile-l3-dark.png" alt="移动端L3隧道深色" width="260" /> |
+
+---
+
+## 自研可选应用服务（支持按需单独安装）
+
+青岚主题本体完全独立，**不会强制安装或启用任何后端服务**。当您的路由器未安装以下可选服务时，侧栏会自动保持精简，不会出现失效菜单。
+
+我们在 [extras/](extras/) 目录中整理并开源了 4 套围绕 OpenWrt 家庭网关自研的配套应用服务（全部源码均已脱敏，不含任何私密 IP、账号或密钥），您可以按需挑选安装：
+
+| 应用服务 | 简介与核心能力 | 安装方式与文档 |
+| --- | --- | --- |
+| **1. L3 透明隧道与设备三态分流** | 单设备一键切换「**OpenClash / L3 透明隧道 / 纯直连**」三种网络出口；内置 WireGuard + sing-box、国内 `chnroute` 直连、硬 Kill-Switch 断线防漏、独立 `:5354` 纯净直连 DNS 及静态 DHCP 一键锁定。 | 可选安装 · [extras/l3-tunnel/](extras/l3-tunnel/) |
+| **2. 受保护 SSH 目标 (`ssh-guard`)** | 集中管理最多 256 个公网 IPv4（全 TCP 端口）防直连规则；采用「并集防火墙先保后切 + 核心配置校验热加载」事务机制，失败不降级直连，附带可选 macOS 本机 PF 客户端。 | 可选安装 · [extras/ssh-guard/](extras/ssh-guard/) |
+| **3. 应用管控 · OAF（OpenClash 适配版）** | 基于 `destan19/OpenAppFilter` v7.0.2 深度适配 OpenClash/Mihomo：DIRECT 与 PROXY 共用每日活跃上网时长额度 + 时段控制，修复 VLAN/MAC 识别异常与 LuCI 滚动跳顶问题。 | 可选补丁编译 · [extras/oaf-openclash/](extras/oaf-openclash/) |
+| **4. 严格代理联动 (`strict-follow`)** | 面向独立严格代理 Wi-Fi / 隔离网段的自动订阅跟随与 Fail-Closed 守护，主网络切换 OpenClash 订阅或节点后自动同步并探活，附带脱敏只读状态页。 | 可选安装 · [extras/strict-follow/](extras/strict-follow/) |
+
+### 应用 1：L3 透明隧道与设备三态分流（动态交互演示）
+
+> 支持在 LuCI 面板中对任意局域网设备即时切换 **OpenClash / L3 隧道 / 纯直连**，按模式筛选与搜索，并自动固定静态 DHCP 租约。
+
+<div align="center">
+  <img src="docs/images/demo-l3-interactive.gif" alt="L3 透明隧道三态分流实时交互演示" width="960" />
+</div>
+
+| L3 透明隧道 · 浅色模式 | L3 透明隧道 · 深色模式 |
+| :---: | :---: |
+| ![L3透明隧道浅色](docs/images/l3-tunnel-light.png) | ![L3透明隧道深色](docs/images/l3-tunnel-dark.png) |
+
+**可选安装（仅在需要 L3 透明隧道时执行）：**
+
+```sh
+# 1. 安装基础依赖
+apk add wireguard-tools kmod-wireguard sing-box nftables dnsmasq-full flock
+
+# 2. 将本仓库 extras/l3-tunnel/ 复制到路由器并执行安装脚本
+sh /tmp/l3-tunnel/install.sh
+```
+
+随后按 [extras/l3-tunnel/README.md](extras/l3-tunnel/README.md) 填入您自己的 WireGuard 与 sing-box 配置即可自动在侧栏激活「L3 透明隧道」入口。
+
+---
+
+### 应用 2 & 3 & 4：受保护 SSH 目标 / 应用管控 OAF / 严格代理联动 / OpenClash 视觉融合
+
+| 受保护 SSH 目标 (`extras/ssh-guard/`) | 严格代理联动 (`extras/strict-follow/`) |
+| :---: | :---: |
+| ![受保护SSH目标](docs/images/app-ssh-guard.png) | ![严格代理联动](docs/images/app-strict-follow.png) |
+
+| 应用管控 · OAF (`extras/oaf-openclash/`) | 第三方插件无侵入融合（OpenClash 深色） |
+| :---: | :---: |
+| ![应用管控OAF](docs/images/app-oaf-dashboard.png) | ![OpenClash视觉融合](docs/images/app-openclash.png) |
+
+各应用的详细架构、依赖清单与独立安装步骤请分别查阅：
+- 受保护 SSH 目标：[extras/ssh-guard/README.md](extras/ssh-guard/README.md)
+- 应用管控 OAF（OpenClash 适配版）：[extras/oaf-openclash/README.md](extras/oaf-openclash/README.md)
+- 严格代理联动：[extras/strict-follow/README.md](extras/strict-follow/README.md)
+
+---
+
+## 主题安装指南
+
+已在 **GL.iNet GL-MT6000（OpenWrt 25.12.6 / APK）** 上长期实机验证。安装包架构为 `noarch`，仅依赖 `luci-base`。
+
+### 方式一：从源码使用 OpenWrt SDK 编译（推荐）
+
+使用与目标固件匹配的 OpenWrt SDK（以 OpenWrt 25.12 为例）：
+
+```sh
+git clone https://github.com/ywachao/openwrt_luci_ui.git luci-theme-qinglan
+theme_src="$(cd luci-theme-qinglan && pwd -P)"
+
+cd /path/to/openwrt-sdk
+./scripts/feeds update -a
+./scripts/feeds install -a
+ln -s "$theme_src" package/luci-theme-qinglan
+make menuconfig
+# 在 LuCI -> Themes 中将 luci-theme-qinglan 选为模块 (M) 并保存
+
+make package/luci-theme-qinglan/compile V=s
+find bin/packages -name 'luci-theme-qinglan-*.apk'
+```
+
+将生成的 `noarch` 安装包上传至路由器 `/tmp` 并安装：
+
+```sh
+apk add --allow-untrusted /tmp/luci-theme-qinglan-2.0.0-r1.apk
+```
+
+### 方式二：安装预编译 Release 包
+
+若已在 [GitHub Releases](https://github.com/ywachao/openwrt_luci_ui/releases) 发布对应版本的 `.apk` 与 `.sha256` 校验文件，可直接在路由器上核验安装：
 
 ```sh
 cd /tmp || exit 1
-pkg=luci-theme-qinglan-1.0.0-r16.apk
-base=https://github.com/ywachao/openwrt_luci_ui/releases/download/v1.0.0-r16
+ver=v2.0.0-r1
+pkg=luci-theme-qinglan-2.0.0-r1.apk
+base=https://github.com/ywachao/openwrt_luci_ui/releases/download/$ver
 wget -O "$pkg" "$base/$pkg" &&
   wget -O "$pkg.sha256" "$base/$pkg.sha256" &&
   sha256sum -c "$pkg.sha256" &&
   apk add --allow-untrusted "./$pkg"
 ```
 
-安装后，在 LuCI 的「系统 → 系统 → 语言和界面」选择 **Qinglan**，保存并应用。同一处也可以切回已安装的 Argon 或 Bootstrap。升级固件前可先切到 Bootstrap，升级后再安装匹配的青岚版本。
+### 启用与切换主题
 
-## 从源码构建
+1. 安装完成后，进入 LuCI **系统管理 → 系统设置 → 语言和界面**。
+2. 在「设计（Design）」下拉框中选择 **Qinglan**，点击 **保存并应用**。
+3. 同一位置可随时切回已安装的 `Argon` 或 `Bootstrap`；卸载正在使用中的青岚时，卸载脚本会自动回退至路由器中仍可用的主题，不会导致 LuCI 白屏。
+4. 如需 SQM 简体中文翻译，可额外从官方源安装 `luci-i18n-sqm-zh-cn`。
 
-使用与目标固件匹配的 OpenWrt SDK。以 OpenWrt 25.12.6 为例，先在青岚源码目录记录路径，再进入已解压的 SDK 根目录执行：
+---
 
-```sh
-theme_src="$(pwd -P)"
-cd /path/to/openwrt-sdk
-./scripts/feeds update -a
-./scripts/feeds install -a
-ln -s "$theme_src" package/luci-theme-qinglan
-make menuconfig
+## 仓库结构
+
+```text
+.
+├── Makefile                      # OpenWrt 主题打包定义（自动忽略 docs/ 与 extras/）
+├── ucode/template/themes/qinglan # LuCI ucode 模板（登录页、顶栏、侧栏外框）
+├── htdocs/luci-static/qinglan/   # 主题核心样式、页面重塑脚本、字体与 Lucide 图标
+├── htdocs/luci-static/resources/ # 原生小组件适配与 L3 透明隧道 LuCI 视图
+├── root/                         # 注册脚本、rpcd、条件菜单（L3 按需显示）与许可文件
+├── extras/                       # 4 套自研可选应用服务（独立按需安装，源码已脱敏）
+│   ├── l3-tunnel/                #   L3 透明隧道与设备三态分流后端
+│   ├── ssh-guard/                #   受保护 SSH 目标前后端与 macOS 客户端
+│   ├── oaf-openclash/            #   OpenAppFilter OpenClash 适配补丁集
+│   └── strict-follow/            #   严格代理联动服务与状态页
+├── docs/
+│   ├── UI-SPEC.md                # 青岚全局 UI 设计规范标准 v2.0
+│   └── images/                   # 全站脱敏截图与动态 GIF 演示
+└── tests/                        # 表单布局与控件对齐自动化检查脚本
 ```
 
-在 `LuCI → Themes` 将 `luci-theme-qinglan` 选为模块（M），保存后编译：
+---
 
-```sh
-make package/luci-theme-qinglan/compile V=s
-find bin/packages -name 'luci-theme-qinglan-*.apk'
-```
+## 浏览器兼容性
 
-产物架构为 `noarch`。将自己构建并核对校验值的 APK 复制到路由器。对于未签名的本地构建，可用 `apk add --allow-untrusted /tmp/<完整安装包文件名>` 安装。在「系统 → 系统 → 语言和界面」选用 Qinglan。安装会登记可选主题；卸载正在使用的青岚时，卸载脚本会选取仍安装且具有页面模板的主题。
+推荐使用最新版 **Google Chrome / Microsoft Edge / Safari / Firefox**，以获得完整的 CSS 变量、等宽数字对齐（`tabular-nums`）与深浅色平滑过渡体验。
 
-## 界面和插件
+---
 
-青岚读取当前账号的 LuCI 权限菜单，生成可搜索的侧栏并在当前浏览器标签页记住菜单位置。路由状态按协议族展示默认出口、路由、邻居和规则，防火墙状态可按链查看规则。带宽页显示对应网卡，进程与日志支持页内查找，状态概览中的「完整详情与操作」保留 LuCI 原有控件。
+## 致谢与开源许可
 
-表单统一输入、选择、开关、按钮、焦点与校验反馈。原生节点处理键盘操作与值提交。登录、权限校验、配置保存和接口调用由 LuCI 与对应插件负责。「应用与服务」按安装情况收录 OpenClash、OAF 等入口，插件的独立控制面板由插件提供。需要 SQM 简体中文界面时，可从对应固件的软件源安装可选的 `luci-i18n-sqm-zh-cn`。
-
-## 源码和预览测试
-
-- [页面模板](ucode/template/themes/qinglan/) 提供登录页和后台外框。
-- [主题资源](htdocs/luci-static/qinglan/) 包含导航、页面布局、公共控件、字体和图标。
-- [LuCI 模块](htdocs/luci-static/resources/) 提供原生小组件的主题适配。
-
-离线预览是独立的可选测试资产，构建及安装主题只需要本目录。拥有完整的配套预览目录（含 `index.html`、`packages.html` 和附属资源）后，在已能加载 Playwright 且有 Chromium 的环境中运行表单布局测试：
-
-```sh
-QINGLAN_PREVIEW_DIR=/path/to/preview node tests/control-groups.cjs
-```
-
-如需使用已有 Chromium 可执行文件，可通过 `QINGLAN_CHROMIUM` 指定其路径。
-
-## 来源和许可
-
-源码、第三方组件及素材的许可见[仓库许可证索引](LICENSE.md)。Argon 衍生组件、字体与图标的来源见 [NOTICE](root/usr/share/licenses/luci-theme-qinglan/NOTICE)。
-
-- [Apache 2.0](root/usr/share/licenses/luci-theme-qinglan/Apache-2.0.txt) 和 [GPL 2.0](root/usr/share/licenses/luci-theme-qinglan/GPL-2.0.txt) 对应各自标注的组件。
-- Lucide 图标及其 Feather 来源的 ISC、MIT 许可见 [图标许可](htdocs/luci-static/qinglan/LUCIDE-LICENSE.txt)。
-- 字体随包分发，许可见 [Geist](root/usr/share/licenses/luci-theme-qinglan/OFL-Geist.txt) 与 [IBM Plex Mono](root/usr/share/licenses/luci-theme-qinglan/OFL-IBM-Plex-Mono.txt) 的 SIL Open Font License。
+- 青岚主题衍生自优秀的 [jerrykuku/luci-theme-argon](https://github.com/jerrykuku/luci-theme-argon)（v3.1.4），特此致谢原作者及开源社区。
+- 源码、第三方组件、字体与图标的完整许可索引见 [LICENSE.md](LICENSE.md) 与 [NOTICE](root/usr/share/licenses/luci-theme-qinglan/NOTICE)：
+  - 主题核心与衍生组件分别遵循 [Apache 2.0](root/usr/share/licenses/luci-theme-qinglan/Apache-2.0.txt) 与 [GPL 2.0](root/usr/share/licenses/luci-theme-qinglan/GPL-2.0.txt)。
+  - 图标源自 [Lucide](https://lucide.dev/) / Feather（ISC / MIT，见 [LUCIDE-LICENSE.txt](htdocs/luci-static/qinglan/LUCIDE-LICENSE.txt)）。
+  - 内嵌字体遵循 SIL Open Font License 1.1：[Geist](root/usr/share/licenses/luci-theme-qinglan/OFL-Geist.txt) 与 [IBM Plex Mono](root/usr/share/licenses/luci-theme-qinglan/OFL-IBM-Plex-Mono.txt)。
+  - `extras/oaf-openclash/` 补丁基于 [destan19/OpenAppFilter](https://github.com/destan19/OpenAppFilter)（GPL-2.0）。

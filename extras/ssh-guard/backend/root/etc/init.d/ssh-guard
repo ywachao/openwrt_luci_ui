@@ -1,0 +1,10 @@
+#!/bin/sh /etc/rc.common
+# SPDX-License-Identifier: MIT
+# Persistent direct-guard union rules already protect interrupted changes.
+# Restore the last applied proxy files before normal services start.
+START=89
+STOP=10
+
+start() {
+    /usr/sbin/ssh-guard recover >/dev/null 2>&1
+}

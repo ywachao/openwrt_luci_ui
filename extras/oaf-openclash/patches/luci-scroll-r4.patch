@@ -1,0 +1,155 @@
+--- a/luci-app-oaf/Makefile
++++ b/luci-app-oaf/Makefile
+@@ -6,7 +6,7 @@
+ 
+ PKG_NAME:=luci-app-oaf
+ PKG_VERSION:=7.0
+-PKG_RELEASE:=3
++PKG_RELEASE:=4
+ 
+ include $(TOPDIR)/feeds/luci/luci.mk
+ 
+--- a/luci-app-oaf/luasrc/view/oaf/user_status.htm
++++ b/luci-app-oaf/luasrc/view/oaf/user_status.htm
+@@ -18,6 +18,8 @@
+ 		let page_size = 15;
+ 		let total_num = 0;
+ 		let total_page = 1;
++		let userRequestId = 0;
++		let renderedUserRequestId = 0;
+ 		let app_class_name_map = {};
+ 		let app_class_map_loaded = false;
+ 		let user_session_enable = false;
+@@ -157,24 +159,19 @@
+ 		}
+ 
+ 		function getAllUsersData(page) {
++			const requestId = ++userRequestId;
+ 			new XHR().get("<%=url('admin/services/oaf/api/get_all_users')%>", {flag: 3, page: page, page_size: page_size},
+ 				function (x, data) {
+-					var scrollContainer = document.querySelector('.user-status-content');
+-					var scrollTop = scrollContainer ? scrollContainer.scrollTop : 0;
+-					var scrollLeft = scrollContainer ? scrollContainer.scrollLeft : 0;
+-					var pageScrollX = window.scrollX;
+-					var pageScrollY = window.scrollY;
++					if (page !== cur_page || requestId < renderedUserRequestId ||
++					    !data || !data.data || !Array.isArray(data.data.list))
++						return;
++					renderedUserRequestId = requestId;
+ 					user_list_data = data.data;
+ 					total_num = data.data.total_num || 0;
+ 					total_page = data.data.total_page || 1;
+ 					cur_page = data.data.page || 1;
+ 					render_user_list(user_list_data);
+ 					render_pagination();
+-					if (scrollContainer) {
+-						scrollContainer.scrollTop = scrollTop;
+-						scrollContainer.scrollLeft = scrollLeft;
+-					}
+-					window.scrollTo(pageScrollX, pageScrollY);
+ 				}
+ 			);
+ 		}
+@@ -189,7 +186,6 @@
+ 			loadSystemBaseInfo(function() {
+ 				getAllUsersData(cur_page);
+ 				setInterval(function() {
+-					console.log("get user data");
+ 					getAllUsersData(cur_page);
+ 				}, 3000);
+ 			});
+@@ -619,12 +615,13 @@
+ 			}
+ 
+ 		function render_user_list(data) {
+-			const $tb = $('#user_status_table');
++			const tableBody = document.getElementById('user_status_rows');
+ 			const $cards = $('#user_status_cards');
+ 			const user_list = data.list;
+-			if (user_list && $tb.length && $cards.length) {
+-				$tb.find('tr:gt(0)').remove();
+-				$cards.empty();
++			if (user_list && tableBody && $cards.length) {
++				// Keep both live views at their current height while building the next page.
++				const rows = document.createDocumentFragment();
++				const cardRows = document.createDocumentFragment();
+ 				var cardLayout = get_card_row_layout($cards);
+ 				var cardIndex = 0;
+ 				var $cardRow = null;
+@@ -723,7 +720,7 @@
+ 							<button type="button" class="${blacklistClass}" onclick="toggleBlacklist('${user_list[i].mac}', ${inBlacklist ? 1 : 0})">${blacklistText}</button>
+ 						</td>
+ 					`);
+-					$tb.append($tr);
++					rows.appendChild($tr[0]);
+ 
+ 					var onlineBadge = '<span class="user-card-status offline"><%:Offline%></span>';
+ 					if (user_list[i].online == 1) {
+@@ -775,7 +772,7 @@
+ 					`);
+ 					if (cardIndex % cardLayout.columns === 0) {
+ 						$cardRow = $('<div class="user-card-row"></div>').css('max-width', cardLayout.rowWidth + 'px');
+-						$cards.append($cardRow);
++						cardRows.appendChild($cardRow[0]);
+ 					}
+ 					$cardRow.append($card);
+ 					cardIndex++;
+@@ -786,20 +783,24 @@
+ 						displayApplist.forEach(function(app) { $cardAppsEl.append(buildAppIconEl(app, app.current)); });
+ 					}
+ 				}
+-				apply_view_mode();
++				tableBody.replaceChildren(rows);
++				$cards[0].replaceChildren(cardRows);
+ 			}
+ 		}
+ 
+ 		function render_pagination() {
+ 			const $paginationDiv = $('#pagination');
+ 			if ($paginationDiv.length === 0) return;
++			const pageState = [cur_page, total_page, total_num, page_size].join('/');
++			if ($paginationDiv[0].dataset.pageState === pageState) return;
++			$paginationDiv[0].dataset.pageState = pageState;
+ 			
+ 			if (total_page <= 1) {
+ 				$paginationDiv.html('');
+ 				return;
+ 			}
+ 			
+-			let html = '<div style="display: flex; justify-content: center; align-items: center; margin: 20px 0; gap: 5px;">';
++			let html = '<div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; margin: 20px 0; gap: 5px;">';
+ 			
+ 			if (cur_page > 1) {
+ 				html += '<button type="button" class="cbi-button" onclick="goToPage(' + (cur_page - 1) + ')" style="min-width: 60px;"><%:Prev Page%></button>';
+@@ -1176,7 +1177,7 @@
+ 
+ //]]></script>
+ 
+-<div class="user-status-content" style="max-height: 1000px; overflow-y: auto; overflow-x: auto; padding-right: 20px;">
++<div class="user-status-content">
+ 
+ 	<div class="cbi-section cbi-tblsection">
+ 
+@@ -1192,6 +1193,7 @@
+ 		<div id="user_table_wrapper" class="user-table-wrapper">
+ 
+ 		<table class="table cbi-section-table" id="user_status_table">
++			<thead>
+ 			<tr class="tr">
+ 				<th class="th user-col-device">
+ 					<%:Device%>
+@@ -1233,11 +1235,14 @@
+ 						<%:Actions%>
+ 				</th>
+ 			</tr>
++			</thead>
++			<tbody id="user_status_rows">
+ 				<tr class="tr">
+ 					<td class="td" id="user_status_loading_cell" colspan="11"><em><br />
+ 							<%:Collecting data...%>
+ 						</em></td>
+ 				</tr>
++			</tbody>
+ 		</table>
+ 
+ 		</div>

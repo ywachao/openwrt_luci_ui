@@ -1,0 +1,1031 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Qinglan V3 Architectural Modal System (#modal_overlay > .modal)
+   Edge-to-edge single-surface modal sheet:
+   - Zero nested card boxes or floating vertical tab sidebars
+   - Guaranteed unclipped vertical scrolling (overflow-y: auto on body, never overflow: hidden on sections)
+   - Sticky horizontal underline tabs for primary modal sections, compact pills for nested sub-tabs
+   - Compact 2-row hardware telemetry strip for _ifacestat_modal / _wifistat_modal
+   - Crisp single-axis 188px-label + left-aligned control form rows
+   - Clean 3-zone shell: Fixed Header (+ × close) / Scrollable Body / Fixed Footer */
+
+/* ============================================================================
+   1. BACKDROP & LOCKED 3-ZONE MODAL SHELL
+   ============================================================================ */
+
+body.ql-theme #modal_overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 950 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: clamp(16px, 3vw, 36px) !important;
+  background: light-dark(rgb(14 28 24 / 44%), rgb(3 9 7 / 72%)) !important;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  overflow: hidden !important;
+}
+
+body.ql-theme #modal_overlay > .modal {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  width: min(94vw, 760px) !important;
+  max-width: min(94vw, 900px) !important;
+  max-height: min(88dvh, 840px) !important;
+  min-height: 0 !important;
+  margin: auto !important;
+  padding: 0 !important;
+  border: 1px solid light-dark(#cfd7d1, #32433b) !important;
+  border-radius: 16px !important;
+  background: var(--ql-paper) !important;
+  color: var(--ql-ink) !important;
+  box-shadow:
+    0 24px 64px light-dark(rgb(12 30 24 / 22%), rgb(0 0 0 / 56%)),
+    0 4px 16px light-dark(rgb(12 30 24 / 10%), rgb(0 0 0 / 28%)) !important;
+  overflow: hidden !important;
+}
+
+/* Complex CBI editors, tabbed forms & scan tables get a generous 840px canvas */
+body.ql-theme #modal_overlay > .modal:has(.cbi-map, .cbi-tabmenu, table.table, .table) {
+  width: min(94vw, 840px) !important;
+}
+
+/* Lock consistent height for ALL multi-tab modals so switching tabs NEVER jumps or shrinks the dialog! */
+body.ql-theme #modal_overlay > .modal:has(.cbi-tabmenu, .qwifi-sections) {
+  height: min(82dvh, 720px) !important;
+}
+
+/* Wireless dual-section modal gets a spacious 880px × 760px locked canvas */
+body.ql-theme #modal_overlay > .modal.qwifi-editor {
+  width: min(94vw, 880px) !important;
+  height: min(84dvh, 760px) !important;
+}
+
+/* Compact dialogs (confirmations, alerts, file upload, simple inputs) stay focused at 520px */
+body.ql-theme #modal_overlay > .modal:not(:has(.cbi-map, .cbi-tabmenu, table.table, .table, pre, .qlm-wide)) {
+  width: min(92vw, 520px) !important;
+}
+
+/* Hidden stacked maps & sub-views inside LuCI modals stay strictly hidden */
+body.ql-theme #modal_overlay > .modal > :is(.hidden, [hidden], [style*="display:none"], [style*="display: none"]),
+body.ql-theme #modal_overlay > .modal > .qwifi-sections:has(+ .cbi-map:is(.hidden, [hidden], [style*="display:none"], [style*="display: none"])) {
+  display: none !important;
+}
+
+/* ============================================================================
+   2. ZONE 1: FIXED MODAL HEADER (h4:first-child + × close button)
+   ============================================================================ */
+
+body.ql-theme #modal_overlay > .modal > h4:first-child {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 16px 24px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--ql-rule) !important;
+  background: var(--ql-paper) !important;
+  color: var(--ql-ink) !important;
+  font: 660 16.5px/1.35 var(--ql-sans) !important;
+  letter-spacing: -.018em !important;
+  min-height: 56px;
+}
+
+body.ql-theme #modal_overlay > .modal > h4:first-child > .qlm-title-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+body.ql-theme #modal_overlay > .modal > h4:first-child > span:not(.qlm-title-text) {
+  color: var(--ql-muted);
+  font-weight: 560;
+  white-space: nowrap;
+}
+
+body.ql-theme #modal_overlay > .modal > h4:first-child > .qlm-close-btn {
+  order: 99;
+  flex: 0 0 auto;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  margin: -4px -6px -4px auto !important;
+  padding: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--ql-muted) !important;
+  font: 400 20px/1 var(--ql-sans) !important;
+  cursor: pointer;
+  transition: background-color .14s ease, color .14s ease, border-color .14s ease;
+}
+
+body.ql-theme #modal_overlay > .modal > h4:first-child > .qlm-close-btn:hover {
+  background: var(--ql-soft) !important;
+  border-color: var(--ql-line) !important;
+  color: var(--ql-ink) !important;
+}
+
+body.ql-theme #modal_overlay > .modal > h4:first-child > .qlm-close-btn:focus-visible {
+  outline: 2px solid var(--ql-focus) !important;
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   3. ZONE 2: SCROLLABLE MODAL BODY (UNCLIPPED, EDGE-TO-EDGE SINGLE SURFACE)
+   ============================================================================ */
+
+/* Primary scrollable containers (CBI map or custom .qlm-body) — ALWAYS respect LuCI inline display:none / .hidden! */
+body.ql-theme #modal_overlay > .modal > .cbi-map:not(.hidden, [hidden], [style*="display:none"], [style*="display: none"]),
+body.ql-theme #modal_overlay > .modal > .qlm-body:not(.hidden, [hidden], [style*="display:none"], [style*="display: none"]) {
+  display: block !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: var(--ql-paper) !important;
+  scrollbar-width: thin;
+  scrollbar-color: light-dark(#c5cfc8, #3d5047) transparent;
+}
+
+/* Lightweight / custom .qlm-body padding when not containing tabbed CBI sections */
+body.ql-theme #modal_overlay > .modal > .qlm-body:not(:has(> .cbi-section)) {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  padding: 20px 24px !important;
+}
+
+/* Direct lightweight children (p, div, ul, pre, table) in simple modals */
+body.ql-theme #modal_overlay > .modal > :is(p, div:not(.cbi-map, .qlm-body, .right, .button-row, .cbi-page-actions, .qwifi-sections, .alert-message), pre, ul, table) {
+  margin: 0 !important;
+  padding-inline: 24px;
+}
+
+body.ql-theme #modal_overlay > .modal > :is(p, div:not(.cbi-map, .qlm-body, .right, .button-row, .cbi-page-actions, .qwifi-sections, .alert-message), pre, ul, table) {
+  flex: 0 1 auto;
+}
+
+/* If a modal has a direct scrollable table or pre/div without .cbi-map */
+body.ql-theme #modal_overlay > .modal:not(:has(> .cbi-map, > .qlm-body)) > :is(div:not(.right, .button-row, .cbi-page-actions, .alert-message), table.table, .table) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+body.ql-theme #modal_overlay > .modal > h4:first-child + :is(p, div:not(.cbi-map, .qlm-body, .right, .button-row, .cbi-page-actions, .qwifi-sections, .alert-message), pre, ul) {
+  padding-top: 20px !important;
+}
+
+body.ql-theme #modal_overlay > .modal > :is(p, div:not(.cbi-map, .qlm-body, .right, .button-row, .cbi-page-actions, .qwifi-sections, .alert-message), pre, ul) + :is(p, div:not(.cbi-map, .qlm-body, .right, .button-row, .cbi-page-actions, .qwifi-sections), pre, ul) {
+  padding-top: 12px !important;
+}
+
+body.ql-theme #modal_overlay > .modal > :is(p, div:not(.cbi-map, .qlm-body, .right, .button-row, .cbi-page-actions, .qwifi-sections, .alert-message), pre, ul):has(+ :is(.right, .button-row, .cbi-page-actions, .qlm-foot)) {
+  padding-bottom: 20px !important;
+}
+
+body.ql-theme #modal_overlay > .modal > .alert-message {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 20px 24px !important;
+  padding: 14px 16px !important;
+  border-radius: 10px !important;
+}
+
+body.ql-theme #modal_overlay > .modal > .qwifi-sections {
+  flex: 0 0 auto !important;
+}
+
+/* Map / section / tab descriptions inside modal always span full width */
+body.ql-theme #modal_overlay > .modal .cbi-map-descr,
+body.ql-theme #modal_overlay > .modal .cbi-section-descr,
+body.ql-theme #modal_overlay > .modal .cbi-tab-descr {
+  display: block !important;
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 13px 24px !important;
+  border-bottom: 1px solid var(--ql-rule) !important;
+  background: light-dark(#f8faf8, #151e1b) !important;
+  color: var(--ql-muted) !important;
+  font: 460 12.5px/1.6 var(--ql-sans) !important;
+  white-space: normal !important;
+}
+
+/* ZERO NESTED CARD BOXES & ZERO OVERFLOW CLIPPING INSIDE MODAL SECTIONS! */
+body.ql-theme #modal_overlay > .modal .cbi-section,
+body.ql-theme #modal_overlay > .modal .cbi-section-node,
+body.ql-theme #modal_overlay > .modal .qf-tab-body {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+/* Sub-section headings inside multi-section modals (e.g., Wireless Device / Interface, DHCP Server) */
+body.ql-theme #modal_overlay > .modal .cbi-section > h3 {
+  margin: 0 !important;
+  padding: 14px 24px 10px !important;
+  border: 0 !important;
+  border-top: 1px solid var(--ql-rule) !important;
+  background: light-dark(#f8faf8, #151e1b) !important;
+  color: var(--ql-ink) !important;
+  font: 650 13.5px/1.35 var(--ql-sans) !important;
+  letter-spacing: -.01em;
+}
+
+body.ql-theme #modal_overlay > .modal > .cbi-map > .cbi-section:first-child > h3:first-child {
+  border-top: 0 !important;
+}
+
+/* ============================================================================
+   4. STICKY INTEGRATED HORIZONTAL UNDERLINE TABS (NO FLOATING SIDEBAR!)
+   ============================================================================ */
+
+/* Top-level modal tabs: flush sticky horizontal underline bar aligned strictly to 24px left grid */
+body.ql-theme #modal_overlay > .modal > .cbi-map > .cbi-section > ul.cbi-tabmenu,
+body.ql-theme #modal_overlay > .modal > .cbi-map > ul.cbi-tabmenu,
+body.ql-theme #modal_overlay > .modal > .qlm-body > .cbi-tabmenu {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 6 !important;
+  display: flex !important;
+  flex-flow: row nowrap !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 22px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 24px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--ql-rule) !important;
+  border-radius: 0 !important;
+  background: light-dark(#fafbf9, #151e1b) !important;
+  box-shadow: none !important;
+  list-style: none !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none;
+}
+
+/* Respect LuCI's inline display:none on inapplicable/empty tabs! */
+body.ql-theme #modal_overlay > .modal ul.cbi-tabmenu > li:is([hidden], .hidden, [style*="display:none"], [style*="display: none"]) {
+  display: none !important;
+}
+
+body.ql-theme #modal_overlay > .modal > .cbi-map > .cbi-section > ul.cbi-tabmenu > li:not([hidden], .hidden, [style*="display:none"], [style*="display: none"]),
+body.ql-theme #modal_overlay > .modal > .cbi-map > ul.cbi-tabmenu > li:not([hidden], .hidden, [style*="display:none"], [style*="display: none"]),
+body.ql-theme #modal_overlay > .modal > .qlm-body > .cbi-tabmenu > li:not([hidden], .hidden, [style*="display:none"], [style*="display: none"]) {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: stretch !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body.ql-theme #modal_overlay > .modal > .cbi-map > .cbi-section > ul.cbi-tabmenu > li > a,
+body.ql-theme #modal_overlay > .modal > .cbi-map > ul.cbi-tabmenu > li > a,
+body.ql-theme #modal_overlay > .modal > .qlm-body > .cbi-tabmenu > li > a {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  margin: 0 !important;
+  padding: 0 2px !important;
+  border: 0 !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--ql-muted) !important;
+  font: 540 13.5px/1 var(--ql-sans) !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  transition: color .14s ease, border-color .14s ease;
+}
+
+body.ql-theme #modal_overlay > .modal > .cbi-map > .cbi-section > ul.cbi-tabmenu > li > a:hover,
+body.ql-theme #modal_overlay > .modal > .cbi-map > ul.cbi-tabmenu > li > a:hover,
+body.ql-theme #modal_overlay > .modal > .qlm-body > .cbi-tabmenu > li > a:hover {
+  color: var(--ql-ink) !important;
+  background: transparent !important;
+}
+
+body.ql-theme #modal_overlay > .modal > .cbi-map > .cbi-section > ul.cbi-tabmenu > li:is(.cbi-tab, .active) > a,
+body.ql-theme #modal_overlay > .modal > .cbi-map > ul.cbi-tabmenu > li:is(.cbi-tab, .active) > a,
+body.ql-theme #modal_overlay > .modal > .qlm-body > .cbi-tabmenu > li:is(.cbi-tab, .active) > a {
+  border-bottom-color: var(--ql-accent) !important;
+  background: transparent !important;
+  color: var(--ql-accent) !important;
+  font-weight: 650 !important;
+  box-shadow: none !important;
+}
+
+/* Nested secondary sub-tabs (e.g. DHCP Server -> General / IPv4 / IPv6, Wireless Device/Interface sub-tabs):
+   Strictly aligned to the 24px left grid line with symmetric 16px top & bottom breathing room */
+body.ql-theme #modal_overlay > .modal .cbi-section-node ul.cbi-tabmenu,
+body.ql-theme #modal_overlay > .modal .qwifi-tabs > ul.cbi-tabmenu {
+  position: static !important;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 4px !important;
+  width: fit-content !important;
+  max-width: calc(100% - 48px) !important;
+  margin: 16px 24px !important;
+  padding: 3px !important;
+  border: 1px solid var(--ql-line) !important;
+  border-radius: 9px !important;
+  background: var(--ql-soft) !important;
+  list-style: none !important;
+}
+
+/* Crisp top hairline separating secondary sub-tab bar from the first setting row below it */
+body.ql-theme #modal_overlay > .modal .cbi-section-node ul.cbi-tabmenu + .cbi-section-node,
+body.ql-theme #modal_overlay > .modal .qwifi-tabs > ul.cbi-tabmenu + .qf-tab-body {
+  border-top: 1px solid var(--ql-rule) !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-section-node ul.cbi-tabmenu > li:not([hidden], .hidden, [style*="display:none"], [style*="display: none"]),
+body.ql-theme #modal_overlay > .modal .qwifi-tabs > ul.cbi-tabmenu > li:not([hidden], .hidden, [style*="display:none"], [style*="display: none"]) {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-section-node ul.cbi-tabmenu > li > a,
+body.ql-theme #modal_overlay > .modal .qwifi-tabs > ul.cbi-tabmenu > li > a {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 30px !important;
+  width: auto !important;
+  padding: 0 12px !important;
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  color: var(--ql-muted) !important;
+  font: 540 12.5px/1 var(--ql-sans) !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-section-node ul.cbi-tabmenu > li:is(.cbi-tab, .active) > a,
+body.ql-theme #modal_overlay > .modal .qwifi-tabs > ul.cbi-tabmenu > li:is(.cbi-tab, .active) > a {
+  border-color: var(--ql-line) !important;
+  background: var(--ql-paper) !important;
+  color: var(--ql-ink) !important;
+  font-weight: 630 !important;
+}
+
+/* Hide inactive LuCI tab panes cleanly */
+body.ql-theme #modal_overlay > .modal [data-tab][data-tab-active="false"] {
+  display: none !important;
+}
+
+/* ============================================================================
+   5. COMPACT 2-ROW TELEMETRY BANNER (_ifacestat_modal & _wifistat_modal)
+      Compresses LuCI's 350px tall status wall into a sleek 2-row hardware strip
+   ============================================================================ */
+
+body.ql-theme #modal_overlay > .modal .cbi-value:is([data-name="_ifacestat_modal"], [data-name="_wifistat_modal"]):not(.hidden, [hidden]) {
+  display: block !important;
+  padding: 16px 24px 12px !important;
+  border-bottom: 1px solid var(--ql-rule) !important;
+  background: transparent !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value:is([data-name="_ifacestat_modal"], [data-name="_wifistat_modal"]) > .cbi-value-title {
+  display: none !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value:is([data-name="_ifacestat_modal"], [data-name="_wifistat_modal"]) > .cbi-value-field {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value[data-name="_ifacestat_modal"] .ifacebadge.large {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 14px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 13px 16px !important;
+  border: 1px solid var(--ql-line) !important;
+  border-radius: 12px !important;
+  background: light-dark(#f5f8f6, #141e1b) !important;
+  box-shadow: none !important;
+  text-align: start !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value[data-name="_ifacestat_modal"] .ifacebadge.large > img,
+body.ql-theme #modal_overlay > .modal .cbi-value[data-name="_ifacestat_modal"] .ifacebadge.large > small {
+  flex: 0 0 auto !important;
+  margin: 2px 0 0 !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value[data-name="_ifacestat_modal"] .ifacebadge.large > span {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 12px 24px !important;
+  text-align: start !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value[data-name="_ifacestat_modal"] .ifacebadge.large br {
+  display: none !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value[data-name="_ifacestat_modal"] .ifacebadge.large span.nowrap {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+  flex: 0 1 auto !important;
+  min-width: 118px !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+  color: var(--ql-ink) !important;
+  font: 560 12.5px/1.35 var(--ql-mono) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value[data-name="_ifacestat_modal"] .ifacebadge.large span.nowrap > strong {
+  color: var(--ql-muted) !important;
+  font: 520 11px/1.25 var(--ql-sans) !important;
+  letter-spacing: .01em;
+}
+
+/* ============================================================================
+   6. SINGLE-AXIS LEFT-ALIGNED SETTING FORM ROWS (188px LABEL | LEFT CONTROL)
+   ============================================================================ */
+
+body.ql-theme #modal_overlay > .modal .cbi-section-node > [data-tab-active="true"],
+body.ql-theme #modal_overlay > .modal .cbi-section-node:not(.cbi-section-node-tabbed),
+body.ql-theme #modal_overlay > .modal .qlm-rows {
+  display: block !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value:not(.hidden, .cbi-value-hidden, [hidden], .cbi-value-inactive, [style*="display:none"], [style*="display: none"], [data-name="_ifacestat_modal"], [data-name="_wifistat_modal"]),
+body.ql-theme #modal_overlay > .modal .qlm-row {
+  display: grid !important;
+  grid-template-columns: 188px minmax(0, 1fr) !important;
+  align-items: start !important;
+  gap: 4px 24px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 13px 24px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--ql-rule) !important;
+  background: transparent !important;
+  overflow: visible !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value:is(.hidden, .cbi-value-hidden, [hidden], .cbi-value-inactive, [style*="display:none"], [style*="display: none"]),
+body.ql-theme #modal_overlay > .modal .cbi-section:is(.hidden, [hidden], [style*="display:none"], [style*="display: none"]) {
+  display: none !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value:last-child,
+body.ql-theme #modal_overlay > .modal .qlm-row:last-child {
+  border-bottom: 0 !important;
+}
+
+/* Vertically center label nicely with switches & single-line controls */
+body.ql-theme #modal_overlay > .modal .cbi-value:has(> .cbi-value-field .cbi-checkbox):not(:has(.cbi-value-description)),
+body.ql-theme #modal_overlay > .modal .qlm-row.is-switch {
+  align-items: center !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value > .cbi-value-title,
+body.ql-theme #modal_overlay > .modal .qlm-row-title {
+  grid-column: 1 !important;
+  float: none !important;
+  width: auto !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 8px 0 0 !important;
+  text-align: start !important;
+  color: var(--ql-ink) !important;
+  font: 560 13.5px/1.4 var(--ql-sans) !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value:has(> .cbi-value-field .cbi-checkbox) > .cbi-value-title,
+body.ql-theme #modal_overlay > .modal .qlm-row.is-switch > .qlm-row-title {
+  padding-top: 2px !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value > .cbi-value-field,
+body.ql-theme #modal_overlay > .modal .qlm-row-ctrl {
+  grid-column: 2 !important;
+  float: none !important;
+  width: 100% !important;
+  max-width: 520px !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 5px !important;
+  text-align: start !important;
+}
+
+/* Prevent narrow checkbox wrappers from crushing .cbi-value-description into 1-char vertical text */
+body.ql-theme #modal_overlay > .modal .cbi-value > .cbi-value-field > div {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value > .cbi-value-field > .cbi-checkbox {
+  width: auto !important;
+}
+
+/* Nested sub-sections inside a tab (CBI.SectionValue: DHCP Server, Wireless Device/Interface)
+   MUST be 100% transparent, zero-padding pass-through wrappers (NEVER double-indent or wrap in a box!).
+   Pure description-only .cbi-value rows (without .cbi-value-field AND without .cbi-section) get a clean full-width info strip. */
+body.ql-theme #modal_overlay > .modal .cbi-value:has(.cbi-section) {
+  display: block !important;
+  grid-template-columns: none !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value:has(.cbi-section) > .cbi-value-title {
+  display: none !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value:has(.cbi-section) > .cbi-value-field {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value:not(:has(> .cbi-value-field)):not(:has(.cbi-section)) {
+  display: block !important;
+  grid-template-columns: none !important;
+  width: 100% !important;
+  max-width: none !important;
+  padding: 14px 24px !important;
+  border-bottom: 1px solid var(--ql-rule) !important;
+  background: light-dark(#f8faf8, #151e1b) !important;
+  color: var(--ql-muted) !important;
+  font: 450 12.5px/1.6 var(--ql-sans) !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value:not(:has(> .cbi-value-field)):not(:has(.cbi-section)) > * {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+}
+
+/* Description sits crisply under its control on the exact same vertical axis */
+body.ql-theme #modal_overlay > .modal .cbi-value-description,
+body.ql-theme #modal_overlay > .modal .qlm-row-desc {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 4px 0 0 !important;
+  padding: 0 !important;
+  color: var(--ql-muted) !important;
+  font: 440 12px/1.55 var(--ql-sans) !important;
+  text-align: start !important;
+  max-width: 58ch;
+  white-space: normal !important;
+  word-break: normal !important;
+}
+
+/* Uniform crisp controls inside modals */
+body.ql-theme #modal_overlay > .modal .cbi-value-field > :is(input[type="text"], input[type="password"], input[type="number"], select, .cbi-dropdown),
+body.ql-theme #modal_overlay > .modal .cbi-value-field > div > :is(input[type="text"], input[type="password"], input[type="number"], select, .cbi-dropdown),
+body.ql-theme #modal_overlay > .modal .qlm-row-ctrl > :is(input[type="text"], input[type="password"], input[type="number"], select, .cbi-dropdown) {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 38px !important;
+  height: 38px;
+  border: 1px solid light-dark(#c5cfc8, #3a4c44) !important;
+  border-radius: 8px !important;
+  background: light-dark(#ffffff, #141d1a) !important;
+  color: var(--ql-ink) !important;
+  font: 460 13.5px/1.4 var(--ql-sans) !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value-field > div:has(> input, > select, > .cbi-dropdown, > .cbi-dynlist) {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Password reveal wrapper (input + eye button) stays cleanly on one horizontal row */
+body.ql-theme #modal_overlay > .modal .cbi-value-field .control-group {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value-field .control-group > input {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value-field .control-group > .btn,
+body.ql-theme #modal_overlay > .modal .cbi-value-field .control-group > .cbi-button {
+  flex: 0 0 auto !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value-field textarea {
+  width: 100% !important;
+  min-height: 96px;
+  padding: 10px 12px !important;
+  border: 1px solid light-dark(#c5cfc8, #3a4c44) !important;
+  border-radius: 8px !important;
+  background: light-dark(#ffffff, #141d1a) !important;
+  color: var(--ql-ink) !important;
+  font: 460 13px/1.55 var(--ql-mono) !important;
+}
+
+/* Keep LuCI .cbi-dropdown popup menus crisp & legible on dark/light surfaces */
+body.ql-theme #modal_overlay > .modal .cbi-dropdown[open] > ul.dropdown {
+  z-index: 30 !important;
+  border: 1px solid var(--ql-line) !important;
+  border-radius: 10px !important;
+  background: var(--ql-paper) !important;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 28%) !important;
+}
+
+/* ============================================================================
+   7. TABLES, BRIDGE VLAN GRIDS, ALERTS, CHECKSUMS, UPLOAD & LOGS INSIDE MODALS
+   ============================================================================ */
+
+/* Allow wide modal tables (e.g. Bridge VLAN Filtering, Wireless Scan) to scroll horizontally without EVER clipping! */
+body.ql-theme #modal_overlay > .modal .cbi-tblsection,
+body.ql-theme #modal_overlay > .modal .cbi-section:has(> table.table, > .table) {
+  overflow-x: auto !important;
+  max-width: 100% !important;
+  scrollbar-width: thin;
+}
+
+body.ql-theme #modal_overlay > .modal table.table,
+body.ql-theme #modal_overlay > .modal .table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+body.ql-theme #modal_overlay > .modal :is(table.table, .table) :is(th, .th) {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 10px 10px !important;
+  border-bottom: 1px solid var(--ql-line) !important;
+  background: light-dark(#f8faf8, #151e1b) !important;
+  color: var(--ql-muted) !important;
+  font: 600 12px/1.3 var(--ql-sans) !important;
+  text-align: start !important;
+  white-space: nowrap;
+}
+
+body.ql-theme #modal_overlay > .modal :is(table.table, .table) :is(th, .th):first-child,
+body.ql-theme #modal_overlay > .modal :is(table.table, .table) :is(td, .td):first-child {
+  padding-inline-start: 24px !important;
+}
+
+body.ql-theme #modal_overlay > .modal :is(table.table, .table) :is(th, .th):last-child,
+body.ql-theme #modal_overlay > .modal :is(table.table, .table) :is(td, .td):last-child {
+  padding-inline-end: 24px !important;
+}
+
+body.ql-theme #modal_overlay > .modal :is(table.table, .table) :is(td, .td) {
+  padding: 10px 10px !important;
+  border-bottom: 1px solid var(--ql-rule) !important;
+  color: var(--ql-ink) !important;
+  font: 470 13px/1.45 var(--ql-sans) !important;
+  vertical-align: middle !important;
+}
+
+/* Compact port badges inside Bridge VLAN Filtering & Device tables so lan1-lan5 fit cleanly without truncation */
+body.ql-theme #modal_overlay > .modal :is(table.table, .table) .ifacebadge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 4px 8px !important;
+  border: 1px solid var(--ql-rule) !important;
+  border-radius: 7px !important;
+  background: light-dark(#f2f6f3, #192420) !important;
+  color: var(--ql-ink) !important;
+  font: 540 11.5px/1.25 var(--ql-mono) !important;
+  white-space: nowrap !important;
+}
+
+body.ql-theme #modal_overlay > .modal :is(table.table, .table) .ifacebadge > img {
+  width: 15px !important;
+  height: 15px !important;
+  margin: 0 !important;
+  flex: 0 0 15px !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-section-create {
+  padding: 14px 24px !important;
+  margin: 0 !important;
+}
+
+body.ql-theme #modal_overlay > .modal :is(table.table, .table) :is(tr, .tr):last-child :is(td, .td) {
+  border-bottom: 0 !important;
+}
+
+body.ql-theme #modal_overlay > .modal .qlm-card {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid var(--ql-line) !important;
+  border-radius: 12px !important;
+  background: var(--ql-paper) !important;
+  overflow: hidden;
+}
+
+body.ql-theme #modal_overlay > .modal .qlm-card-head {
+  margin: 0 !important;
+  padding: 12px 18px !important;
+  border-bottom: 1px solid var(--ql-rule) !important;
+  background: light-dark(#f8faf8, #151e1b) !important;
+  color: var(--ql-ink) !important;
+  font: 640 13.5px/1.35 var(--ql-sans) !important;
+}
+
+body.ql-theme #modal_overlay > .modal .qlm-alert {
+  padding: 13px 16px;
+  border-radius: 10px;
+  font: 480 13px/1.55 var(--ql-sans);
+}
+
+body.ql-theme #modal_overlay > .modal .qlm-alert.is-warn {
+  border: 1px solid light-dark(#ead5b0, #5c4926);
+  background: light-dark(#fff9ec, #251f13);
+  color: light-dark(#82530d, #e7c07b);
+}
+
+body.ql-theme #modal_overlay > .modal .qlm-alert.is-danger {
+  border: 1px solid light-dark(#e3bab4, #5e302a);
+  background: light-dark(#fff5f4, #281513);
+  color: light-dark(#9f2a1d, #f1a097);
+}
+
+body.ql-theme #modal_overlay > .modal .qlm-checksum {
+  padding: 12px 16px;
+  border: 1px solid var(--ql-line);
+  border-radius: 10px;
+  background: light-dark(#f8faf8, #141d1a);
+  display: grid;
+  gap: 6px;
+}
+
+body.ql-theme #modal_overlay > .modal .qlm-checksum dt {
+  color: var(--ql-muted);
+  font: 560 11.5px/1.2 var(--ql-sans);
+}
+
+body.ql-theme #modal_overlay > .modal .qlm-checksum dd {
+  margin: 0;
+  color: var(--ql-ink);
+  font: 540 12.5px/1.45 var(--ql-mono);
+  word-break: break-all;
+}
+
+body.ql-theme #modal_overlay > .modal pre,
+body.ql-theme #modal_overlay > .modal .qlm-log {
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  border: 1px solid light-dark(#1e3a31, #2c433b) !important;
+  border-radius: 10px !important;
+  background: #0f1916 !important;
+  color: #dff4e8 !important;
+  font: 460 12.5px/1.65 var(--ql-mono) !important;
+  max-height: 280px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
+body.ql-theme #modal_overlay > .modal .qlm-upload-zone {
+  padding: 20px 22px;
+  border: 1.5px dashed light-dark(#bfc9c2, #3d5148);
+  border-radius: 12px;
+  background: light-dark(#f8faf8, #141d1a);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+/* WiFi / WireGuard QR Code Sub-View Presentation */
+body.ql-theme #modal_overlay > .modal .cbi-value:has(.qr-code-display) {
+  display: block !important;
+  grid-template-columns: none !important;
+  padding: 28px 24px 24px !important;
+  border-bottom: 0 !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value:has(.qr-code-display) > .cbi-value-title {
+  display: none !important;
+}
+
+body.ql-theme #modal_overlay > .modal .cbi-value:has(.qr-code-display) > .cbi-value-field {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+}
+
+body.ql-theme #modal_overlay > .modal .qr-code-display {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 20px !important;
+  width: 100% !important;
+}
+
+body.ql-theme #modal_overlay > .modal .qr-code-display .qr-code {
+  flex: 0 0 auto !important;
+  width: 232px !important;
+  height: 232px !important;
+  padding: 14px !important;
+  border: 1px solid light-dark(#d5ded8, #2e4038) !important;
+  border-radius: 16px !important;
+  background: #ffffff !important;
+  box-shadow: 0 10px 28px light-dark(rgb(15 30 24 / 10%), rgb(0 0 0 / 34%)) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+body.ql-theme #modal_overlay > .modal .qr-code-display .qr-code > svg {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+body.ql-theme #modal_overlay > .modal .qr-code-display pre.wifi-qr-code-content {
+  flex: 0 0 auto !important;
+  width: min(100%, 520px) !important;
+  margin: 0 !important;
+  padding: 12px 16px !important;
+  border: 1px solid var(--ql-line) !important;
+  border-radius: 10px !important;
+  background: light-dark(#f5f8f6, #141e1b) !important;
+  color: var(--ql-ink) !important;
+  font: 500 13px/1.5 var(--ql-mono) !important;
+  text-align: center !important;
+  white-space: pre-wrap !important;
+  word-break: break-all !important;
+  cursor: pointer;
+}
+
+/* ============================================================================
+   8. ZONE 3: FIXED MODAL ACTION FOOTER (.right / .button-row / .cbi-page-actions)
+   ============================================================================ */
+
+body.ql-theme #modal_overlay > .modal > :is(.right, .button-row, .cbi-page-actions, .qlm-foot):not(.hidden, [hidden], [style*="display:none"], [style*="display: none"]) {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 10px !important;
+  margin: 0 !important;
+  padding: 14px 24px !important;
+  border: 0 !important;
+  border-top: 1px solid var(--ql-rule) !important;
+  border-radius: 0 !important;
+  background: light-dark(#fafbf9, #151e1b) !important;
+  box-shadow: none !important;
+}
+
+body.ql-theme #modal_overlay > .modal > :is(.right, .button-row, .cbi-page-actions, .qlm-foot) .qlm-foot-hint {
+  margin-inline-end: auto;
+  color: var(--ql-muted);
+  font: 460 12.5px/1.4 var(--ql-sans);
+}
+
+body.ql-theme #modal_overlay > .modal > :is(.right, .button-row, .cbi-page-actions, .qlm-foot) :is(.btn, .cbi-button, button) {
+  height: 36px !important;
+  min-height: 36px !important;
+  min-width: 78px !important;
+  padding: 0 16px !important;
+  border-radius: 8px !important;
+  font: 580 13px/1 var(--ql-sans) !important;
+  cursor: pointer;
+}
+
+body.ql-theme #modal_overlay > .modal > :is(.right, .button-row, .cbi-page-actions, .qlm-foot) :is(.cbi-button-positive, .cbi-button-save, .cbi-button-apply, .important) {
+  border-color: var(--ql-action) !important;
+  background: var(--ql-action) !important;
+  color: var(--ql-on-action) !important;
+}
+
+body.ql-theme #modal_overlay > .modal > :is(.right, .button-row, .cbi-page-actions, .qlm-foot) :is(.cbi-button-negative, .cbi-button-remove, .is-danger) {
+  border-color: light-dark(#b42e20, #c84b3c) !important;
+  background: light-dark(#b42e20, #9b3529) !important;
+  color: #ffffff !important;
+}
+
+/* Ensure danger/primary modal footer buttons win cleanly even against @layer action-controls */
+@layer qinglan-controls {
+  body.ql-theme #modal_overlay > .modal > :is(.right, .button-row, .cbi-page-actions, .qlm-foot) :is(.cbi-button-negative, .cbi-button-remove, .is-danger).important {
+    border-color: light-dark(#b42e20, #cf4c3d) !important;
+    background: light-dark(#b42e20, #a83327) !important;
+    color: #ffffff !important;
+  }
+}
+
+/* ============================================================================
+   9. RESPONSIVE STACKING ON NARROW SCREENS
+   ============================================================================ */
+
+@media (max-width: 680px) {
+  body.ql-theme #modal_overlay {
+    padding: 10px !important;
+  }
+  body.ql-theme #modal_overlay > .modal {
+    width: 100% !important;
+    max-height: 92dvh !important;
+    border-radius: 14px !important;
+  }
+  body.ql-theme #modal_overlay > .modal > h4:first-child {
+    padding: 14px 18px !important;
+  }
+  body.ql-theme #modal_overlay > .modal .cbi-value:not(.hidden, .cbi-value-hidden, [hidden], .cbi-value-inactive, [data-name="_ifacestat_modal"], [data-name="_wifistat_modal"]),
+  body.ql-theme #modal_overlay > .modal .qlm-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 6px !important;
+    padding: 12px 18px !important;
+  }
+  body.ql-theme #modal_overlay > .modal .cbi-value > .cbi-value-title,
+  body.ql-theme #modal_overlay > .modal .qlm-row-title {
+    padding-top: 0 !important;
+  }
+  body.ql-theme #modal_overlay > .modal .cbi-value > .cbi-value-field,
+  body.ql-theme #modal_overlay > .modal .qlm-row-ctrl {
+    grid-column: 1 !important;
+    max-width: none !important;
+  }
+  body.ql-theme #modal_overlay > .modal > :is(.right, .button-row, .cbi-page-actions, .qlm-foot) {
+    padding: 12px 18px !important;
+  }
+}

@@ -20,8 +20,8 @@ body.ql-theme #view.qf-view > .qf-header {
     gap: var(--qf-space);
     width: auto;
     min-height: 0;
-    margin: 0 0 clamp(20px, 2.5vw, 36px);
-    padding: 2px 0 clamp(18px, 2vw, 30px);
+    margin: 0 0 18px;
+    padding: 0 0 14px;
     border: 0;
     border-bottom: 1px solid var(--ql-line);
     background: transparent;
@@ -36,17 +36,18 @@ body.ql-theme #view.qf-view .qf-title {
     border: 0;
     background: transparent;
     color: var(--ql-ink);
-    font: 680 clamp(28px, 3.4vw, 48px)/1.1 var(--ql-sans);
+    font: 720 clamp(26px, 2.6vw, 36px)/1.18 var(--ql-sans);
     letter-spacing: -.045em;
     overflow-wrap: anywhere;
 }
 .ql-theme .qf-description {
     max-width: 78ch;
-    margin: 9px 0 0;
+    margin: 6px 0 0;
     color: var(--ql-muted);
-    font-size: .9rem;
-    line-height: 1.6;
+    font-size: .875rem;
+    line-height: 1.55;
 }
+.ql-theme .qf-action-jump { display: none !important; }
 .ql-theme .qf-action-jump,
 .ql-theme .qf-section-jump {
     min-height: 34px;
@@ -78,7 +79,7 @@ body.ql-theme #view.qf-view .qf-title {
 .ql-theme .qf-outline button { flex: none; }
 
 body.ql-theme #view.qf-view .qf-primary-tabs > .cbi-tabmenu,
-body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) .qf-local-tabs > .cbi-tabmenu {
+body.ql-theme #view.qf-view .qf-local-tabs > .cbi-tabmenu {
     display: flex;
     flex-flow: row nowrap;
     align-items: stretch;
@@ -95,12 +96,12 @@ body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) .qf-local-tabs > .cb
     box-shadow: none;
     scrollbar-width: thin;
 }
-body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) :is(.qf-primary-tabs, .qf-local-tabs) > .cbi-tabmenu > li {
+body.ql-theme #view.qf-view :is(.qf-primary-tabs, .qf-local-tabs) > .cbi-tabmenu > li {
     flex: 0 0 auto;
     margin: 0; padding: 0;
     border: 0;
 }
-body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) :is(.qf-primary-tabs, .qf-local-tabs) > .cbi-tabmenu > li > a {
+body.ql-theme #view.qf-view :is(.qf-primary-tabs, .qf-local-tabs) > .cbi-tabmenu > li > a {
     display: block;
     box-sizing: border-box;
     min-height: 34px;
@@ -112,7 +113,7 @@ body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) :is(.qf-primary-tabs
     text-align: start;
     white-space: nowrap;
 }
-body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) :is(.qf-primary-tabs, .qf-local-tabs) > .cbi-tabmenu > .cbi-tab > a {
+body.ql-theme #view.qf-view :is(.qf-primary-tabs, .qf-local-tabs) > .cbi-tabmenu > .cbi-tab > a {
     background: var(--ql-tint);
     color: var(--ql-accent);
     font-weight: 690;
@@ -120,17 +121,14 @@ body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) :is(.qf-primary-tabs
 .ql-theme :is(.qf-primary-tabs, .qf-local-tabs) .qf-tab-body,
 .ql-theme :is(.qf-primary-tabs, .qf-local-tabs) .qf-tab-body > [data-tab-title] { min-width: 0; }
 
-body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) .qf-field-group:is(:not([data-tab]), [data-tab-active="true"]) {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-    gap: 0 clamp(16px, 2vw, 32px);
-    align-items: start;
+body.ql-theme #view.qf-view .qf-field-group:is(:not([data-tab]), [data-tab-active="true"]) {
+    display: block;
     min-width: 0;
-    padding-inline: clamp(12px, 1.5vw, 23px);
+    padding-inline: clamp(16px, 2vw, 24px);
 }
-body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) .qf-field-group > :not(.qf-field),
-body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) .qf-field-group > .qf-wide { grid-column: 1 / -1; }
-body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) .qf-field-group > .qf-field {
+body.ql-theme #view.qf-view .qf-field-group > :not(.qf-field),
+body.ql-theme #view.qf-view .qf-field-group > .qf-wide { grid-column: 1 / -1; }
+body.ql-theme #view.qf-view .qf-field-group > .qf-field {
     box-sizing: border-box;
     min-width: 0;
     width: 100%;
@@ -140,13 +138,13 @@ body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) .qf-field-group > .q
     border-bottom: 1px solid var(--ql-line);
     background: transparent;
 }
-body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) .qf-field:not(.hidden, .cbi-value-hidden, [hidden], .cbi-value-inactive) {
+body.ql-theme #view.qf-view .qf-field:not(.hidden, .cbi-value-hidden, [hidden], .cbi-value-inactive) {
     display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: 7px;
 }
-body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) .qf-field > .cbi-value-title {
+body.ql-theme #view.qf-view .qf-field > .cbi-value-title {
     float: none;
     flex: initial;
     box-sizing: border-box;
@@ -162,7 +160,7 @@ body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) .qf-field > .cbi-val
     white-space: normal;
     overflow-wrap: anywhere;
 }
-body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) .qf-field > .cbi-value-field {
+body.ql-theme #view.qf-view .qf-field > .cbi-value-field {
     float: none;
     flex: initial;
     box-sizing: border-box;
@@ -173,7 +171,7 @@ body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) .qf-field > .cbi-val
     text-align: start;
     overflow-wrap: anywhere;
 }
-body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) .qf-field .cbi-value-description {
+body.ql-theme #view.qf-view .qf-field .cbi-value-description {
     display: block;
     box-sizing: border-box;
     max-width: 72ch;
@@ -183,12 +181,12 @@ body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) .qf-field .cbi-value
     color: var(--ql-muted);
     font: 400 .78rem/1.55 var(--ql-sans);
 }
-body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) .qf-field > .cbi-value-field > :is(input:not([type="checkbox"],[type="radio"],[type="button"],[type="submit"]), select, textarea, .cbi-dropdown) {
+body.ql-theme #view.qf-view .qf-field > .cbi-value-field > :is(input:not([type="checkbox"],[type="radio"],[type="button"],[type="submit"]), select, textarea, .cbi-dropdown) {
     box-sizing: border-box;
     min-width: 0;
     max-width: 100%;
 }
-body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) .qf-field:is(.hidden, [hidden], .cbi-value-hidden, .cbi-value-inactive) { display: none !important; }
+body.ql-theme #view.qf-view .qf-field:is(.hidden, [hidden], .cbi-value-hidden, .cbi-value-inactive) { display: none !important; }
 
 body.ql-theme #view.qf-view .qf-savebar {
     position: sticky;
@@ -198,74 +196,26 @@ body.ql-theme #view.qf-view .qf-savebar {
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: 7px;
+    gap: 10px;
     box-sizing: border-box;
-    margin: 18px 0 0;
-    padding: 11px clamp(10px, 1.6vw, 22px);
+    margin: 24px 0 0;
+    padding: 14px 20px;
     border: 1px solid var(--ql-line);
-    border-radius: 8px 8px 0 0;
+    border-radius: 12px;
     background: var(--ql-paper);
     color: var(--ql-ink);
+    box-shadow: 0 -2px 12px rgb(16 34 26 / 4%);
 }
-.ql-theme #modal_overlay .qf-dialog {
-    --qf-space: 16px;
-    box-sizing: border-box;
-    width: min(68rem, calc(100% - 28px));
-    max-width: calc(100% - 28px);
-}
-.ql-theme #modal_overlay .qf-dialog > h4:first-child {
-    margin-block: 0 16px;
-    padding-block-end: 14px;
-    border-bottom: 1px solid var(--ql-line);
-    font: 670 clamp(19px, 2vw, 28px)/1.25 var(--ql-sans);
-    letter-spacing: -.025em;
-}
-
-@media (min-width: 1050px) {
-    body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) .qf-local-tabs:is(:not([data-tab]), [data-tab-active="true"]) {
-        display: grid;
-        grid-template-columns: clamp(144px, 15vw, 198px) minmax(0, 1fr);
-        align-items: start;
-        gap: 0 clamp(15px, 1.6vw, 26px);
-        min-width: 0;
-    }
-    body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) .qf-local-tabs > :not(.cbi-tabmenu, .qf-tab-body) { grid-column: 1 / -1; }
-    body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) .qf-local-tabs > .cbi-tabmenu {
-        grid-column: 1;
-        align-self: start;
-        display: flex;
-        flex-direction: column;
-        gap: 3px;
-        width: 100%;
-        margin: 0;
-        padding: 5px;
-        border: 0;
-        border-radius: 7px;
-        background: var(--ql-soft);
-        overflow: visible;
-    }
-    body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) .qf-local-tabs > .cbi-tabmenu > li > a {
-        width: 100%;
-        min-height: 36px;
-        padding: 8px 10px;
-        white-space: normal;
-    }
-    body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) .qf-local-tabs > .qf-tab-body {
-        grid-column: 2;
-        margin: 0;
-        min-width: 0;
-    }
-}
+/* Local section tabs stay cleanly horizontal above full-width forms (zero floating sidebars) */
 
 @media (max-width: 620px) {
     body.ql-theme #view.qf-view > .qf-header { align-items: flex-start; margin-block-end: 17px; padding-block-end: 15px; }
     body.ql-theme #view.qf-view .qf-title { font-size: clamp(26px, 7.7vw, 35px); }
-    body.ql-theme :is(#view.qf-view, #modal_overlay .qf-dialog) .qf-field-group:is(:not([data-tab]), [data-tab-active="true"]) {
+    body.ql-theme #view.qf-view .qf-field-group:is(:not([data-tab]), [data-tab-active="true"]) {
         grid-template-columns: minmax(0, 1fr);
         padding-inline: 12px;
     }
     body.ql-theme #view.qf-view .qf-savebar { justify-content: flex-start; padding-inline: 7px; }
-    .ql-theme #modal_overlay .qf-dialog { width: calc(100% - 12px); max-width: calc(100% - 12px); }
 }
 @media (max-height: 580px) {
     body.ql-theme #view.qf-view .qf-savebar { position: static; }
@@ -690,28 +640,29 @@ body.ql-theme[data-page="admin-network-routes"] #view.qf-view {
         align-items: center;
         flex-wrap: wrap;
         gap: 8px 12px;
-        margin: 0;
-        padding: 14px var(--route-inset);
-        border: 1px solid light-dark(#244e40, #395246);
-        border-radius: 14px 14px 0 0;
-        background: light-dark(#1b493e, #203d34);
-        color: #f1f8f3;
+        margin: 0 0 18px;
+        padding: 0 0 14px;
+        border: 0;
+        border-bottom: 1px solid var(--ql-line);
+        border-radius: 0;
+        background: transparent;
+        color: var(--ql-ink);
     }
     & .qf-heading { flex: 1 1 auto; }
     & .qf-title {
         display: flex;
         align-items: center;
-        gap: 12px;
-        color: inherit;
-        font-size: clamp(1.45rem, 2vw, 1.9rem);
-        line-height: 1.2;
+        gap: 11px;
+        color: var(--ql-ink);
+        font: 720 clamp(26px, 2.6vw, 36px)/1.18 var(--ql-sans);
+        letter-spacing: -.045em;
     }
     & .qf-title::before {
         content: "";
         flex: none;
         width: 26px;
         height: 26px;
-        background: #a8dec3;
+        background: var(--ql-accent);
         mask: url('native-icons/alias.svg') center / contain no-repeat;
     }
 
@@ -721,6 +672,8 @@ body.ql-theme[data-page="admin-network-routes"] #view.qf-view {
         gap: 0;
         margin: 0;
         border: 1px solid var(--ql-line);
+        border-radius: 14px;
+        overflow: hidden;
         border-top: 0;
         border-radius: 0 0 14px 14px;
         background: var(--ql-paper);
@@ -796,26 +749,25 @@ body.ql-theme[data-page="admin-network-routes"] #view.qf-view {
 }
 @layer qinglan-controls {
     body.ql-theme[data-page="admin-network-routes"] #view.qf-view {
-        & > .qf-header > :is(.qf-route-help, .qf-action-jump) {
+        & > .qf-header > .qf-route-help {
             display: inline-flex !important;
             align-items: center;
             justify-content: center;
             gap: 8px !important;
             min-block-size: 34px !important;
             margin: 0 !important;
-            padding: 5px 10px !important;
-            border: 1px solid #78988a !important;
-            border-radius: 7px !important;
-            background: transparent !important;
-            color: #f1f8f3 !important;
+            padding: 5px 12px !important;
+            border: 1px solid var(--ql-line) !important;
+            border-radius: 8px !important;
+            background: var(--ql-paper) !important;
+            color: var(--ql-ink) !important;
             font: 570 .82rem/1.35 var(--ql-sans) !important;
             cursor: pointer;
-            &:hover { background: #365d4f !important; }
-            &:focus-visible { outline: 2px solid #d3f6e1 !important; outline-offset: 2px; }
+            &:hover { background: var(--ql-soft) !important; border-color: var(--ql-accent) !important; }
+            &:focus-visible { outline: 2px solid var(--ql-focus) !important; outline-offset: 2px; }
             &[hidden] { display: none !important; }
         }
         & > .qf-header > .qf-route-help {
-            border-color: transparent !important;
             &::after {
                 content: "";
                 width: 6px;

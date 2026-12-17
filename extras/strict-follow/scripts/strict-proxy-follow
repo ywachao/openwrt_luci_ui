@@ -1,0 +1,76 @@
+#!/bin/sh
+# Router-local, event-triggered work. No Mac job and no subscription download.
+set -eu
+umask 077
+[ "$(id -u)" -eq 0 ] || exit 1
+strict_follow_runtime=/tmp/strict-proxy-follow-queue
+
+strict_follow_runtime_ready() {
+    if [ -e "$strict_follow_runtime" ] || [ -L "$strict_follow_runtime" ]; then
+        [ -d "$strict_follow_runtime" ] && [ ! -L "$strict_follow_runtime" ] || return 1
+        [ "$(stat -c %u "$strict_follow_runtime")" = 0 ] &&
+            [ "$(stat -c %a "$strict_follow_runtime")" = 700 ]
+    else
+        mkdir -m 700 "$strict_follow_runtime"
+    fi
+}
+
+strict_follow_pending() {
+    for strict_follow_request in "$strict_follow_runtime"/request.*; do
+        [ ! -e "$strict_follow_request" ] || return 0
+    done
+    return 1
+}
+
+case "${1:-}" in
+  queue)
+    [ "$#" -eq 1 ] || exit 2
+    strict_follow_runtime_ready || exit 1
+    mktemp "$strict_follow_runtime/request.XXXXXX" >/dev/null || exit 1
+    /usr/sbin/strict-proxy-follow worker </dev/null >/dev/null 2>&1 &
+    exit 0
+    ;;
+  worker)
+    [ "$#" -eq 1 ] || exit 2
+    strict_follow_runtime_ready || exit 1
+    mkdir -p /var/lock
+    exec 8>/var/lock/strict-proxy-follow-queue.lock
+    flock -n 8 || exit 0
+    strict_follow_attempt=0
+    strict_follow_cycles=0
+    strict_follow_result=1
+    while [ "$strict_follow_cycles" -lt 8 ]; do
+      strict_follow_cycles=$((strict_follow_cycles + 1))
+      # Remove only the requests already observed. Events during work remain.
+      for strict_follow_request in "$strict_follow_runtime"/request.*; do
+        [ ! -f "$strict_follow_request" ] || rm -f "$strict_follow_request"
+      done
+      if /usr/sbin/strict-proxy-update --follow; then
+        strict_follow_result=0
+        strict_follow_attempt=0
+        strict_follow_pending || break
+      else
+        strict_follow_result=1
+        strict_follow_attempt=$((strict_follow_attempt + 1))
+        [ "$strict_follow_attempt" -lt 3 ] || break
+        sleep 10
+      fi
+    done
+    # Unlock before checking for a last arriving event, avoiding a lost wakeup.
+    flock -u 8
+    exec 8>&-
+    if strict_follow_pending; then
+      /usr/sbin/strict-proxy-follow worker </dev/null >/dev/null 2>&1 &
+    fi
+    exit "$strict_follow_result"
+    ;;
+  status)
+    [ "$#" -eq 1 ] || exit 2
+    exec ruby /usr/share/strict-proxy/follow-state.rb status
+    ;;
+  sync)
+    [ "$#" -eq 1 ] || exit 2
+    exec /usr/sbin/strict-proxy-update --follow
+    ;;
+  *) exit 2 ;;
+esac

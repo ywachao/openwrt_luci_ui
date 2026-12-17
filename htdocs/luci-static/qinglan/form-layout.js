@@ -97,39 +97,53 @@
 
     function wirelessSections(scope) {
         const map = scope.querySelector(':scope > .cbi-map');
-        const sections = map && [...map.querySelectorAll('[data-name="_device"] > .cbi-section')];
-        const headings = sections?.map(section => section.querySelector(':scope > h3'));
-        if (headings?.length !== 2 || headings.some(h => !h) ||
+        const panels = map && [...map.querySelectorAll('[data-name="_device"]')];
+        const sections = panels?.map(p => p.querySelector(':scope > .cbi-section'));
+        const headings = sections?.map(section => section?.querySelector(':scope > h3'));
+        if (panels?.length !== 2 || headings?.some(h => !h) ||
             !sections[0].querySelector('[data-name="_wifistat_modal"]') ||
             !sections[1].querySelector('[data-name="ssid"]')) return false;
 
         let nav = scope.querySelector(':scope > .qwifi-sections');
-        if (nav && wirelessScrollListeners.has(map) &&
-            headings.every((h, i) => nav.children[i]?.getAttribute('aria-controls') === h.id))
-            return true;
+        if (nav && nav.dataset.qwifiBound === '1' && nav._qwifiMap === map) return true;
         nav?.remove();
+
+        // Tab 0 (default): Interface Config (SSID / Security / Password) -> panels[1]
+        // Tab 1: Device Radio Config (Status / Frequency / Channel / Width / TX Power) -> panels[0]
+        const specs = [
+            { idx: 1, label: words('热点与安全（名称 / 密码）', 'Interface & Security') },
+            { idx: 0, label: words('物理射频（信道 / 频宽）', 'Radio & Channel') }
+        ];
+
         nav = el('nav', 'qwifi-sections');
+        nav.dataset.qwifiBound = '1';
+        nav._qwifiMap = map;
+        nav.setAttribute('role', 'tablist');
         nav.setAttribute('aria-label', words('无线设置分区', 'Wireless settings sections'));
-        for (const heading of headings) {
-            const button = el('button', '', heading.textContent.trim());
+
+        let activePanelIdx = 1;
+        const setActive = (idx) => {
+            activePanelIdx = idx;
+            panels.forEach((p, i) => p.classList.toggle('qwifi-panel-hidden', i !== idx));
+            [...nav.children].forEach((btn, i) => {
+                const isAct = specs[i].idx === idx;
+                if (isAct) btn.setAttribute('aria-current', 'page');
+                else btn.removeAttribute('aria-current');
+                btn.setAttribute('aria-selected', String(isAct));
+            });
+            if (map) map.scrollTop = 0;
+        };
+
+        for (const s of specs) {
+            const button = el('button', '', s.label);
             button.type = 'button';
-            jump(button, heading);
+            button.setAttribute('role', 'tab');
+            button.addEventListener('click', () => setActive(s.idx));
             nav.append(button);
         }
+
         map.before(nav);
-        function indicate() {
-            const last = headings[1].getBoundingClientRect().top <= map.getBoundingClientRect().top + 32 ||
-                (map.scrollTop > 0 && map.scrollTop + map.clientHeight >= map.scrollHeight - 2);
-            [...nav.children].forEach((button, i) => {
-                if (i === Number(last)) button.setAttribute('aria-current', 'location');
-                else button.removeAttribute('aria-current');
-            });
-        }
-        const previous = wirelessScrollListeners.get(map);
-        if (previous) map.removeEventListener('scroll', previous);
-        wirelessScrollListeners.set(map, indicate);
-        map.addEventListener('scroll', indicate, {passive: true});
-        indicate();
+        setActive(activePanelIdx);
         return true;
     }
 
@@ -179,9 +193,18 @@
     function pageHead(view, route) {
         const nativeTitle = view.querySelector(':scope > .cbi-map > h2, :scope > h2, :scope > div:not(.cbi-section) > h2');
         const shellTitle = view.parentElement?.querySelector(':scope > .ql-page-title');
-        const title = nativeTitle?.textContent.trim() || shellTitle?.textContent.trim()
+        const rawTitle = nativeTitle?.textContent.trim() || shellTitle?.textContent.trim()
             || document.querySelector('.ql-breadcrumb strong:last-child')?.textContent.trim()
             || document.title.split(' - ').slice(1, -1).join(' - ').trim();
+        const zhTitleMap = {
+            'Firewall - Zone Settings': '防火墙 · 区域设置',
+            'Firewall - Port Forwards': '防火墙 · 端口转发',
+            'Firewall - Traffic Rules': '防火墙 · 通信规则',
+            'Firewall - NAT Rules': '防火墙 · NAT 规则',
+            'Firewall - IP Sets': '防火墙 · IP 集',
+            'Software': '软件包管理'
+        };
+        const title = (zh && zhTitleMap[rawTitle]) ? zhTitleMap[rawTitle] : rawTitle;
         if (!title) return;
         let state = headingStates.get(view);
         if (!state || state.head.parentElement !== view || state.route !== route) {

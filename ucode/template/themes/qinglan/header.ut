@@ -32,12 +32,14 @@
 	else if (core && match(route, /^admin\/(system|network)\//)) workspace = 'form-layout';
 	include('themes/qinglan/head', { hostname, is_login: false, is_overview, core, workspace,
 		is_wireless: route == 'admin/network/wireless',
+		is_interfaces: route == 'admin/network/network',
 		is_channel_analysis: route == 'admin/status/channel_analysis',
 		is_sqm: route == 'admin/network/sqm',
-		is_plugin_layout: !!match(route, /^admin\/services\/(oaf|openclash)(\/|$)/),
+		is_plugin_layout: !!match(route, /^admin\/services\/(oaf|openclash|ssh_guard|strict_follow)(\/|$)/),
 		is_l3_tunnel: route == 'admin/services/l3_tunnel',
 		is_system_editor: route == 'admin/system/system',
-		is_network_service: route == 'admin/network/dhcp' || route == 'admin/network/dns' });
+		is_network_service: route == 'admin/network/dhcp' || route == 'admin/network/dns',
+		is_network_or_system: !!match(route, /^admin\/(network|system)\//) });
 %}
 
 <body
@@ -50,7 +52,7 @@
 			<div class="sidenav-header">
 				<a class="ql-brand" href="{{ dispatcher.build_url() }}">
 					<span class="ql-brand-symbol" aria-hidden="true"></span>
-					<span class="ql-brand-name">OpenWrt</span>
+					<span class="ql-brand-name">{{ entityencode(hostname) }}</span>
 				</a>
 			</div>
 		</div>

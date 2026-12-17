@@ -1,0 +1,158 @@
+--- a/oaf/Makefile
++++ b/oaf/Makefile
+@@ -3,7 +3,7 @@
+ include $(INCLUDE_DIR)/kernel.mk
+ 
+ PKG_NAME:=oaf
+-PKG_RELEASE:=3
++PKG_RELEASE:=4
+ include $(INCLUDE_DIR)/package.mk
+ 
+ PKG_AUTOLOAD:=oaf
+--- a/oaf/src/fwx_client.c
++++ b/oaf/src/fwx_client.c
+@@ -34,6 +34,7 @@
+ #include <net/route.h>
+ 
+ #include "fwx_client.h"
++#include "fwx_ethernet.h"
+ #include "fwx_client_fs.h"
+ #include "fwx_log.h"
+ #include "fwx_mac.h"
+@@ -964,19 +965,12 @@
+ 				   const struct nf_hook_state *state)
+ {
+ 	struct af_packet p;
+-	const struct ethhdr *eth;
+ 	unsigned char mac[ETH_ALEN];
+ 	af_client_info_t *node;
+ 	bool internet, blocked;
+ 
+ 	if (af_work_mode != AF_MODE_GATEWAY || !af_lan_device(state->in) ||
+-	    !af_parse_packet(skb, &p) || !skb_mac_header_was_set(skb) ||
+-	    skb_mac_header(skb) < skb->head ||
+-	    skb_mac_header(skb) + ETH_HLEN > skb_tail_pointer(skb))
+-		return NF_ACCEPT;
+-	eth = eth_hdr(skb);
+-	ether_addr_copy(mac, eth->h_source);
+-	if (!is_valid_ether_addr(mac))
++	    !af_skb_source_mac(skb, state->in, mac) || !af_parse_packet(skb, &p))
+ 		return NF_ACCEPT;
+ 	internet = af_internet_packet(&p, true, state->in);
+ 	/* Rule locks are released before acquiring the client table lock. */
+--- /dev/null
++++ b/oaf/src/fwx_ethernet.h
+@@ -0,0 +1,52 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#ifndef FWX_ETHERNET_H
++#define FWX_ETHERNET_H
++
++#include <linux/etherdevice.h>
++#include <linux/if_arp.h>
++#include <linux/if_vlan.h>
++#include <linux/skbuff.h>
++
++/* At IP prerouting a set MAC header can point at the IP header itself.
++ * Accept only an Ethernet header whose protocol chain ends at the IP header.
++ * VLAN tags removed by hardware are already absent from this byte range.
++ */
++static inline bool af_skb_source_mac(const struct sk_buff *skb,
++				     const struct net_device *in, unsigned char *mac)
++{
++	const unsigned char *frame, *network, *payload;
++	const struct ethhdr *eth;
++	__be16 protocol;
++
++	if (!skb || !in || in->type != ARPHRD_ETHER ||
++	    (skb->protocol != htons(ETH_P_IP) && skb->protocol != htons(ETH_P_IPV6)) ||
++	    !skb_mac_header_was_set(skb))
++		return false;
++
++	frame = skb_mac_header(skb);
++	network = skb_network_header(skb);
++	if (frame < skb->head || network > skb_tail_pointer(skb) ||
++	    network < frame || network - frame < ETH_HLEN)
++		return false;
++
++	eth = (const struct ethhdr *)frame;
++	protocol = eth->h_proto;
++	payload = frame + ETH_HLEN;
++	while (eth_type_vlan(protocol)) {
++		const struct vlan_hdr *tag;
++
++		if (network - payload < VLAN_HLEN)
++			return false;
++		tag = (const struct vlan_hdr *)payload;
++		protocol = tag->h_vlan_encapsulated_proto;
++		payload += VLAN_HLEN;
++	}
++	if (payload != network || protocol != skb->protocol ||
++	    !is_valid_ether_addr(eth->h_source))
++		return false;
++
++	ether_addr_copy(mac, eth->h_source);
++	return true;
++}
++
++#endif
+--- a/oaf/src/fwx_main.c
++++ b/oaf/src/fwx_main.c
+@@ -37,6 +37,7 @@
+ #include "fwx_utils.h"
+ #include "fwx_log.h"
+ #include "fwx_client.h"
++#include "fwx_ethernet.h"
+ #include "fwx_client_fs.h"
+ #include "k_json.h"
+ #include "fwx_conntrack.h"
+@@ -2062,15 +2063,6 @@
+ 	return 0;
+ }
+ 
+-void af_get_smac(struct sk_buff *skb, u_int8_t *smac)
+-{
+-	struct ethhdr *ethhdr = NULL;
+-	ethhdr = eth_hdr(skb);
+-	if (ethhdr)
+-		memcpy(smac, ethhdr->h_source, ETH_ALEN);
+-	else
+-		memcpy(smac, &skb->cb[40], ETH_ALEN);
+-}
+ int is_ipv4_broadcast(uint32_t ip)
+ {
+ 	return (ip & 0x00FFFFFF) == 0x00FFFFFF;
+@@ -2229,7 +2221,8 @@
+ 	{
+ 		return NF_ACCEPT;
+ 	}
+-	af_get_smac(skb, smac);
++	if (!af_skb_source_mac(skb, dev, smac))
++		return NF_ACCEPT;
+ 
+ 	AF_CLIENT_LOCK_W();
+ 	client = find_and_add_af_client(smac);
+@@ -2376,12 +2369,14 @@
+ 	u_int8_t drop = 0;
+ 	u_int8_t malloc_data = 0;
+ 	int is_record_whitelist = 0;
+-	if (!dev || !strstr(dev->name, g_lan_ifname))
++	if (!dev || strcmp(dev->name, g_lan_ifname))
+ 		return NF_ACCEPT;
+ 	/* Device accounting and quota enforcement live in af_client's independent
+ 	 * pre/postrouting hooks. Avoid DPI and conntrack marks when both optional
+ 	 * application features are disabled. */
+ 	if (!g_appfilter_enable && !g_record_enable)
++		return NF_ACCEPT;
++	if (!af_skb_source_mac(skb, dev, smac))
+ 		return NF_ACCEPT;
+ 
+ 	memset((char *)&flow, 0x0, sizeof(flow_info_t));
+@@ -2405,7 +2400,7 @@
+ 		client = find_af_client_by_ipv6(flow.src6);
+ 	}
+ 
+-	if (!client)
++	if (!client || !ether_addr_equal(client->mac, smac))
+ 	{
+ 		AF_CLIENT_UNLOCK_R();
+ 		return NF_ACCEPT;

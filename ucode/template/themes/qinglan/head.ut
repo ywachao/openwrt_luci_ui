@@ -24,8 +24,9 @@
 			const mode = localStorage.getItem('luci-theme-qinglan-mode');
 			if (mode === 'light' || mode === 'dark')
 				document.documentElement.dataset.qinglanMode = mode;
-			document.documentElement.dataset.darkmode = String(mode === 'dark' ||
-				(mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches));
+			const isDark = mode === 'dark' ||
+				(mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+			document.documentElement.dataset.darkmode = String(isDark);
 		} catch {}
 	</script>
 	<link rel="stylesheet" href="{{ asset('css/cascade.css') }}">
@@ -85,10 +86,20 @@
 	<link rel="stylesheet" href="{{ asset('network-services.css') }}">
 	<script defer src="{{ asset('network-services.js') }}"></script>
 	{% endif %}
+	{% if (is_interfaces): %}
+	<link rel="stylesheet" href="{{ asset('wan-wizard.css') }}">
+	<script defer src="{{ asset('wan-wizard.js') }}"></script>
+	{% endif %}
 	{% if (is_wireless): %}
 	<link rel="stylesheet" href="{{ asset('wireless-editor.css') }}">
 	<link rel="stylesheet" href="{{ asset('wireless-status.css') }}">
 	{% endif %}
+	{% if (is_network_or_system): %}
+	<link rel="stylesheet" href="{{ asset('pages-redesign.css') }}">
+	<script defer src="{{ asset('pages-redesign.js') }}"></script>
+	{% endif %}
+	<link rel="stylesheet" href="{{ asset('modals.css') }}">
+	<script defer src="{{ asset('modals.js') }}"></script>
 	<script defer src="{{ asset('tabs.js') }}"></script>
 	{% endif %}
 </head>

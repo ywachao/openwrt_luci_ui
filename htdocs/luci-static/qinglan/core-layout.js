@@ -80,7 +80,44 @@
             if (state && (!id || state.chains.has(id))) state.activate(id || state.first);
         });
     }
+    function buildPageHead(view, eyebrow, titleText, descText, rightEl) {
+        if (view.querySelector(':scope > .qw-head-group')) return view.querySelector(':scope > .qw-head-group');
+        const head = make('div', 'qw-head-group');
+        const left = make('div', 'qw-head-left');
+        left.append(
+            make('div', 'qw-eyebrow', eyebrow),
+            make('h2', 'qw-title', titleText),
+            make('p', 'qw-desc', descText)
+        );
+        head.append(left);
+        if (rightEl) {
+            const right = make('div', 'qw-head-right');
+            right.append(rightEl);
+            head.append(right);
+        }
+        view.prepend(head);
+        return head;
+    }
+    function relocateSubtabs(view, anchor) {
+        const container = view.closest('.container') || view.parentElement;
+        const tabmenu = container?.querySelector('#tabmenu');
+        if (!tabmenu || tabmenu.style.display === 'none' || !tabmenu.querySelector('ul.tabs > li')) return;
+        tabmenu.classList.add('qw-subtabs');
+        if (anchor && anchor.parentElement === view) {
+            if (anchor.nextElementSibling !== tabmenu) anchor.after(tabmenu);
+        } else if (tabmenu.parentElement !== view) {
+            view.prepend(tabmenu);
+        }
+    }
     function setupFirewall(view) {
+        buildPageHead(
+            view,
+            label('状态监控 · 防火墙实时规则', 'Monitoring · Firewall Rules'),
+            label('防火墙规则', 'Firewall Rules'),
+            label('查看内核 nftables 实时生效的流量表、钩子链优先级与匹配动作。', 'Inspect live kernel nftables tables, hook chains, priorities and rule actions.')
+        );
+        const oldH2 = view.querySelector(':scope > h2:not(.qw-title)');
+        if (oldH2) oldH2.hidden = true;
         view.querySelectorAll('.nft-table').forEach(mountChains);
         if (view.dataset.qwChainLinks) return;
         view.dataset.qwChainLinks = '1';
@@ -146,8 +183,102 @@
             childList:true, characterData:true, subtree:true});
         reflect();
     }
+    function setupChannelAnalysis(view) {
+        const titleSec = view.querySelector('.cbi-title-section');
+        const nativeRescan = titleSec?.querySelector('button.cbi-button');
+        const actionBtn = make('button', 'qw-channel-rescan', label('重新扫描周边信道', 'Rescan channels'));
+        actionBtn.type = 'button';
+        actionBtn.addEventListener('click', () => {
+            if (!nativeRescan) return;
+            const wasDisabled = nativeRescan.disabled;
+            if (wasDisabled) nativeRescan.disabled = false;
+            nativeRescan.click();
+            if (wasDisabled) nativeRescan.disabled = true;
+        });
+
+        buildPageHead(
+            view,
+            label('状态监控 · 无线频谱', 'Monitoring · Wi-Fi Spectrum'),
+            label('信道分析', 'Channel Analysis'),
+            label('扫描周围 2.4GHz 与 5GHz 无线信道占用及邻频干扰，辅助选择最干净稳定的 Wi-Fi 工作信道。', 'Scan nearby 2.4GHz and 5GHz Wi-Fi channel occupancy and interference.'),
+            actionBtn
+        );
+        if (titleSec) titleSec.hidden = true;
+
+        if (!view.querySelector('.qw-channel-bands')) {
+            const bands = make('div', 'qw-channel-bands');
+            const mkBand = (kicker, title, badge, hint) => {
+                const card = make('article', 'qw-band-card');
+                const top = make('div', 'qw-band-top');
+                top.append(make('span', 'qw-band-kicker', kicker), make('span', 'qw-band-pill', badge));
+                card.append(top, make('strong', 'qw-band-title', title), make('p', 'qw-band-desc', hint));
+                return card;
+            };
+            bands.append(
+                mkBand('2.4 GHz · 802.11ax', label('推荐非重叠信道：1 / 6 / 11', 'Recommended: CH 1 / 6 / 11'), '20 / 40 MHz', label('穿墙能力强、物联网与电视设备常用，建议优先选用干扰最小的 1、6 或 11 信道。', 'Best range for smart home & IoT devices; pick least crowded of CH 1, 6, or 11.')),
+                mkBand('5 GHz · 802.11ax', label('推荐高频信道：36–48 / 149–161', 'Recommended: CH 36–48 / 149–161'), '80 / 160 MHz', label('高速低延迟主力频段，避开周边强信号邻频可显著提升局域网吞吐与稳定性。', 'Primary high-throughput band; avoid overlapping neighbour channels for peak Wi-Fi 6 speed.'))
+            );
+            view.querySelector(':scope > .qw-head-group')?.after(bands);
+        }
+
+        const hasGraph = view.querySelector('#channel_graph, svg, table');
+        if (!hasGraph && !view.querySelector('.qw-channel-panel')) {
+            const panel = make('section', 'qw-channel-panel');
+            const phead = make('div', 'qw-panel-bar');
+            phead.append(make('h3', '', label('周边无线频谱与 AP 列表', 'Nearby spectrum & access points')), make('span', 'qw-band-pill', label('等待扫描', 'Idle')));
+            const body = make('div', 'qw-channel-empty');
+            const cta = make('button', 'qw-channel-rescan', label('立即开始扫描', 'Start channel scan'));
+            cta.type = 'button';
+            cta.addEventListener('click', () => actionBtn.click());
+            body.append(
+                make('strong', '', label('尚未采集周边无线信道数据', 'No channel scan data yet')),
+                make('p', '', label('点击下方按钮或右上角「重新扫描周边信道」，路由器将在数秒内采集周围 AP 信号强度并绘制信道干扰分布图。', 'Click Scan to capture nearby access point signal levels and channel distribution.')),
+                cta
+            );
+            panel.append(phead, body);
+            view.append(panel);
+        } else if (hasGraph) {
+            view.querySelector('.qw-channel-panel')?.remove();
+        }
+    }
     function setupTelemetry(view) {
-        if (document.body.dataset.page === 'admin-status-realtime-bandwidth') setupBandwidth(view);
+        const route = document.body.dataset.page || '';
+        const rtMeta = {
+            'admin-status-realtime-load': [
+                label('状态监控 · 实时遥测', 'Monitoring · Realtime'),
+                label('系统负载', 'System Load'),
+                label('实时追踪 1 分钟、5 分钟与 15 分钟 CPU 平均负载变化，评估路由器并发处理余量。', 'Track 1m, 5m and 15m average CPU load in real time.'),
+                label('CPU 平均负载趋势', 'CPU Load History')
+            ],
+            'admin-status-realtime-bandwidth': [
+                label('状态监控 · 实时遥测', 'Monitoring · Realtime'),
+                label('实时带宽', 'Realtime Bandwidth'),
+                label('按物理网口与逻辑接口实时监测入站/出站吞吐速率、均值与峰值。', 'Monitor live inbound/outbound throughput, average and peak rates per interface.'),
+                label('接口带宽趋势', 'Bandwidth History')
+            ],
+            'admin-status-realtime-wireless': [
+                label('状态监控 · 实时遥测', 'Monitoring · Realtime'),
+                label('无线信号监控', 'Wireless Telemetry'),
+                label('实时监测无线射频接口的信号强度、噪声底噪与传输速率波动。', 'Monitor live Wi-Fi signal strength, noise floor and link rate.'),
+                label('无线信号趋势', 'Wireless Signal History')
+            ],
+            'admin-status-realtime-connections': [
+                label('状态监控 · 实时遥测', 'Monitoring · Realtime'),
+                label('活跃连接监控', 'Active Connections'),
+                label('实时统计 UDP / TCP 并发连接数曲线，并按 IP、协议或端口检索当前活跃会话。', 'Track live UDP/TCP connection counts and filter active sessions.'),
+                label('并发连接趋势', 'Connection Count History')
+            ]
+        }[route];
+
+        if (rtMeta) {
+            const head = buildPageHead(view, rtMeta[0], rtMeta[1], rtMeta[2]);
+            for (const old of view.querySelectorAll('h2:not(.qw-title), .cbi-map-descr')) {
+                if (!old.closest('.qw-head-group')) old.hidden = true;
+            }
+            relocateSubtabs(view, head);
+        }
+
+        if (route === 'admin-status-realtime-bandwidth') setupBandwidth(view);
         for (const table of view.querySelectorAll('table:not(.qw-graph-stats)')) {
             if (!table.querySelector('td[id$="_cur"]')) continue;
             table.classList.add('qw-graph-stats');
@@ -156,6 +287,22 @@
             if (graph) {
                 graph.classList.add('qw-plot');
                 parent.classList.add('qw-telemetry');
+                if (rtMeta && route !== 'admin-status-realtime-bandwidth' && !parent.querySelector(':scope > .qw-panel-bar')) {
+                    const bar = make('div', 'qw-panel-bar');
+                    bar.append(make('h3', '', rtMeta[3]), make('span', 'qw-band-pill', label('最近 4 分钟 · 3 秒采样', '4m window · 3s interval')));
+                    parent.prepend(bar);
+                }
+            }
+        }
+        // Connections page: separate active connection search & table cleanly into its own visual section
+        if (route === 'admin-status-realtime-connections') {
+            const filterRow = view.querySelector('input[placeholder*="192.168"], input#filter')?.closest('div');
+            if (filterRow && !filterRow.classList.contains('qw-conn-toolbar')) {
+                filterRow.classList.add('qw-conn-toolbar');
+            }
+            const connTable = view.querySelector('table#connections, table.table:not(.qw-graph-stats)');
+            if (connTable && !connTable.classList.contains('qw-conn-table')) {
+                connTable.classList.add('qw-conn-table');
             }
         }
     }
@@ -165,9 +312,13 @@
         if (!view) return;
         const route = document.body.dataset.page;
         const update = route === 'admin-status-nftables' ? setupFirewall :
+            route === 'admin-status-channel_analysis' ? setupChannelAnalysis :
             route?.startsWith('admin-status-realtime') ? setupTelemetry : null;
         if (!update) return;
-        view.classList.add(route === 'admin-status-nftables' ? 'qw-firewall' : 'qw-realtime');
+        view.classList.add(
+            route === 'admin-status-nftables' ? 'qw-firewall' :
+            route === 'admin-status-channel_analysis' ? 'qw-channel' : 'qw-realtime'
+        );
         update(view);
         const target = route === 'admin-status-nftables' ? '.nft-table,.nft-chains,.nft-chain' : 'table,td[id$="_cur"],svg,ul.cbi-tabmenu,li[data-tab]';
         let scheduled = false;

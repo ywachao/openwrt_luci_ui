@@ -239,6 +239,27 @@
 	}
 
 	function logs(view, area) {
+		const pageHeading = view.querySelector(':scope > h2');
+		const isDmesg = document.body.dataset.page === 'admin-status-logs-dmesg';
+		let head = view.querySelector(':scope > .qd-head-group');
+		if (!head) {
+			head = el('div', 'qd-head-group');
+			head.append(
+				el('div', 'qd-eyebrow', t('状态监控 · 日志检索', 'Monitoring · Logs')),
+				el('h2', 'qd-title', isDmesg ? t('内核日志', 'Kernel Log') : t('系统日志', 'System Log')),
+				el('p', 'qd-desc', isDmesg
+					? t('查看 Linux 内核启动信息、网口链路事件与驱动异常记录，支持按时间区间与日志级别过滤。', 'Inspect Linux kernel boot messages, link events and driver diagnostics.')
+					: t('实时检索路由器系统守护进程与网络服务日志，支持关键词匹配、排除过滤与一键复制。', 'Search live router daemon and network logs with keyword and exclusion filters.'))
+			);
+			if (pageHeading) pageHeading.hidden = true;
+			view.prepend(head);
+		}
+		const container = view.closest('.container') || view.parentElement;
+		const tabmenu = container?.querySelector('#tabmenu');
+		if (tabmenu && tabmenu.style.display !== 'none' && tabmenu.querySelector('ul.tabs > li')) {
+			tabmenu.classList.add('qd-subtabs');
+			if (head.nextElementSibling !== tabmenu) head.after(tabmenu);
+		}
 		const box = area.parentElement;
 		const filters = el('details', 'qd-log-filters');
 		filters.open = view.clientWidth > 730;
@@ -268,7 +289,15 @@
 			area.wrap = area.wrap === 'off' ? 'soft' : 'off';
 			wrap.setAttribute('aria-pressed', String(area.wrap !== 'off'));
 		});
-		controls.append(search.label, previous, next, wrap);
+		const copyBtn = local('button', 'qd-copy', t('复制日志', 'Copy log'));
+		copyBtn.addEventListener('click', () => {
+			const val = area.value || '';
+			if (navigator.clipboard?.writeText) navigator.clipboard.writeText(val).catch(() => {});
+			const prev = copyBtn.textContent;
+			copyBtn.textContent = t('已复制', 'Copied');
+			setTimeout(() => { copyBtn.textContent = prev; }, 1400);
+		});
+		controls.append(search.label, previous, next, wrap, copyBtn);
 		const footer = el('div', 'qd-reader-foot');
 		const position = el('span', 'qd-position');
 		position.setAttribute('role','status');

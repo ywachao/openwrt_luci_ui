@@ -1,0 +1,130 @@
+#!/bin/sh /etc/rc.common
+
+START=95
+STOP=10
+USE_PROCD=1
+
+STRICT_PROXY_USER=strictproxy
+STRICT_PROXY_GROUP=strictproxy
+STRICT_PROXY_BINARY=/usr/lib/strict-proxy/strict-mihomo
+STRICT_PROXY_RUNNER=/usr/lib/strict-proxy/strict-proxy-run
+STRICT_PROXY_PRIVHELPER=/usr/sbin/capsh
+STRICT_PROXY_CONFIG=/etc/strict-proxy/config.yaml
+STRICT_PROXY_STATE=/var/lib/strict-proxy
+STRICT_PROXY_GUARD=/etc/strict-proxy/guard.nft
+STRICT_PROXY_UID=/etc/strict-proxy/uid
+
+strict_proxy_fail() {
+	logger -t strict-proxy "$1"
+	return 1
+}
+
+boot() {
+	# Reboot retains an owner's paused choice; only an explicit start enables it.
+	STRICT_PROXY_INTERNAL=1 STRICT_PROXY_TRANSACTION=0 start "$@"
+}
+
+shutdown() {
+	# Normal poweroff/reboot is not an owner's manual pause request.
+	STRICT_PROXY_INTERNAL=1 STRICT_PROXY_TRANSACTION=0 stop "$@"
+}
+
+start_service() {
+	local strict_uid strict_gid strict_expected
+	# Only owner/manual starts change intent. Follower lifecycle actions retain it.
+	if [ "${STRICT_PROXY_INTERNAL:-}" != 1 ]; then
+		ruby /usr/share/strict-proxy/follow-state.rb intent on >/dev/null 2>&1 || {
+			strict_proxy_fail 'Strict follow intent could not be recorded; proxy not started.'
+			return 1
+		}
+	fi
+	if ! ruby /usr/share/strict-proxy/follow-state.rb startup-check >/dev/null 2>&1; then
+		strict_proxy_fail 'Strict subscription state is incomplete or changed; proxy not started.'
+		if [ "${STRICT_PROXY_TRANSACTION:-}" != 1 ] &&
+			ruby /usr/share/strict-proxy/follow-state.rb desired >/dev/null 2>&1 &&
+			[ -x /usr/sbin/strict-proxy-follow ]; then
+			/usr/sbin/strict-proxy-follow queue </dev/null >/dev/null 2>&1 &
+		fi
+		return 1
+	fi
+	strict_uid=$(id -u "$STRICT_PROXY_USER" 2>/dev/null) || {
+		strict_proxy_fail 'Dedicated service account is unavailable; proxy not started.'
+		return 1
+	}
+	strict_gid=$(id -g "$STRICT_PROXY_USER" 2>/dev/null) || return 1
+	case "$strict_uid" in ''|0|*[!0-9]*) return 1 ;; esac
+	case "$strict_gid" in ''|0|*[!0-9]*) return 1 ;; esac
+	[ -f "$STRICT_PROXY_UID" ] && [ ! -L "$STRICT_PROXY_UID" ] &&
+		[ "$(stat -c %u "$STRICT_PROXY_UID")" = 0 ] || return 1
+	case "$(stat -c %a "$STRICT_PROXY_UID")" in 640|644|440|444) ;; *) return 1 ;; esac
+	strict_expected=$(cat "$STRICT_PROXY_UID") || return 1
+	case "$strict_expected" in ''|0|*[!0-9]*) return 1 ;; esac
+	[ "$strict_expected" = 454 ] || return 1
+	[ "$strict_uid" = "$strict_expected" ] && [ "$strict_gid" = "$strict_expected" ] || return 1
+	[ -f "$STRICT_PROXY_RUNNER" ] && [ ! -L "$STRICT_PROXY_RUNNER" ] &&
+		[ -x "$STRICT_PROXY_RUNNER" ] &&
+		[ "$(stat -c %u "$STRICT_PROXY_RUNNER")" = 0 ] &&
+		[ "$(stat -c %a "$STRICT_PROXY_RUNNER")" = 755 ] || return 1
+	[ -x "$STRICT_PROXY_PRIVHELPER" ] || return 1
+	[ -f "$STRICT_PROXY_BINARY" ] && [ ! -L "$STRICT_PROXY_BINARY" ] &&
+		[ -x "$STRICT_PROXY_BINARY" ] &&
+		[ "$(stat -c %u "$STRICT_PROXY_BINARY")" = 0 ] &&
+		[ "$(stat -c %a "$STRICT_PROXY_BINARY")" = 755 ] || {
+		strict_proxy_fail 'Independent binary failed ownership checks; proxy not started.'
+		return 1
+	}
+	[ -f "$STRICT_PROXY_CONFIG" ] && [ ! -L "$STRICT_PROXY_CONFIG" ] &&
+		[ "$(stat -c %u "$STRICT_PROXY_CONFIG")" = 0 ] &&
+		[ "$(stat -c %g "$STRICT_PROXY_CONFIG")" = "$strict_gid" ] &&
+		[ "$(stat -c %a "$STRICT_PROXY_CONFIG")" = 640 ] || {
+		strict_proxy_fail 'Private configuration failed ownership checks; proxy not started.'
+		return 1
+	}
+	# A failed/missing guard can never cause the unprivileged core to start.
+	/etc/init.d/strict-guard start >/dev/null 2>&1 &&
+		nft list chain inet strict_guard uid_output >/dev/null 2>&1 &&
+		nft list chain inet strict_guard strict_forward >/dev/null 2>&1 || {
+		strict_proxy_fail 'Independent guard is unavailable; proxy not started.'
+		return 1
+	}
+	[ ! -L "$STRICT_PROXY_STATE" ] || return 1
+	if [ -e "$STRICT_PROXY_STATE" ] && [ ! -d "$STRICT_PROXY_STATE" ]; then
+		return 1
+	fi
+	mkdir -p "$STRICT_PROXY_STATE" || return 1
+	chown "$STRICT_PROXY_USER:$STRICT_PROXY_GROUP" "$STRICT_PROXY_STATE" || return 1
+	chmod 700 "$STRICT_PROXY_STATE" || return 1
+
+	procd_open_instance
+	# procd's no_new_privs flag is not applied outside a jail on this firmware.
+	# capsh runs under the dedicated UID and sets the unprivileged sticky flag.
+	procd_set_param command "$STRICT_PROXY_PRIVHELPER" --no-new-privs --shell=/bin/sh -- -c "exec $STRICT_PROXY_RUNNER"
+	procd_set_param user "$STRICT_PROXY_USER"
+	procd_set_param group "$STRICT_PROXY_GROUP"
+	procd_set_param no_new_privs 1
+	procd_set_param respawn 3600 5 5
+	procd_set_param stdout 1
+	procd_set_param stderr 1
+	# Used by normal procd reload comparisons; no API or hot-reload watcher.
+	procd_set_param file "$STRICT_PROXY_CONFIG" "$STRICT_PROXY_GUARD" "$STRICT_PROXY_BINARY" "$STRICT_PROXY_RUNNER" "$STRICT_PROXY_UID"
+	procd_close_instance
+}
+
+stop_service() {
+	# procd must still stop the process when recording manual intent fails.
+	if [ "${STRICT_PROXY_INTERNAL:-}" != 1 ]; then
+		ruby /usr/share/strict-proxy/follow-state.rb intent off >/dev/null 2>&1 ||
+			logger -t strict-proxy 'Manual stop intent could not be recorded.'
+	fi
+	# procd terminates this instance; HOME's core and strict_guard are untouched.
+	logger -t strict-proxy 'Stopping independent proxy; strict-network guard remains active.'
+}
+
+status_service() {
+	if pidof strict-mihomo >/dev/null 2>&1; then
+		echo 'strict-proxy: running'
+		return 0
+	fi
+	echo 'strict-proxy: stopped'
+	return 1
+}

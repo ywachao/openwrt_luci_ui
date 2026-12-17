@@ -311,7 +311,11 @@
         const title = nativeTitle || node('h2');
         title.classList.add('qr-title');
         title.textContent = words('路由状态', 'Routing status');
-        heading.append(title);
+        const sub = node('p', 'qr-sub', words(
+            '查看内核实时路由表、ARP/NDP 邻居缓存与策略路由规则。',
+            'Inspect live kernel routing tables, ARP/NDP neighbours and policy rules.'
+        ));
+        heading.append(title, sub);
         view.insertBefore(heading, menu);
         view.classList.add('ql-routing');
         menu.classList.add('qr-families');

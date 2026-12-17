@@ -7,6 +7,9 @@
 			"path": "qinglan/l3_tunnel"
 		},
 		"depends": {
+			"fs": {
+				"/usr/local/sbin/l3-switch": "executable"
+			},
 			"acl": [ "luci-theme-qinglan-l3" ]
 		}
 	}

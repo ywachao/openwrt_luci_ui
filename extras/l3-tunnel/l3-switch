@@ -1,0 +1,567 @@
+#!/bin/sh
+set -e
+
+LOCK_FILE="/var/lock/l3-switch.lock"
+case "${1:-status}" in
+    mode|on|off|direct-on|direct-off|sync-dns|apply|reload)
+        if [ "${L3_SWITCH_LOCKED:-0}" != "1" ] && [ -x /usr/bin/flock ]; then
+            mkdir -p /var/lock
+            export L3_SWITCH_LOCKED=1
+            exec /usr/bin/flock -w 15 "$LOCK_FILE" "$0" "$@"
+        fi
+        ;;
+esac
+
+STATE_FILE="/etc/l3-tunnel/enabled-clients.txt"
+DIRECT_FILE="/etc/l3-tunnel/direct-clients.txt"
+CHNROUTE="/etc/l3-tunnel/chnroute.txt"
+BYPASS_IPS_FILE="/etc/l3-tunnel/bypass-ips.txt"
+FORCE_L3_FILE="/etc/l3-tunnel/force-l3-cidrs.txt"
+NFT_FILE="/tmp/l3-tunnel.nft"
+DIRECT_GUARD_NFTSET="/etc/l3-tunnel/direct-guard-nftset.conf"
+DNSMASQ_MAIN_CONF="/etc/dnsmasq.conf"
+PLACEHOLDER_MAC="02:00:00:00:00:00"
+DEFAULT_IP=""
+
+touch "$STATE_FILE" "$DIRECT_FILE"
+
+is_valid_lan_ip() {
+    printf "%s" "$1" | grep -Eq '^192\.168\.1\.([2-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-4])$'
+}
+
+normalize_mac() {
+    m=$(printf "%s" "$1" | tr 'A-Z' 'a-z' | tr -d ' \t\r\n')
+    printf "%s" "$m" | grep -Eq '^([0-9a-f]{2}:){5}[0-9a-f]{2}$' || return 1
+    case "$m" in
+        00:00:00:00:00:00|ff:ff:ff:ff:ff:ff|"$PLACEHOLDER_MAC")
+            return 1
+            ;;
+    esac
+    printf "%s" "$m"
+}
+
+get_mac_for_ip() {
+    target_ip="$1"
+    mac=$(ip -4 neigh show "$target_ip" dev br-lan 2>/dev/null | awk '/lladdr/ {print tolower($5); exit}' || true)
+    if [ -z "$mac" ]; then
+        mac=$(awk -v ip="$target_ip" '$3 == ip {print tolower($2); exit}' /tmp/dhcp.leases 2>/dev/null || true)
+    fi
+    if [ -z "$mac" ]; then
+        mac=$(uci show dhcp 2>/dev/null | awk -v target="$target_ip" -v sq="'" '
+            /^dhcp\.@host\[[0-9]+\]\.ip=/ {
+                sec=$0; sub(/\.ip=.*/, "", sec)
+                val=$0; sub(/^[^=]*=/, "", val); gsub(sq, "", val)
+                ip_by_sec[sec]=val
+            }
+            /^dhcp\.@host\[[0-9]+\]\.mac=/ {
+                sec=$0; sub(/\.mac=.*/, "", sec)
+                val=$0; sub(/^[^=]*=/, "", val); gsub(sq, "", val)
+                split(val, a, /[[:space:]]+/)
+                mac_by_sec[sec]=tolower(a[1])
+            }
+            END {
+                for (s in ip_by_sec) {
+                    if (ip_by_sec[s] == target && mac_by_sec[s] != "") {
+                        print mac_by_sec[s]; exit
+                    }
+                }
+            }
+        ' || true)
+    fi
+    normalize_mac "$mac" 2>/dev/null || true
+}
+
+get_ip_for_mac() {
+    target_mac=$(printf "%s" "$1" | tr 'A-Z' 'a-z')
+    ip_found=$(ip -4 neigh show dev br-lan 2>/dev/null | awk -v m="$target_mac" '/lladdr/ && tolower($5) == m {print $1; exit}' || true)
+    if [ -z "$ip_found" ]; then
+        ip_found=$(awk -v m="$target_mac" 'tolower($2) == m {print $3; exit}' /tmp/dhcp.leases 2>/dev/null || true)
+    fi
+    if [ -z "$ip_found" ]; then
+        ip_found=$(uci show dhcp 2>/dev/null | awk -v target="$target_mac" -v sq="'" '
+            /^dhcp\.@host\[[0-9]+\]\.ip=/ {
+                sec=$0; sub(/\.ip=.*/, "", sec)
+                val=$0; sub(/^[^=]*=/, "", val); gsub(sq, "", val)
+                ip_by_sec[sec]=val
+            }
+            /^dhcp\.@host\[[0-9]+\]\.mac=/ {
+                sec=$0; sub(/\.mac=.*/, "", sec)
+                val=$0; sub(/^[^=]*=/, "", val); gsub(sq, "", val)
+                n=split(val, a, /[[:space:]]+/)
+                for (i=1; i<=n; i++) {
+                    if (tolower(a[i]) == target) matched[sec]=1
+                }
+            }
+            END {
+                for (s in matched) {
+                    if (ip_by_sec[s] != "") {
+                        print ip_by_sec[s]; exit
+                    }
+                }
+            }
+        ' || true)
+    fi
+    if is_valid_lan_ip "$ip_found"; then
+        printf "%s" "$ip_found"
+    fi
+}
+
+sync_direct_guard_nftset() {
+    no_restart=0
+    [ "$1" = "--no-restart" ] && no_restart=1
+
+    tmp="${DIRECT_GUARD_NFTSET}.tmp.$$"
+    {
+        echo "# Auto-generated from /etc/dnsmasq.conf direct-guard block (nftset only)"
+        if [ -f "$DNSMASQ_MAIN_CONF" ]; then
+            sed -n '/^# BEGIN direct-guard/,/^# END direct-guard/p' "$DNSMASQ_MAIN_CONF" \
+                | grep -E '^nftset=/' | tr -d '\r' | sort -u || true
+        fi
+    } > "$tmp"
+
+    # Fallback to UCI direct-guard domains if /etc/dnsmasq.conf block is empty
+    if ! grep -q '^nftset=/' "$tmp"; then
+        {
+            echo "# Auto-generated fallback from UCI direct-guard"
+            for d in $(uci -q get direct-guard.claude.domain 2>/dev/null || true); do
+                [ -n "$d" ] && echo "nftset=/${d}/4#inet#direct_guard#learn4,6#inet#direct_guard#learn6"
+            done | sort -u
+        } > "$tmp"
+    fi
+
+    if [ -f "$DIRECT_GUARD_NFTSET" ] && cmp -s "$tmp" "$DIRECT_GUARD_NFTSET"; then
+        rm -f "$tmp"
+        return 0
+    fi
+
+    mv "$tmp" "$DIRECT_GUARD_NFTSET"
+    chmod 0644 "$DIRECT_GUARD_NFTSET"
+
+    if [ "$no_restart" -eq 0 ] && [ -x /etc/init.d/l3-direct-dns ]; then
+        if [ -f /var/run/l3-direct-dnsmasq.pid ] && kill -0 "$(cat /var/run/l3-direct-dnsmasq.pid 2>/dev/null)" 2>/dev/null; then
+            /etc/init.d/l3-direct-dns restart >/dev/null 2>&1 || true
+        fi
+    fi
+}
+
+reconcile_openclash_macs() {
+    desired_list="$PLACEHOLDER_MAC"
+    for m in $DIRECT_MACS_SPACED; do
+        desired_list="${desired_list} ${m}"
+    done
+
+    # 1) Reconcile UCI openclash.config.lan_ac_black_macs only if changed
+    current_uci=$(uci -q get openclash.config.lan_ac_black_macs 2>/dev/null | tr ' ' '\n' | tr 'A-Z' 'a-z' | sed '/^$/d' | sort -u | tr '\n' ' ')
+    desired_sorted=$(printf "%s\n" $desired_list | sort -u | tr '\n' ' ')
+    if [ "$current_uci" != "$desired_sorted" ]; then
+        uci -q delete openclash.config.lan_ac_black_macs 2>/dev/null || true
+        for m in $desired_sorted; do
+            uci add_list openclash.config.lan_ac_black_macs="$m"
+        done
+        uci commit openclash
+    fi
+
+    # 2) Reconcile runtime nft set inet fw4 lan_ac_black_macs (if OpenClash initialized it)
+    if nft list set inet fw4 lan_ac_black_macs >/dev/null 2>&1; then
+        current_nft=$(nft list set inet fw4 lan_ac_black_macs 2>/dev/null | grep -Eo '([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}' | tr 'A-Z' 'a-z' | sort -u || true)
+        for m in $desired_sorted; do
+            printf "%s\n" "$current_nft" | grep -qxF "$m" || nft add element inet fw4 lan_ac_black_macs "{ $m }" 2>/dev/null || true
+        done
+        for m in $current_nft; do
+            [ -z "$m" ] && continue
+            printf "%s\n" $desired_sorted | grep -qxF "$m" || nft delete element inet fw4 lan_ac_black_macs "{ $m }" 2>/dev/null || true
+        done
+    fi
+}
+
+remove_from_l3_state() {
+    rem_ip="$1"
+    [ -z "$rem_ip" ] && return 0
+    if [ -f "$STATE_FILE" ]; then
+        grep -vxF "$rem_ip" "$STATE_FILE" > "${STATE_FILE}.tmp.$$" || true
+        mv "${STATE_FILE}.tmp.$$" "$STATE_FILE"
+    fi
+    nft delete element inet fw4 lan_ac_black_ips "{ $rem_ip }" 2>/dev/null || true
+    if uci -q get openclash.config.lan_ac_black_ips 2>/dev/null | grep -qwF "$rem_ip"; then
+        uci del_list openclash.config.lan_ac_black_ips="$rem_ip" 2>/dev/null || true
+        uci commit openclash
+    fi
+}
+
+remove_from_direct_state() {
+    rem_mac="$1"
+    [ -z "$rem_mac" ] && return 0
+    if [ -f "$DIRECT_FILE" ]; then
+        awk -v m="$rem_mac" 'tolower($0) != m' "$DIRECT_FILE" > "${DIRECT_FILE}.tmp.$$" || true
+        mv "${DIRECT_FILE}.tmp.$$" "$DIRECT_FILE"
+    fi
+}
+
+build_and_apply() {
+    sync_direct_guard_nftset
+
+    # Always keep Fail-Closed blackhole in table 199 even if wg_us0 is down
+    ip route replace blackhole default table 199 metric 9999
+    if ip link show wg_us0 >/dev/null 2>&1; then
+        ip route replace default dev wg_us0 table 199 metric 100
+        ip rule del oif wg_us0 lookup 199 2>/dev/null || true
+        ip rule add oif wg_us0 lookup 199 pref 95
+    fi
+    ip rule del fwmark 0x199/0x199 lookup 199 2>/dev/null || true
+    ip rule add fwmark 0x199/0x199 lookup 199 pref 100
+
+    # 1) Gather L3 clients (by IP) and their MACs
+    CLIENTS=""
+    MACS=""
+    L3_MACS_SPACED=""
+    uci_ips_dirty=0
+    while IFS= read -r raw_ip || [ -n "$raw_ip" ]; do
+        ip=$(printf "%s" "$raw_ip" | tr -d ' \t\r\n')
+        [ -z "$ip" ] && continue
+        is_valid_lan_ip "$ip" || continue
+        case ", ${CLIENTS}," in
+            *", ${ip},"*) continue ;;
+        esac
+        CLIENTS="${CLIENTS}${CLIENTS:+, }${ip}"
+        mac=$(get_mac_for_ip "$ip")
+        if [ -n "$mac" ]; then
+            case " ${L3_MACS_SPACED} " in
+                *" ${mac} "*) ;;
+                *)
+                    MACS="${MACS}${MACS:+, }${mac}"
+                    L3_MACS_SPACED="${L3_MACS_SPACED} ${mac}"
+                    ;;
+            esac
+        fi
+        nft add element inet fw4 lan_ac_black_ips "{ $ip }" 2>/dev/null || true
+        if ! uci -q get openclash.config.lan_ac_black_ips 2>/dev/null | grep -qwF "$ip"; then
+            uci add_list openclash.config.lan_ac_black_ips="$ip"
+            uci_ips_dirty=1
+        fi
+    done < "$STATE_FILE"
+    [ "$uci_ips_dirty" -eq 1 ] && uci commit openclash
+
+    # 2) Gather Direct clients (by MAC) and enforce L3-wins conflict resolution
+    DIRECT_MACS=""
+    DIRECT_MACS_SPACED=""
+    direct_dirty=0
+    cleaned_direct="${DIRECT_FILE}.clean.$$"
+    : > "$cleaned_direct"
+    while IFS= read -r raw_mac || [ -n "$raw_mac" ]; do
+        [ -z "$(printf "%s" "$raw_mac" | tr -d ' \t\r\n')" ] && continue
+        mac=$(normalize_mac "$raw_mac" 2>/dev/null || true)
+        if [ -z "$mac" ]; then
+            direct_dirty=1
+            continue
+        fi
+        # Conflict check: if this MAC belongs to an active L3 client, L3 wins (Fail-Closed)
+        case " ${L3_MACS_SPACED} " in
+            *" ${mac} "*)
+                echo "l3-switch: WARN conflict detected for MAC ${mac} (active L3 client); L3 takes precedence, removing from direct list" >&2
+                direct_dirty=1
+                continue
+                ;;
+        esac
+        case " ${DIRECT_MACS_SPACED} " in
+            *" ${mac} "*)
+                direct_dirty=1
+                continue
+                ;;
+        esac
+        echo "$mac" >> "$cleaned_direct"
+        DIRECT_MACS="${DIRECT_MACS}${DIRECT_MACS:+, }${mac}"
+        DIRECT_MACS_SPACED="${DIRECT_MACS_SPACED} ${mac}"
+    done < "$DIRECT_FILE"
+
+    if [ "$direct_dirty" -eq 1 ]; then
+        mv "$cleaned_direct" "$DIRECT_FILE"
+    else
+        rm -f "$cleaned_direct"
+    fi
+
+    # 3) Reconcile OpenClash MAC blacklist (placeholder + direct MACs)
+    reconcile_openclash_macs
+
+    # 4) If neither L3 nor Direct has clients, remove l3_tunnel table cleanly
+    if [ -z "$CLIENTS" ] && [ -z "$DIRECT_MACS" ]; then
+        nft delete table inet l3_tunnel 2>/dev/null || true
+        echo "l3-switch: no active L3 or direct clients (all devices using OpenClash)"
+        return 0
+    fi
+
+    if [ -n "$CLIENTS" ]; then
+        if ! nft list chain inet fw4 forward_lan 2>/dev/null | grep -q "l3-tunnel-forward"; then
+            nft insert rule inet fw4 forward_lan oifname "wg_us0" accept comment "l3-tunnel-forward"
+        fi
+    fi
+
+    # 5) Atomically rebuild table inet l3_tunnel in one nft transaction
+    {
+        cat << 'ATOMIC_HEAD'
+add table inet l3_tunnel
+delete table inet l3_tunnel
+table inet l3_tunnel {
+ATOMIC_HEAD
+
+        if [ -n "$CLIENTS" ]; then
+            cat << 'L3_SET_HEAD'
+    set l3_clients {
+        type ipv4_addr
+L3_SET_HEAD
+            echo "        elements = { ${CLIENTS} }"
+            cat << 'L3_SET_MID1'
+    }
+
+    set l3_macs {
+        type ether_addr
+L3_SET_MID1
+            if [ -n "$MACS" ]; then
+                echo "        elements = { ${MACS} }"
+            fi
+            cat << 'L3_SET_MID2'
+    }
+
+    # Optional forced-L3 CIDR block (loaded from /etc/l3-tunnel/force-l3-cidrs.txt)
+    set force_l3_v4 {
+        type ipv4_addr
+        flags interval
+        auto-merge
+L3_SET_MID2
+            if [ -f "$FORCE_L3_FILE" ]; then
+                FORCE_ELEMS=$(awk 'NF && $1 !~ /^#/ { printf "%s%s", sep, $1; sep=", " }' "$FORCE_L3_FILE")
+                [ -n "$FORCE_ELEMS" ] && echo "        elements = { ${FORCE_ELEMS} }"
+            fi
+            cat << 'L3_BYPASS_HEAD'
+    }
+
+    set bypass_v4 {
+        type ipv4_addr
+        flags interval
+        auto-merge
+        elements = {
+            0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8,
+            169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16,
+            224.0.0.0/4, 240.0.0.0/4
+L3_BYPASS_HEAD
+            [ -f "$BYPASS_IPS_FILE" ] && awk 'NF && $1 !~ /^#/ { printf ", %s\n", $1 }' "$BYPASS_IPS_FILE"
+            [ -f "$CHNROUTE" ] && awk 'NF && $1 !~ /^#/ { printf ", %s\n", $1 }' "$CHNROUTE"
+            cat << 'L3_CHAINS'
+        }
+    }
+
+    # Block non-local IPv6 for L3 clients BEFORE openclash_mangle_v6 (-150)
+    chain prerouting_v6 {
+        type filter hook prerouting priority -195; policy accept;
+        iifname "br-lan" ether saddr @l3_macs ip6 daddr != { fe80::/10, fc00::/7, ff00::/8 } counter reject with icmpv6 admin-prohibited
+    }
+
+    # Mark overseas IPv4 traffic from L3 clients BEFORE openclash_mangle (-150)
+    chain prerouting_mark {
+        type filter hook prerouting priority -160; policy accept;
+        iifname "br-lan" ip saddr @l3_clients ip daddr @force_l3_v4 meta mark set 0x199 counter return
+        iifname "br-lan" ip saddr @l3_clients ip daddr @bypass_v4 counter return
+        iifname "br-lan" ip saddr @l3_clients meta mark set 0x199 counter
+    }
+
+    # HARD KILL-SWITCH: physically forbid L3 clients from leaking overseas IPv4 out WAN
+    chain forward_killswitch {
+        type filter hook forward priority filter - 5; policy accept;
+        iifname "br-lan" ip saddr @l3_clients oifname { "pppoe-wan", "eth1" } ip daddr @force_l3_v4 counter reject
+        iifname "br-lan" ip saddr @l3_clients oifname { "pppoe-wan", "eth1" } ip daddr != @bypass_v4 counter reject
+    }
+L3_CHAINS
+        fi
+
+        if [ -n "$DIRECT_MACS" ]; then
+            cat << 'DIRECT_SET_HEAD'
+    set direct_macs {
+        type ether_addr
+DIRECT_SET_HEAD
+            echo "        elements = { ${DIRECT_MACS} }"
+            echo "    }"
+        fi
+
+        cat << 'DNS_HEAD'
+    # Redirect DNS (port 53) BEFORE fw4 dstnat (-100): L3 -> :10553, Direct -> :5354
+    chain dstnat_dns {
+        type nat hook prerouting priority -110; policy accept;
+DNS_HEAD
+        if [ -n "$CLIENTS" ]; then
+            cat << 'DNS_L3'
+        iifname "br-lan" ip saddr @l3_clients meta l4proto { tcp, udp } th dport 53 counter redirect to :10553
+        iifname "br-lan" ether saddr @l3_macs meta nfproto ipv6 meta l4proto { tcp, udp } th dport 53 counter redirect to :10553
+DNS_L3
+        fi
+        if [ -n "$DIRECT_MACS" ]; then
+            cat << 'DNS_DIRECT'
+        iifname "br-lan" ether saddr @direct_macs meta l4proto { tcp, udp } th dport 53 counter redirect to :5354
+DNS_DIRECT
+        fi
+        cat << 'NFT_TAIL'
+    }
+}
+NFT_TAIL
+    } > "$NFT_FILE"
+
+    nft -f "$NFT_FILE"
+    rm -f "$NFT_FILE"
+    echo "l3-switch: ACTIVE l3_clients=[${CLIENTS}] l3_macs=[${MACS}] direct_macs=[${DIRECT_MACS}]"
+}
+
+set_mode() {
+    target_mode="$1"
+    target_arg="$2"
+    explicit_mac="$3"
+
+    target_ip=""
+    target_mac=""
+
+    if is_valid_lan_ip "$target_arg"; then
+        target_ip="$target_arg"
+        if [ -n "$explicit_mac" ]; then
+            target_mac=$(normalize_mac "$explicit_mac") || {
+                echo "l3-switch: invalid MAC address: $explicit_mac" >&2
+                exit 1
+            }
+        else
+            target_mac=$(get_mac_for_ip "$target_ip")
+        fi
+    elif norm_m=$(normalize_mac "$target_arg" 2>/dev/null); then
+        target_mac="$norm_m"
+        target_ip=$(get_ip_for_mac "$target_mac")
+    else
+        echo "l3-switch: invalid target (expected LAN IP 192.168.1.2-254 or valid MAC): $target_arg" >&2
+        exit 1
+    fi
+
+    case "$target_mode" in
+        l3)
+            if [ -z "$target_ip" ]; then
+                echo "l3-switch: L3 mode requires a valid LAN IP (could not resolve IP for $target_arg)" >&2
+                exit 1
+            fi
+            remove_from_direct_state "$target_mac"
+            grep -qxF "$target_ip" "$STATE_FILE" || echo "$target_ip" >> "$STATE_FILE"
+            build_and_apply
+            echo "l3-switch: MODE=l3 for ip=${target_ip} mac=${target_mac:-unknown}"
+            ;;
+        direct)
+            if [ -z "$target_mac" ]; then
+                echo "l3-switch: direct mode requires a MAC address (could not resolve MAC for ${target_arg}; pass MAC explicitly)" >&2
+                exit 1
+            fi
+            remove_from_l3_state "$target_ip"
+            grep -qxF "$target_mac" "$DIRECT_FILE" || echo "$target_mac" >> "$DIRECT_FILE"
+            build_and_apply
+            echo "l3-switch: MODE=direct for mac=${target_mac} ip=${target_ip:-unknown}"
+            ;;
+        openclash)
+            remove_from_l3_state "$target_ip"
+            remove_from_direct_state "$target_mac"
+            build_and_apply
+            echo "l3-switch: MODE=openclash for ip=${target_ip:-unknown} mac=${target_mac:-unknown}"
+            ;;
+        *)
+            echo "l3-switch: unknown mode: $target_mode (expected openclash|l3|direct)" >&2
+            exit 1
+            ;;
+    esac
+}
+
+CMD="${1:-status}"
+
+case "$CMD" in
+    mode)
+        [ $# -ge 3 ] || {
+            echo "Usage: l3-switch mode {openclash|l3|direct} <LAN_IP|MAC> [MAC]" >&2
+            exit 1
+        }
+        set_mode "$2" "$3" "$4"
+        ;;
+    on)
+        [ -n "${2:-$DEFAULT_IP}" ] || { echo "Usage: l3-switch on <LAN_IP> [MAC]" >&2; exit 1; }
+        set_mode "l3" "${2:-$DEFAULT_IP}" "$3"
+        ;;
+    off)
+        [ -n "${2:-$DEFAULT_IP}" ] || { echo "Usage: l3-switch off <LAN_IP> [MAC]" >&2; exit 1; }
+        set_mode "openclash" "${2:-$DEFAULT_IP}" "$3"
+        ;;
+    direct-on)
+        [ -n "$2" ] || { echo "Usage: l3-switch direct-on <LAN_IP|MAC> [MAC]" >&2; exit 1; }
+        set_mode "direct" "$2" "$3"
+        ;;
+    direct-off)
+        [ -n "$2" ] || { echo "Usage: l3-switch direct-off <LAN_IP|MAC> [MAC]" >&2; exit 1; }
+        set_mode "openclash" "$2" "$3"
+        ;;
+    sync-dns)
+        sync_direct_guard_nftset "$2"
+        ;;
+    apply|reload)
+        build_and_apply
+        ;;
+    status)
+        echo "=== WireGuard wg_us0 ==="
+        wg show wg_us0 2>/dev/null || echo "wg_us0 DOWN"
+        echo "=== Enabled L3 Clients (IP) ==="
+        cat "$STATE_FILE"
+        echo "=== Direct Clients (MAC) ==="
+        if [ -s "$DIRECT_FILE" ]; then
+            while IFS= read -r m || [ -n "$m" ]; do
+                m=$(printf "%s" "$m" | tr -d ' \t\r\n')
+                [ -z "$m" ] && continue
+                rip=$(get_ip_for_mac "$m")
+                echo "${m} (ip=${rip:-unknown})"
+            done < "$DIRECT_FILE"
+        else
+            echo "(none)"
+        fi
+        echo "=== Direct Bypass Health ==="
+        health_warn=0
+        if ! uci -q get openclash.config.lan_ac_black_macs 2>/dev/null | tr ' ' '\n' | tr 'A-Z' 'a-z' | grep -qxF "$PLACEHOLDER_MAC"; then
+            echo "WARN: placeholder MAC ${PLACEHOLDER_MAC} missing from UCI openclash.config.lan_ac_black_macs"
+            health_warn=1
+        fi
+        if ! nft list set inet fw4 lan_ac_black_macs >/dev/null 2>&1; then
+            echo "WARN: nft set inet fw4 lan_ac_black_macs does not exist (direct devices will fall back to OpenClash!)"
+            health_warn=1
+        else
+            nft_macs_now=$(nft list set inet fw4 lan_ac_black_macs 2>/dev/null | grep -Eo '([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}' | tr 'A-Z' 'a-z' || true)
+            while IFS= read -r dm || [ -n "$dm" ]; do
+                dm=$(normalize_mac "$dm" 2>/dev/null || true)
+                [ -z "$dm" ] && continue
+                if ! printf "%s\n" "$nft_macs_now" | grep -qxF "$dm"; then
+                    echo "WARN: direct MAC ${dm} missing from runtime inet fw4 lan_ac_black_macs"
+                    health_warn=1
+                fi
+            done < "$DIRECT_FILE"
+        fi
+        for oc_chain in openclash openclash_mangle openclash_mangle_v6; do
+            if nft list chain inet fw4 "$oc_chain" >/dev/null 2>&1; then
+                if ! nft list chain inet fw4 "$oc_chain" 2>/dev/null | grep -q "@lan_ac_black_macs"; then
+                    echo "WARN: OpenClash chain ${oc_chain} missing @lan_ac_black_macs return rule (restart OpenClash required)"
+                    health_warn=1
+                fi
+            fi
+        done
+        [ "$health_warn" -eq 0 ] && echo "OK (placeholder MAC, nft set, and OpenClash chains all verified)"
+        echo "=== Direct DNS (:5354) ==="
+        if [ -f /var/run/l3-direct-dnsmasq.pid ] && kill -0 "$(cat /var/run/l3-direct-dnsmasq.pid 2>/dev/null)" 2>/dev/null; then
+            echo "RUNNING pid=$(cat /var/run/l3-direct-dnsmasq.pid) nftset_rules=$(grep -c '^nftset=/' "$DIRECT_GUARD_NFTSET" 2>/dev/null || echo 0)"
+        else
+            echo "STOPPED"
+        fi
+        echo "=== OpenClash Blacklist Sets ==="
+        nft list set inet fw4 lan_ac_black_ips 2>/dev/null || echo "(no lan_ac_black_ips)"
+        nft list set inet fw4 lan_ac_black_macs 2>/dev/null || echo "(no lan_ac_black_macs)"
+        echo "=== Active nftables l3_tunnel Counters ==="
+        nft list chain inet l3_tunnel prerouting_mark 2>/dev/null || echo "l3_tunnel table inactive"
+        nft list chain inet l3_tunnel forward_killswitch 2>/dev/null || true
+        nft list chain inet l3_tunnel dstnat_dns 2>/dev/null || true
+        nft list chain inet l3_tunnel prerouting_v6 2>/dev/null || true
+        ;;
+    *)
+        echo "Usage: l3-switch {mode <openclash|l3|direct> <IP|MAC> [MAC]|on [IP]|off [IP]|direct-on <IP|MAC>|direct-off <IP|MAC>|sync-dns|apply|status}"
+        exit 1
+        ;;
+esac

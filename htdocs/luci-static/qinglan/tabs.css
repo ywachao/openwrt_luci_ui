@@ -1,21 +1,21 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 @layer qinglan-controls {
   body.ql-theme {
-    --ql-tab-track: light-dark(#eaf0eb, #28332d);
-    --ql-tab-edge: light-dark(#d4dfd6, #3e4b42);
-    --ql-tab-face: light-dark(#fff, #3d4b42);
-    --ql-tab-selected-edge: light-dark(#c0d3c5, #5a6b5f);
+    --ql-tab-track: light-dark(#eaf0eb, #141e1b);
+    --ql-tab-edge: light-dark(#d4dfd6, #2d3d35);
+    --ql-tab-face: light-dark(#fff, #22362e);
+    --ql-tab-selected-edge: light-dark(#c0d3c5, #3e6252);
     --ql-tab-ink: var(--ql-muted);
-    --ql-tab-selected: light-dark(#1b5741, #d7f2dd);
-    --ql-tab-hover: light-dark(#e1e9e2, #334037);
-    --ql-tab-shadow: 0 1px 3px rgb(10 35 20 / 10%);
+    --ql-tab-selected: light-dark(#1b5741, #e6f7ec);
+    --ql-tab-hover: light-dark(#e1e9e2, #1d2c26);
+    --ql-tab-shadow: 0 1px 3px rgb(10 35 20 / 12%);
   }
 
   /* Native page links and LuCI tab menus are lists. Some plugins put the
      click target on their li, while others provide a button or an anchor. */
   body.ql-theme :is(
     #tabmenu > ul.tabs,
-    ul.cbi-tabmenu:not(.qw-native-devices),
+    #maincontent ul.cbi-tabmenu:not(.qw-native-devices),
     .qr-sections:has(> .qr-section-tab),
     .ov-dashboard .activity .segment:has(> button),
     .user-view-toolbar:has(> .view-mode-btn),
@@ -137,7 +137,7 @@
     display: none !important;
   }
   body.ql-theme #tabmenu > ul.tabs {
-    margin: 0 0 18px !important;
+    margin: 0 !important;
   }
   body.ql-theme .user-view-toolbar:has(> .view-mode-btn) {
     margin-inline-start: auto !important;
@@ -158,31 +158,15 @@
     --ql-tab-hover: #274638;
   }
 
-  /* These settings and dialogs use a section index beside the form on
-     desktop. At smaller sizes the same native list becomes one scroll rail. */
-  @media (min-width: 1050px) {
-    body.ql-theme :is(#view.qf-view,#modal_overlay .qf-dialog) .qf-local-tabs > ul.cbi-tabmenu:not([hidden],.hidden,[style*="display:none"],[style*="display: none"]):has(> li:not([hidden],.hidden,[style*="display:none"],[style*="display: none"])) {
-      display: flex !important;
-      flex-direction: column !important;
-      inline-size: 100% !important;
-      overflow: visible !important;
-      margin: 0 !important;
-      & > li > a {
-        justify-content: flex-start !important;
-        text-align: start !important;
-        white-space: normal !important;
-        overflow-wrap: anywhere;
-      }
-    }
-  }
+  /* Local tabs stay cleanly horizontal on all viewports (no floating vertical sidebar). */
   /* LuCI focuses form tabs with preventScroll. Wrapping these particular
      menus keeps keyboard-selected sections on screen as well as touchable. */
   @media (max-width: 1049px) {
-    body.ql-theme :is(#view.qf-view,#modal_overlay .qf-dialog) :is(.qf-primary-tabs,.qf-local-tabs) > ul.cbi-tabmenu:not([hidden],.hidden,[style*="display:none"],[style*="display: none"]):has(> li:nth-child(4)) {
+    body.ql-theme #view.qf-view :is(.qf-primary-tabs,.qf-local-tabs) > ul.cbi-tabmenu:not([hidden],.hidden,[style*="display:none"],[style*="display: none"]):has(> li:nth-child(4)) {
       display: flex !important;
       flex-wrap: wrap !important;
     }
-    body.ql-theme :is(#view.qf-view,#modal_overlay .qf-dialog) :is(.qf-primary-tabs,.qf-local-tabs) > ul.cbi-tabmenu:not(:has(> li:nth-child(4))) {
+    body.ql-theme #view.qf-view :is(.qf-primary-tabs,.qf-local-tabs) > ul.cbi-tabmenu:not(:has(> li:nth-child(4))) {
       grid-auto-columns: minmax(0, 1fr) !important;
       & > li > a {
         white-space: normal !important;

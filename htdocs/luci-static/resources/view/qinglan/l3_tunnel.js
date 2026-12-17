@@ -280,7 +280,7 @@ return view.extend({
 				]),
 				E('div', { 'class': 'ql-l3-tip' }, [
 					svgIcon('info'),
-					E('span', {}, '提示：设为「L3 隧道」或「纯直连」的手机/平板建议将 Wi-Fi「私有地址 / 随机 MAC」设为固定或关闭。纯直连设备按 MAC 绕过 OpenClash 与 L3，走运营商原生 IPv4/IPv6 与独立 :5354 纯净 DNS，并保留 direct_guard 防护（无法直连 Claude）。切换模式对新连接即时生效，若需彻底重置旧长连接，建议在设备上开关一次 Wi-Fi。')
+					E('span', {}, '提示：设为「L3 隧道」或「纯直连」的手机/平板建议将 Wi-Fi「私有地址 / 随机 MAC」设为固定或关闭。纯直连设备按 MAC 绕过 OpenClash 与 L3，走运营商原生 IPv4/IPv6 与独立 :5354 纯净 DNS，并保留防直连规则。切换模式对新连接即时生效，若需彻底重置旧长连接，建议在设备上开关一次 Wi-Fi。')
 				]),
 				this.listBox,
 				this.footBox

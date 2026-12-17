@@ -1,0 +1,67 @@
+{
+  "log": {
+    "level": "warn"
+  },
+  "dns": {
+    "servers": [
+      {
+        "tag": "dns_remote",
+        "address": "https://1.1.1.1/dns-query",
+        "detour": "relay_out"
+      },
+      {
+        "tag": "dns_local",
+        "address": "223.5.5.5",
+        "detour": "direct"
+      }
+    ],
+    "rules": [
+      {
+        "rule_set": ["geosite-cn"],
+        "server": "dns_local"
+      }
+    ],
+    "final": "dns_remote"
+  },
+  "inbounds": [
+    {
+      "type": "direct",
+      "tag": "dns-in",
+      "listen": "::",
+      "listen_port": 10553
+    },
+    {
+      "type": "direct",
+      "tag": "wg-relay-in",
+      "listen": "127.0.0.1",
+      "listen_port": 51820,
+      "network": "udp",
+      "override_address": "198.51.100.20",
+      "override_port": 51820
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "socks",
+      "tag": "relay_out",
+      "server": "203.0.113.10",
+      "server_port": 1080
+    },
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "inbound": ["dns-in"],
+        "action": "hijack-dns"
+      },
+      {
+        "inbound": ["wg-relay-in"],
+        "outbound": "relay_out"
+      }
+    ]
+  }
+}

@@ -10,14 +10,14 @@
 html[data-theme="qinglan"] body.ql-theme {
   --ql-sans: "Qinglan Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
   --ql-mono: "Qinglan Plex Mono", "SFMono-Regular", Menlo, Consolas, monospace;
-  --ql-bg: light-dark(#f6f7f4,#15191a);
-  --ql-paper: light-dark(#fff,#1e2424);
-  --ql-rail: light-dark(#fcfcfa,#191e1f);
-  --ql-soft: light-dark(#eff2ee,#2a3030);
-  --ql-rule: light-dark(#e6eae5,#323939);
-  --ql-line: light-dark(#d9dfda,#3b4342);
-  --ql-ink: light-dark(#182923,#eef1ed);
-  --ql-muted: light-dark(#57675f,#aeb9b2);
+  --ql-bg: light-dark(#f6f7f4, #121b19);
+  --ql-paper: light-dark(#ffffff, #1a2421);
+  --ql-rail: light-dark(#fcfdfb, #16201c);
+  --ql-soft: light-dark(#eef2ed, #27352e);
+  --ql-rule: light-dark(#e9eee8, #2e3c34);
+  --ql-line: light-dark(#dde3dd, #35453e);
+  --ql-ink: light-dark(#182925, #e6eee9);
+  --ql-muted: light-dark(#566963, #b1beb7);
   font-family: var(--ql-sans);
 }
 body.ql-theme #mainmenu.main-left:has(.ql-navigation) {
@@ -35,18 +35,56 @@ body.ql-theme #mainmenu .ql-menu-groups {
 body[data-page="admin-status-channel_analysis"] #maincontent > .container:has(#view .cbi-title-section > h2.cbi-title-field) > .ql-page-title {
   display: none;
 }
+body[data-page="admin-status-channel_analysis"] #view .cbi-title-section[hidden] {
+  display: none !important;
+}
 body[data-page="admin-status-channel_analysis"] #view .cbi-title-section {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-  margin-bottom: 14px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px;
+  margin-bottom: 8px;
+}
+body[data-page="admin-status-channel_analysis"] #view .qw-page-sub {
+  margin: 0 0 20px;
+  color: var(--ql-muted);
+  font: 450 14px/1.6 var(--ql-sans);
+}
+body[data-page="admin-status-channel_analysis"] #view .qw-channel-rescan {
+  min-height: 40px !important;
+  padding: 0 18px !important;
+  border-radius: 9px !important;
+  background: var(--ql-action) !important;
+  border-color: var(--ql-action) !important;
+  color: var(--ql-on-action) !important;
+  font-weight: 600 !important;
+  opacity: 1 !important;
+}
+body[data-page="admin-status-channel_analysis"] #view .qw-channel-empty {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 56px 24px;
+  border: 1px dashed var(--ql-line);
+  border-radius: 16px;
+  background: var(--ql-paper);
+}
+body[data-page="admin-status-channel_analysis"] #view .qw-channel-empty strong {
+  color: var(--ql-ink);
+  font: 640 15px/1.4 var(--ql-sans);
+}
+body[data-page="admin-status-channel_analysis"] #view .qw-channel-empty p {
+  margin: 0;
+  max-width: 460px;
+  color: var(--ql-muted);
+  font: 450 13.5px/1.6 var(--ql-sans);
 }
 body.ql-core[data-page="admin-status-channel_analysis"] #view .cbi-title-section > h2.cbi-title-field {
   margin: 0; padding: 0; border: 0; background: none; box-shadow: none;
-  color: var(--ql-ink); font: 680 clamp(24px, 2.55vw, 40px)/1.24 var(--ql-sans);
-  letter-spacing: -.035em;
+  color: var(--ql-ink); font: 720 clamp(26px, 2.5vw, 34px)/1.18 var(--ql-sans);
+  letter-spacing: -.04em;
 }
 body[data-page="admin-status-channel_analysis"] #view #channel_graph {
   box-sizing: border-box;
-  border: 1px solid var(--ql-line) !important; border-radius: 10px;
+  border: 1px solid var(--ql-line) !important; border-radius: 16px;
   background: var(--ql-paper) !important; overflow: hidden;
 }
 body[data-page="admin-status-channel_analysis"] #channel_graph line[style*="stroke:black"] {
@@ -104,52 +142,230 @@ body.ql-core :is(#view, .modal) :is(button,input):is(.btn,.cbi-button):disabled 
 .ql-core :where(#view,.modal) :where(.cbi-button:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible) {
   outline: 2px solid var(--ql-focus); outline-offset: 3px;
 }
-.ql-core #tabmenu ul.tabs { width: fit-content; max-width: 100%; flex-wrap: wrap; margin-bottom: 20px; }
+.ql-core #tabmenu ul.tabs { width: fit-content; max-width: 100%; flex-wrap: wrap; margin: 0 !important; }
+
+/* Strict 20px architectural layout grid for all Monitoring core views */
+.ql-core #view:is(.qw-firewall, .qw-realtime, .qw-channel) {
+  display: grid !important;
+  gap: 20px !important;
+  align-content: start;
+}
+.ql-core #view:is(.qw-firewall, .qw-realtime, .qw-channel) > :is(.cbi-map, .cbi-section, div:not([hidden])) {
+  margin: 0 !important;
+}
+.ql-core #view .qw-head-group {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--ql-rule);
+  margin: 0 !important;
+}
+.ql-core #view .qw-head-group::before,
+.ql-core #view .qw-head-group::after {
+  content: none !important;
+  display: none !important;
+}
+.ql-core #view .qw-head-left { display: grid; gap: 4px; min-width: 0; justify-items: start; }
+.ql-core #view .qw-head-right { justify-self: end; }
+.ql-core #view .qw-eyebrow {
+  color: var(--ql-muted);
+  font: 600 12px/1.3 var(--ql-sans);
+  letter-spacing: 0.01em;
+}
+.ql-core #view .qw-title {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: var(--ql-ink);
+  font: 720 clamp(26px, 2.4vw, 32px)/1.18 var(--ql-sans);
+  letter-spacing: -0.04em;
+}
+.ql-core #view .qw-desc {
+  margin: 2px 0 0 !important;
+  color: var(--ql-muted);
+  font: 450 13.5px/1.55 var(--ql-sans);
+}
+.ql-core #view #tabmenu.qw-subtabs {
+  display: block;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.ql-core #view #tabmenu.qw-subtabs > ul.tabs { margin: 0 !important; }
+.ql-core #view .qw-panel-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px;
+  flex-wrap: nowrap;
+  padding: 16px 22px;
+  margin: -20px -22px 20px;
+  border-bottom: 1px solid var(--ql-rule);
+  order: -2;
+}
+.ql-core #view .qw-panel-bar h3 {
+  width: auto !important;
+  flex: 0 1 auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font: 650 16px/1.35 var(--ql-sans);
+  color: var(--ql-ink);
+}
+.ql-core #view .qw-band-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--ql-line);
+  background: var(--ql-soft);
+  color: var(--ql-muted);
+  font: 550 11.5px/1 var(--ql-mono);
+}
+
+/* Channel Analysis band cards + workspace panel */
+.ql-core #view.qw-channel .qw-channel-bands {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.ql-core #view.qw-channel .qw-band-card {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 20px 22px;
+  border: 1px solid var(--ql-line);
+  border-radius: 16px;
+  background: var(--ql-paper);
+}
+.ql-core #view.qw-channel .qw-band-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ql-core #view.qw-channel .qw-band-kicker {
+  color: var(--ql-accent);
+  font: 640 12px/1.3 var(--ql-mono);
+}
+.ql-core #view.qw-channel .qw-band-title {
+  color: var(--ql-ink);
+  font: 660 16px/1.35 var(--ql-sans);
+}
+.ql-core #view.qw-channel .qw-band-desc {
+  margin: 0;
+  color: var(--ql-muted);
+  font: 450 13px/1.6 var(--ql-sans);
+}
+.ql-core #view.qw-channel .qw-channel-panel {
+  border: 1px solid var(--ql-line);
+  border-radius: 16px;
+  background: var(--ql-paper);
+  overflow: hidden;
+}
+.ql-core #view.qw-channel .qw-channel-panel > .qw-panel-bar {
+  margin: 0;
+}
+.ql-core #view.qw-channel .qw-channel-empty {
+  border: 0;
+  border-radius: 0;
+  padding: 48px 24px;
+  gap: 12px;
+}
+
+/* Connections filter toolbar & table spacing */
+.ql-core #view.qw-realtime .qw-conn-toolbar {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin: 20px 0 14px !important;
+  padding-top: 20px;
+  border-top: 1px solid var(--ql-rule);
+}
+.ql-core #view.qw-realtime .qw-conn-toolbar input {
+  flex: 1 1 auto !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  border-radius: 9px !important;
+}
+.ql-core #view.qw-realtime .qw-conn-toolbar button {
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 16px !important;
+  border-radius: 9px !important;
+  white-space: nowrap !important;
+}
+.ql-core #view.qw-realtime .qw-conn-table {
+  margin: 0 !important;
+  border: 1px solid var(--ql-rule) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+}
+@media (max-width: 820px) {
+  .ql-core #view.qw-channel .qw-channel-bands { grid-template-columns: minmax(0, 1fr); }
+}
 .ql-core #view.qw-firewall .qw-chain-browser {
-  display: grid; grid-template-columns: minmax(165px, .8fr) minmax(0,3fr); gap: 0;
-  border: 1px solid var(--ql-line); border-radius: 16px; overflow: clip; margin: 0 0 24px;
+  display: grid; grid-template-columns: minmax(188px, .76fr) minmax(0, 3fr); gap: 0;
+  border: 1px solid var(--ql-line); border-radius: 16px; overflow: clip; margin: 0 0 20px;
   background: var(--ql-paper);
 }
 .ql-core #view.qw-firewall .qw-chain-table-title {
-  grid-column: 1/-1; display:flex; align-items:center; margin:0; padding:18px 22px;
-  border: 0; border-bottom: 1px solid var(--ql-line); border-radius:0; background:var(--ql-paper); box-shadow:none;
+  grid-column: 1/-1; display:flex; align-items:center; justify-content:space-between; gap:12px;
+  margin:0; padding:16px 22px;
+  border: 0; border-bottom: 1px solid var(--ql-rule); border-radius:0; background:var(--ql-paper); box-shadow:none;
 }
-.ql-core #view.qw-firewall .qw-chain-table-title h3 { margin:0; padding:0; font:650 19px/1.45 var(--ql-sans); }
+.ql-core #view.qw-firewall .qw-chain-table-title h3 { margin:0; padding:0; font:650 17px/1.4 var(--ql-sans); letter-spacing:-.015em; }
 .ql-core #view.qw-firewall .qw-chain-rail {
-  display:flex; flex-direction:column; align-self:stretch; gap:2px; min-width:0;
-  padding:16px 12px; border-inline-end:1px solid var(--ql-line); background:var(--ql-bg);
+  display:flex; flex-direction:column; align-self:stretch; gap:3px; min-width:0;
+  padding:16px 12px; border-inline-end:1px solid var(--ql-rule); background:var(--ql-rail);
 }
-.ql-core .qw-chain-caption { display:flex; justify-content:space-between; align-items:center; padding:0 9px 9px; font:600 12px/1.4 var(--ql-sans); color:var(--ql-muted); }
-.ql-core .qw-chain-total { font:12px/1.5 var(--ql-mono); }
+.ql-core .qw-chain-caption { display:flex; justify-content:space-between; align-items:center; padding:0 10px 10px; font:620 12px/1.4 var(--ql-sans); color:var(--ql-muted); }
+.ql-core .qw-chain-total {
+  padding: 1px 7px; border-radius: 999px; background: var(--ql-soft);
+  font: 600 11px/1.5 var(--ql-mono); color: var(--ql-muted);
+}
 .ql-core #view.qw-firewall .qw-chain-item {
-  display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:33px; padding:6px 10px;
-  border:0; border-radius:6px; background:transparent; color:var(--ql-muted); font:12px/1.45 var(--ql-mono); text-align:start; cursor:pointer;
+  display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:34px; padding:6px 10px;
+  border:0; border-radius:8px; background:transparent; color:var(--ql-muted); font:500 12.5px/1.4 var(--ql-mono); text-align:start; cursor:pointer;
 }
 .ql-core #view.qw-firewall .qw-chain-name {overflow-wrap:anywhere;}
-.ql-core #view.qw-firewall .qw-chain-item:hover {background:var(--ql-soft);}
-.ql-core #view.qw-firewall .qw-chain-item[aria-pressed=true] { background:var(--ql-tint); color:var(--ql-accent); box-shadow:inset 3px 0 var(--ql-accent); }
-.ql-core #view.qw-firewall .qw-rule-count { font-size:11px; opacity:.9; }
+.ql-core #view.qw-firewall .qw-chain-item:hover {background:var(--ql-soft); color:var(--ql-ink);}
+.ql-core #view.qw-firewall .qw-chain-item[aria-pressed=true] { background:var(--ql-tint); color:var(--ql-accent); font-weight:650; box-shadow:inset 3px 0 var(--ql-accent); }
+.ql-core #view.qw-firewall .qw-rule-count { font-size:11px; opacity:.88; font-variant-numeric:tabular-nums; }
 .ql-core #view.qw-firewall .qw-chain-select {display:none;}
 .ql-core #view.qw-firewall .nft-chains { min-width:0; margin:0; padding:0; }
-.ql-core #view.qw-firewall .qw-chain-browser .nft-chain { display:block; margin:0; padding:clamp(12px,2vw,25px); background:transparent; border:0; box-shadow:none; border-radius:0; overflow-x:auto; }
+.ql-core #view.qw-firewall .qw-chain-browser .nft-chain { display:block; margin:0; padding:22px 24px; background:transparent; border:0; box-shadow:none; border-radius:0; overflow-x:auto; }
 .ql-core #view.qw-firewall .qw-chain-browser .nft-chain[hidden] {display:none;}
-.ql-core #view.qw-firewall .nft-chain h4 { margin:0 0 12px; padding:0; background:none; font:640 18px/1.45 var(--ql-sans); }
-.ql-core #view.qw-firewall .nft-chain-hook { margin:0 0 16px; padding:10px 14px; border-inline-start:3px solid var(--ql-accent); background:var(--ql-soft); font:13px/1.6 var(--ql-sans); }
-.ql-core #view.qw-firewall .nft-chain-hook ul {margin:0; padding-inline-start:14px;}
-.ql-core #view.qw-firewall .nft-rules {width:100%; border-collapse:collapse; margin:0;}
-.ql-core #view.qw-firewall .nft-rules :is(td,th) { padding:9px 10px; text-align:start; vertical-align:top; border-bottom:1px solid var(--ql-rule); background:var(--ql-paper); }
-.ql-core #view.qw-firewall .nft-rules th { background:var(--ql-soft); }
+.ql-core #view.qw-firewall .nft-chain h4 { margin:0 0 14px; padding:0; background:none; font:650 17px/1.4 var(--ql-sans); letter-spacing:-.015em; }
+.ql-core #view.qw-firewall .nft-chain-hook {
+  margin:0 0 18px; padding:12px 16px; border:1px solid var(--ql-rule); border-inline-start:3px solid var(--ql-accent);
+  border-radius:10px; background:var(--ql-rail); font:13px/1.6 var(--ql-sans); color:var(--ql-ink);
+}
+.ql-core #view.qw-firewall .nft-chain-hook ul {margin:0; padding-inline-start:16px;}
+.ql-core #view.qw-firewall .nft-rules {width:100%; border-collapse:collapse; margin:0; border:1px solid var(--ql-rule); border-radius:10px; overflow:hidden;}
+.ql-core #view.qw-firewall .nft-rules :is(td,th) { padding:11px 14px; text-align:start; vertical-align:top; border-bottom:1px solid var(--ql-rule); background:var(--ql-paper); font-size:13px; }
+.ql-core #view.qw-firewall .nft-rules th { background:var(--ql-rail); color:var(--ql-muted); font:620 12px/1.4 var(--ql-sans); }
 .ql-core #view.qw-firewall .nft-rules .ifacebadge { margin:2px; max-width:100%; white-space:normal; overflow-wrap:anywhere; font-size:12px; }
-.ql-core #view.qw-realtime .qw-telemetry { padding:clamp(12px,2vw,24px); }
+.ql-core #view.qw-realtime .qw-telemetry { padding:20px 22px 22px; }
 .ql-core #view.qw-realtime .qw-telemetry > br { display:none; }
-.ql-core #view.qw-realtime .qw-plot {border-radius:8px; border:1px solid var(--ql-rule); background:var(--ql-paper); overflow:hidden;}
-.ql-core #view.qw-realtime table.qw-graph-stats {display:block; border:0; background:none; margin:16px 0 0;}
+.ql-core #view.qw-realtime .qw-plot {border-radius:12px; border:1px solid var(--ql-rule); background:var(--ql-paper); overflow:hidden;}
+.ql-core #view.qw-realtime table.qw-graph-stats {display:block; border:0; background:none; margin:0 0 20px;}
+.ql-core #view.qw-realtime table.qw-graph-stats:has(> tr),
 .ql-core #view.qw-realtime .qw-graph-stats tbody {
-  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr)); gap:10px;
+  display:grid !important; grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr)) !important; gap:16px !important;
 }
 .ql-core #view.qw-realtime .qw-graph-stats tr {
-  display:grid; grid-template-columns:auto 1fr; align-content:start; align-items:baseline; gap:2px 8px;
-  padding:12px 16px; margin:0; border:1px solid var(--ql-line); border-radius:10px; background:var(--ql-paper);
+  display:grid; grid-template-columns:auto 1fr; align-content:start; align-items:baseline; gap:3px 10px;
+  padding:16px 20px; margin:0; border:1px solid var(--ql-line); border-radius:12px; background:var(--ql-rail);
 }
 .ql-core #view.qw-realtime .qw-graph-stats td {
   display:block; float:none; min-width:0; width:auto; padding:1px 0; margin:0; background:none; border:0;
@@ -206,7 +422,8 @@ body.ql-core :is(#view, .modal) :is(button,input):is(.btn,.cbi-button):disabled 
   content:""; width:8px; height:8px; border-radius:50%; background:var(--qw-series);
 }
 @media(max-width:620px){
-  .ql-core #view.qw-realtime .qw-graph-stats tbody{display:flex; flex-direction:column; gap:5px;}
+  .ql-core #view.qw-realtime table.qw-graph-stats:has(> tr),
+  .ql-core #view.qw-realtime .qw-graph-stats tbody{display:flex !important; flex-direction:column !important; gap:5px !important;}
   .ql-core #view.qw-realtime .qw-graph-stats tr{display:grid;grid-template-columns:minmax(80px,1.3fr) 1fr 1fr;gap:3px 8px;padding:8px 12px;}
   .ql-core #view.qw-realtime .qw-graph-stats td:first-child{grid-column:1;grid-row:1;}
   .ql-core #view.qw-realtime .qw-graph-stats td:nth-child(2){grid-column:1;grid-row:2;padding:2px 0;font-size:15px;}
@@ -218,7 +435,7 @@ body.ql-core :is(#view, .modal) :is(button,input):is(.btn,.cbi-button):disabled 
 /* The interface belongs to the chart it labels. The hidden native tabs retain
    LuCI's selection, storage and polling lifecycle on multi-interface routers. */
 .ql-core #view.qw-realtime .qw-bandwidth-map {
-  margin-top:17px; padding:0; min-width:0; border:1px solid var(--ql-line); border-radius:14px;
+  margin-top:0; padding:0; min-width:0; border:1px solid var(--ql-line); border-radius:16px;
   background:var(--ql-paper); overflow:clip;
 }
 .ql-core #view.qw-realtime .qw-bandwidth-map > .qw-native-devices,
@@ -226,7 +443,7 @@ body.ql-core :is(#view, .modal) :is(button,input):is(.btn,.cbi-button):disabled 
 .ql-core #view.qw-realtime .qw-bandwidth-bar[hidden] {display:none!important;}
 .ql-core #view.qw-realtime .qw-bandwidth-bar {
   display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px 16px;
-  padding:14px clamp(14px,2vw,24px); border-bottom:1px solid var(--ql-rule); color:var(--ql-ink);
+  padding:16px 22px; border-bottom:1px solid var(--ql-rule); color:var(--ql-ink);
 }
 .ql-core #view.qw-realtime .qw-bandwidth-title {
   background:none; border:0; margin:0; padding:0; font:640 clamp(16px,1.35vw,20px)/1.45 var(--ql-sans);
@@ -256,8 +473,20 @@ body.ql-core :is(#view, .modal) :is(button,input):is(.btn,.cbi-button):disabled 
 }
 
 .ql-core[data-page="admin-status-realtime-bandwidth"] #view > .cbi-map-descr {
-  margin:6px 0 16px; padding:0; line-height:1.55;
+  margin:0 0 16px; padding:0; line-height:1.6;
 }
+.ql-core #view.qw-realtime > .cbi-section:not(.qw-bandwidth-map),
+.ql-core #view.qw-realtime > div > .cbi-section.qw-telemetry,
+.ql-core #view.qw-realtime .qw-telemetry:not(.qw-bandwidth-map .qw-telemetry) {
+  border: 1px solid var(--ql-line);
+  border-radius: 16px;
+  background: var(--ql-paper);
+  margin: 0 !important;
+}
+.ql-core #view.qw-realtime .qw-telemetry .qw-graph-stats { order: -1; margin: 0 0 20px !important; }
+.ql-core #view.qw-realtime .qw-telemetry > .right { margin-top: 10px !important; color: var(--ql-muted); font-size: 12px; }
+.ql-core #view.qw-realtime > .cbi-map-descr,
+.ql-core #view.qw-realtime > div > .cbi-map-descr { display: none !important; }
 @media(max-width:440px) {
   .ql-core #view.qw-realtime .qw-bandwidth-source {gap:5px;}
   .ql-core #view.qw-realtime .qw-source-select {max-width:34vw;}

@@ -1,0 +1,163 @@
+#!/bin/sh /etc/rc.common
+
+# This service owns only inet strict_guard. Stopping it never opens an exit.
+START=12
+STOP=99
+EXTRA_COMMANDS="status"
+EXTRA_HELP="        status          Show whether the complete independent guard is ready"
+
+STRICT_GUARD_FILE=/etc/strict-proxy/guard.nft
+STRICT_GUARD_LOCK=/var/lock/strict-guard.lock
+
+strict_guard_disable_wifi() (
+	local strict_uci_stage strict_wifi_target strict_section strict_found
+	umask 077
+	strict_uci_stage=$(mktemp -d /tmp/strict-guard-uci.XXXXXX) || exit 1
+	strict_wifi_target=
+	trap 'rm -rf "$strict_uci_stage"; [ -z "$strict_wifi_target" ] || rm -f "$strict_wifi_target"' EXIT HUP INT TERM
+	mkdir "$strict_uci_stage/config" "$strict_uci_stage/delta" || exit 1
+	# A private package avoids committing unrelated pending HOME edits.
+	cp /etc/config/wireless "$strict_uci_stage/config/strict_guard_failsafe" || exit 1
+	strict_found=0
+	for strict_section in strict_radio0 strict_radio1; do
+		if uci -c "$strict_uci_stage/config" -t "$strict_uci_stage/delta" -q get "strict_guard_failsafe.$strict_section" >/dev/null 2>&1; then
+			uci -c "$strict_uci_stage/config" -t "$strict_uci_stage/delta" -q set "strict_guard_failsafe.$strict_section.disabled=1" || exit 1
+			strict_found=1
+		fi
+	done
+	[ "$strict_found" = 1 ] || exit 0
+	uci -c "$strict_uci_stage/config" -t "$strict_uci_stage/delta" -q commit strict_guard_failsafe || exit 1
+	strict_wifi_target=$(mktemp /etc/config/.wireless.strict-failsafe.XXXXXX) || exit 1
+	cat "$strict_uci_stage/config/strict_guard_failsafe" > "$strict_wifi_target" || exit 1
+	chmod 600 "$strict_wifi_target" || exit 1
+	mv -f "$strict_wifi_target" /etc/config/wireless || exit 1
+	strict_wifi_target=
+	logger -t strict-guard 'Emergency firewall failed; strict Wi-Fi interfaces disabled for subsequent startup.'
+)
+
+# Called only while the lifecycle lock is held. A valid existing table is untouched.
+strict_guard_emergency_locked() (
+	local strict_emergency
+	umask 077
+	nft list table inet strict_guard >/dev/null 2>&1 && exit 0
+	strict_emergency=$(mktemp /tmp/strict-guard-emergency.XXXXXX) || {
+		strict_guard_disable_wifi
+		exit 1
+	}
+	trap 'rm -f "$strict_emergency"' EXIT HUP INT TERM
+	if ! cat > "$strict_emergency" <<'STRICT_EMERGENCY_NFT'
+add table inet strict_guard
+add chain inet strict_guard emergency_ingress { type filter hook prerouting priority -195; policy accept; }
+add chain inet strict_guard emergency_output { type filter hook output priority -195; policy accept; }
+add chain inet strict_guard emergency_forward { type filter hook forward priority -195; policy accept; }
+add rule inet strict_guard emergency_ingress iifname "br-strict" counter drop
+add rule inet strict_guard emergency_output meta skuid 454 counter drop
+add rule inet strict_guard emergency_output oifname "br-strict" counter drop
+add rule inet strict_guard emergency_forward iifname "br-strict" counter drop
+add rule inet strict_guard emergency_forward oifname "br-strict" counter drop
+STRICT_EMERGENCY_NFT
+	then
+		strict_guard_disable_wifi
+		exit 1
+	fi
+	if nft -c -f "$strict_emergency" >/dev/null 2>&1 &&
+		nft -f "$strict_emergency" >/dev/null 2>&1 &&
+		nft list chain inet strict_guard emergency_ingress >/dev/null 2>&1 &&
+		nft list chain inet strict_guard emergency_output >/dev/null 2>&1 &&
+		nft list chain inet strict_guard emergency_forward >/dev/null 2>&1; then
+		logger -t strict-guard 'Emergency strict-network block active; full guard remains not ready.'
+		exit 0
+	fi
+	strict_guard_disable_wifi || logger -t strict-guard 'Emergency block and persistent strict Wi-Fi disable both failed.'
+	exit 1
+)
+
+strict_guard_failure() {
+	logger -t strict-guard "$1"
+	strict_guard_emergency_locked || true
+	exit 1
+}
+
+strict_guard_load_locked() (
+	local strict_stage strict_error strict_code
+	umask 077
+	flock -x 9 || {
+		if ! nft list table inet strict_guard >/dev/null 2>&1; then
+			strict_guard_disable_wifi || true
+		fi
+		exit 1
+	}
+	[ -f "$STRICT_GUARD_FILE" ] && [ ! -L "$STRICT_GUARD_FILE" ] || {
+		strict_guard_failure 'Guard file is unavailable; existing rules retained or emergency block attempted.'
+	}
+	[ "$(stat -c %u "$STRICT_GUARD_FILE")" = 0 ] || strict_guard_failure 'Guard file ownership invalid.'
+	[ "$(stat -c %a "$STRICT_GUARD_FILE")" = 600 ] || strict_guard_failure 'Guard file permissions invalid.'
+	strict_stage=$(mktemp /tmp/strict-guard.XXXXXX) || strict_guard_failure 'Guard staging failed.'
+	strict_error=$(mktemp /tmp/strict-guard-error.XXXXXX) || {
+		rm -f "$strict_stage"
+		strict_guard_failure 'Guard staging failed.'
+	}
+	trap 'rm -f "$strict_stage" "$strict_error"' EXIT HUP INT TERM
+	if nft list table inet strict_guard >/dev/null 2>&1; then
+		printf '%s\n' 'delete table inet strict_guard' > "$strict_stage" || strict_guard_failure 'Guard staging failed.'
+	fi
+	cat "$STRICT_GUARD_FILE" >> "$strict_stage" || strict_guard_failure 'Guard staging failed.'
+	# A pending subscription must not restore the old endpoints during fw4 reload.
+	if [ -e /etc/strict-proxy/follow-pending.json ] || [ -L /etc/strict-proxy/follow-pending.json ]; then
+		if [ "${STRICT_PROXY_INTERNAL:-}" != 1 ] || [ "${STRICT_PROXY_TRANSACTION:-}" != 1 ] ||
+			! ruby /usr/share/strict-proxy/follow-state.rb startup-check >/dev/null 2>&1; then
+			printf '%s\n' 'flush set inet strict_guard allow_nodes4' >> "$strict_stage" || strict_guard_failure 'Pending block staging failed.'
+		fi
+	fi
+	# Deletion and replacement are committed in one kernel transaction.
+	nft -c -f "$strict_stage" > "$strict_error" 2>&1 || {
+		strict_guard_failure 'Guard validation failed; existing rules retained or emergency block attempted.'
+	}
+	nft -f "$strict_stage" > "$strict_error" 2>&1
+	strict_code=$?
+	if [ "$strict_code" -ne 0 ]; then
+		strict_guard_failure 'Guard transaction failed; existing rules retained or emergency block attempted.'
+	fi
+	nft list chain inet strict_guard uid_output >/dev/null 2>&1 &&
+		nft list chain inet strict_guard strict_forward >/dev/null 2>&1 || strict_guard_failure 'Full guard chains unavailable.'
+	logger -t strict-guard 'Independent strict-network guard active.'
+)
+
+strict_guard_load() {
+	mkdir -p /var/lock || {
+		if ! nft list table inet strict_guard >/dev/null 2>&1; then
+			strict_guard_disable_wifi || true
+		fi
+		return 1
+	}
+	if strict_guard_load_locked 9>"$STRICT_GUARD_LOCK"; then
+		return 0
+	fi
+	# Also covers failure to open the lifecycle lock before the function executes.
+	if ! nft list table inet strict_guard >/dev/null 2>&1; then
+		strict_guard_disable_wifi || true
+	fi
+	return 1
+}
+
+start() {
+	strict_guard_load
+}
+
+reload() {
+	strict_guard_load
+}
+
+stop() {
+	logger -t strict-guard 'Stop requested; independent firewall rules remain active.'
+}
+
+status() {
+	if nft list chain inet strict_guard uid_output >/dev/null 2>&1 &&
+		nft list chain inet strict_guard strict_forward >/dev/null 2>&1; then
+		echo 'strict-guard: active'
+		return 0
+	fi
+	echo 'strict-guard: not-ready (emergency or unavailable)'
+	return 1
+}

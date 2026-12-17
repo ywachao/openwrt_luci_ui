@@ -1,11 +1,99 @@
 {# SPDX-License-Identifier: Apache-2.0 -#}
+{%
+	const board = ubus.call('system', 'board') ?? {};
+	const host = striptags(board.hostname ?? 'OpenWrt');
+	const model = striptags(board.model ?? '');
+	const release = striptags(board.release?.description ?? 'OpenWrt');
+	const target = striptags(board.release?.target ?? '');
+-%}
 {% include('themes/qinglan/out_header_login') %}
-<div class="login-page" data-login-style="centered">
-	<main class="login-container" id="maincontent">
-		<div class="login-form">
-			<h1 class="brand">{{ entityencode(striptags(ubus.call('system', 'board')?.hostname ?? 'OpenWrt')) }}</h1>
-			{% include('themes/qinglan/login_form') %}
-		</div>
+<div class="login-page ql-split-login" data-login-style="split">
+	<main class="login-container ql-login-shell" id="maincontent">
+		<aside class="ql-login-aside" aria-label="设备信息">
+			<div class="ql-login-aside-top">
+				<div class="ql-login-brand">
+					<span class="ql-brand-symbol" aria-hidden="true"></span>
+					<span class="ql-login-brand-text">QINGLAN CONSOLE</span>
+				</div>
+				<span class="ql-login-env"><i aria-hidden="true"></i>LOCAL LAN</span>
+			</div>
+
+			<div class="ql-login-aside-main">
+				<span class="ql-login-kicker">NETWORK GATEWAY</span>
+				<h1 class="brand ql-login-host">{{ entityencode(host) }}</h1>
+				{% if (model): %}
+				<p class="ql-login-model">{{ entityencode(model) }}</p>
+				{% endif %}
+			</div>
+
+			<dl class="ql-login-specs">
+				<div>
+					<dt>固件版本</dt>
+					<dd>{{ entityencode(release) }}</dd>
+				</div>
+				<div>
+					<dt>硬件平台</dt>
+					<dd>{{ entityencode(target || 'OpenWrt Linux') }}</dd>
+				</div>
+				<div>
+					<dt>认证通道</dt>
+					<dd>LuCI Local Auth</dd>
+				</div>
+			</dl>
+		</aside>
+
+		<section class="login-form ql-login-main" aria-label="管理员登录">
+			<div class="ql-login-topbar">
+				<span class="ql-login-host-chip">{{ entityencode(host) }}</span>
+				<button type="button" class="ql-login-mode-btn" id="ql-login-mode-toggle" aria-label="切换浅色或深色模式">切换深色</button>
+			</div>
+			<div class="ql-login-form-wrap">
+				<div class="ql-login-head">
+					<span class="ql-login-eyebrow">ADMINISTRATOR ACCESS</span>
+					<h2>登录管理控制台</h2>
+					<p>输入路由器管理员凭证以管理网络接口、无线接入与安全策略。</p>
+				</div>
+				{% include('themes/qinglan/login_form') %}
+				<p class="ql-login-footnote">仅限本地局域网管理会话 · 底层完整保留 LuCI 认证与 MFA 接口</p>
+			</div>
+		</section>
 	</main>
 </div>
+<script>
+(() => {
+  const root = document.documentElement;
+  const modeBtn = document.getElementById('ql-login-mode-toggle');
+  const syncModeLabel = () => {
+    if (!modeBtn) return;
+    const isDark = root.dataset.qinglanMode === 'dark' || root.dataset.darkmode === 'true';
+    modeBtn.textContent = isDark ? '切换浅色' : '切换深色';
+  };
+  if (modeBtn) {
+    syncModeLabel();
+    modeBtn.addEventListener('click', () => {
+      const isDark = root.dataset.qinglanMode === 'dark' || root.dataset.darkmode === 'true';
+      const next = isDark ? 'light' : 'dark';
+      root.dataset.qinglanMode = next;
+      root.dataset.darkmode = String(next === 'dark');
+      root.style.colorScheme = next;
+      try { localStorage.setItem('luci-theme-qinglan-mode', next); } catch (_) {}
+      syncModeLabel();
+    });
+  }
+  const pw = document.querySelector('.form-login input[type="password"]');
+  if (pw && pw.parentElement && !pw.parentElement.querySelector('.ql-pw-toggle')) {
+    const eye = document.createElement('button');
+    eye.type = 'button';
+    eye.className = 'ql-pw-toggle';
+    eye.textContent = '显示';
+    eye.setAttribute('aria-label', '显示或隐藏密码');
+    eye.addEventListener('click', () => {
+      const shown = pw.type === 'text';
+      pw.type = shown ? 'password' : 'text';
+      eye.textContent = shown ? '显示' : '隐藏';
+    });
+    pw.parentElement.appendChild(eye);
+  }
+})();
+</script>
 {% include('themes/qinglan/footer_login') %}

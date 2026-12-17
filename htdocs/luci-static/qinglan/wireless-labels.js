@@ -27,13 +27,15 @@
     }
 
     function localizeStatus(scope) {
+        const inModal = !!scope.closest?.('[data-name="_wifistat_modal"]') || scope.dataset?.name === '_wifistat_modal';
         for (const key of scope.querySelectorAll('.nowrap > strong')) {
             const field = key.textContent.replace(/[:：]\s*$/, '').trim();
-            if (Object.hasOwn(statusLabels, field)) write(key.firstChild, statusLabels[field] + '：');
+            if (!inModal && Object.hasOwn(statusLabels, field)) write(key.firstChild, statusLabels[field] + '：');
             const value = key.nextSibling;
             if (value?.nodeType !== Node.TEXT_NODE) continue;
-            if (field === '模式') write(value, names.role(value.data));
-            if (field === '国家') write(value, names.country(value.data));
+            const rawVal = value.data.trim();
+            if (field === '模式' || field === '工作模式') write(value, names.role(rawVal));
+            if (field === '国家' || field === '国家代码') write(value, names.country(rawVal));
         }
     }
 
