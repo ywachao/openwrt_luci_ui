@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="qinglan" data-mode="light" data-darkmode="false">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Qinglan Theme · Interactive Live Demo</title>
+<style>
+@font-face {
+  font-family: "Qinglan Geist";
+  src: url("fonts/geist-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Qinglan Plex Mono";
+  src: url("fonts/plex-mono-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  color-scheme: light dark;
+  --ql-sans: "Qinglan Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ql-mono: "Qinglan Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ql-bg: #f6f7f4;
+  --ql-paper: #ffffff;
+  --ql-rail: #fafbf9;
+  --ql-soft: #eef2ed;
+  --ql-line: #dde3dd;
+  --ql-rule: #e9eee8;
+  --ql-ink: #182925;
+  --ql-muted: #566963;
+  --ql-accent: #116653;
+  --ql-tint: #dfefe7;
+  --ql-action: #17604d;
+  --ql-on-action: #f5fcf6;
+  --ql-direct: #9a5514;
+  --ql-direct-bg: #fdf3e4;
+  --ql-direct-border: #e5c492;
+  --ql-danger: #b42e20;
+}
+html[data-darkmode="true"] {
+  color-scheme: dark;
+  --ql-bg: #121b19;
+  --ql-paper: #1a2421;
+  --ql-rail: #16201c;
+  --ql-soft: #27352e;
+  --ql-line: #35453e;
+  --ql-rule: #2e3c34;
+  --ql-ink: #e6eee9;
+  --ql-muted: #b1beb7;
+  --ql-accent: #a0dfb9;
+  --ql-tint: #244335;
+  --ql-action: #28624d;
+  --ql-on-action: #f5fcf6;
+  --ql-direct: #f0bc74;
+  --ql-direct-bg: #34291c;
+  --ql-direct-border: #634b2c;
+  --ql-danger: #f39c92;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--ql-bg);
+  color: var(--ql-ink);
+  font-family: var(--ql-sans);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; color: inherit; }
+
+/* App Shell */
+.app {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ql-rail);
+  border-inline-end: 1px solid var(--ql-line);
+  padding: 14px 12px;
+  gap: 10px;
+  z-index: 40;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 10px;
+  border-bottom: 1px solid var(--ql-rule);
+}
+.brand-mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #116653, #1e5243);
+  display: grid;
+  place-items: center;
+  color: #e9f9ec;
+  font: 700 13px/1 var(--ql-mono);
+  flex-shrink: 0;
+}
+.brand-title { font: 680 14.5px/1.2 var(--ql-sans); letter-spacing: -0.02em; }
+.brand-sub { font: 500 11px/1.2 var(--ql-mono); color: var(--ql-muted); }
+.side-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--ql-line);
+  border-radius: 9px;
+  background: var(--ql-paper);
+  color: var(--ql-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+.side-search:hover { border-color: var(--ql-accent); color: var(--ql-ink); }
+.side-search kbd {
+  margin-inline-start: auto;
+  padding: 2px 5px;
+  border: 1px solid var(--ql-line);
+  border-radius: 5px;
+  background: var(--ql-soft);
+  font: 600 10.5px/1 var(--ql-mono);
+}
+.nav-scroll {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 4px;
+}
+.nav-group-label {
+  padding: 0 10px 4px;
+  color: var(--ql-muted);
+  font: 620 11px/1.3 var(--ql-sans);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ql-muted);
+  font: 540 13.5px/1.3 var(--ql-sans);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color .12s ease, color .12s ease;
+}
+.nav-link:hover { background: var(--ql-soft); color: var(--ql-ink); }
+.nav-link[aria-current="page"] {
+  background: var(--ql-tint);
+  color: var(--ql-accent);
+  font-weight: 640;
+  box-shadow: inset 3px 0 var(--ql-accent);
+}
+.nav-link svg, .icon { width: 16px; height: 16px; flex-shrink: 0; }
+.nav-foot {
+  padding-top: 10px;
+  border-top: 1px solid var(--ql-rule);
+  display: grid;
+  gap: 6px;
+}
+.demo-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--ql-line);
+  border-radius: 9px;
+  background: var(--ql-paper);
+  font-size: 12px;
+  color: var(--ql-muted);
+}
+.demo-pill strong { color: var(--ql-accent); font-weight: 640; }
+
+/* Main column */
+.main { min-width: 0; display: flex; flex-direction: column; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 56px;
+  padding: 0 24px;
+  background: color-mix(in srgb, var(--ql-bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--ql-rule);
+}
+.topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.menu-btn {
+  display: none;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ql-line);
+  border-radius: 8px;
+  background: var(--ql-paper);
+  cursor: pointer;
+}
+.crumb {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--ql-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crumb strong { color: var(--ql-ink); font-weight: 640; }
+.topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.tbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--ql-line);
+  border-radius: 8px;
+  background: var(--ql-paper);
+  color: var(--ql-ink);
+  font: 550 12.5px/1 var(--ql-sans);
+  cursor: pointer;
+  transition: border-color .12s ease, background-color .12s ease;
+}
+.tbtn:hover { border-color: var(--ql-accent); background: var(--ql-soft); }
+.tbtn.is-primary {
+  background: var(--ql-action);
+  border-color: var(--ql-action);
+  color: var(--ql-on-action);
+}
+.tbtn.is-primary:hover { filter: brightness(1.06); background: var(--ql-action); }
+.tbtn kbd {
+  padding: 2px 5px;
+  border: 1px solid var(--ql-line);
+  border-radius: 5px;
+  background: var(--ql-soft);
+  color: var(--ql-muted);
+  font: 600 10.5px/1 var(--ql-mono);
+}
+
+.content {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 22px 24px 36px;
+  display: grid;
+  gap: 20px;
+}
+
+/* Shared page head & buttons */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+.eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  color: var(--ql-muted);
+  font: 500 12px/1.35 var(--ql-mono);
+  font-variant-numeric: tabular-nums;
+}
+.dot { width: 3px; height: 3px; border-radius: 50%; background: var(--ql-muted); }
+.page-head h1 {
+  margin: 0;
+  font: 720 clamp(24px, 2.3vw, 30px)/1.16 var(--ql-sans);
+  letter-spacing: -0.04em;
+}
+.page-desc { margin: 6px 0 0; color: var(--ql-muted); font-size: 13.5px; line-height: 1.5; }
+.head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--ql-line);
+  border-radius: 8px;
+  background: var(--ql-paper);
+  color: var(--ql-ink);
+  font: 580 13px/1 var(--ql-sans);
+  cursor: pointer;
+  transition: border-color .12s ease, background-color .12s ease;
+}
+.btn:hover:not(:disabled) { border-color: var(--ql-accent); background: var(--ql-soft); }
+.btn.is-cta {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 9px;
+  background: var(--ql-action);
+  border-color: var(--ql-action);
+  color: var(--ql-on-action);
+}
+.btn.is-cta:hover:not(:disabled) { filter: brightness(1.06); background: var(--ql-action); }
+.btn:disabled { opacity: .62; cursor: wait; }
+
+/* Summary Grid & Hero Card */
+.summary-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid #1e463b;
+  border-radius: 16px;
+  background: linear-gradient(114deg, #153c32 0%, #184236 62%, #214e40 100%);
+  color: #edf6ef;
+  overflow: hidden;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(circle, rgb(183 226 190 / 20%) 1px, transparent 1px);
+  background-size: 16px 16px;
+  mask-image: linear-gradient(95deg, transparent 26%, #000 100%);
+  pointer-events: none;
+}
+.hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.state-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 10px;
+  border: 1px solid rgb(191 228 198 / 28%);
+  border-radius: 999px;
+  background: rgb(218 255 226 / 10%);
+  color: #e9f9ec;
+  font: 600 12px/1.35 var(--ql-sans);
+}
+.led { width: 7px; height: 7px; border-radius: 50%; background: #78e0a3; box-shadow: 0 0 0 3px rgb(120 224 163 / 22%); }
+.iface-chip { color: #bed8ca; font: 500 12px/1.4 var(--ql-mono); }
+.ip-block small { display: block; margin-bottom: 3px; color: #b5d1c1; font-size: 11.5px; }
+.ip-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; }
+.ip-val {
+  font: 650 clamp(22px, 2.2vw, 30px)/1.15 var(--ql-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.ip-actions { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.hero-btn {
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid rgb(191 228 198 / 32%);
+  border-radius: 7px;
+  background: rgb(16 44 35 / 60%);
+  color: #e6f7eb;
+  font: 560 12px/1 var(--ql-sans);
+  cursor: pointer;
+}
+.hero-btn:hover:not(:disabled) { background: rgb(218 255 226 / 16%); border-color: rgb(191 228 198 / 60%); }
+.hero-btn:disabled { opacity: .64; cursor: wait; }
+.hero-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border: 1px solid rgb(191 228 198 / 22%);
+  border-radius: 6px;
+  background: rgb(16 44 35 / 52%);
+  color: #d6ecdd;
+  font: 500 11.5px/1.35 var(--ql-mono);
+  font-variant-numeric: tabular-nums;
+}
+.tag.is-link { margin-inline-start: auto; color: #a9e6c1; font-family: var(--ql-sans); font-weight: 580; cursor: pointer; }
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px solid var(--ql-line);
+  border-radius: 16px;
+  background: var(--ql-paper);
+}
+.stat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.stat-label { color: var(--ql-muted); font: 560 12.5px/1.3 var(--ql-sans); }
+.stat-link { color: var(--ql-accent); font: 580 12px/1.3 var(--ql-sans); cursor: pointer; background: none; border: 0; padding: 0; }
+.stat-link:hover { text-decoration: underline; }
+.kv-list { display: grid; gap: 7px; }
+.kv { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--ql-muted); }
+.kv strong { color: var(--ql-ink); font: 640 16px/1.25 var(--ql-mono); font-variant-numeric: tabular-nums; }
+.kv strong.is-accent { color: var(--ql-accent); }
+.kv strong.is-direct { color: var(--ql-direct); }
+.stat-foot {
+  padding-top: 8px;
+  border-top: 1px solid var(--ql-rule);
+  color: var(--ql-muted);
+  font: 480 12px/1.4 var(--ql-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bars { display: grid; gap: 9px; }
+.bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ql-muted); margin-bottom: 4px; }
+.bar-meta strong { color: var(--ql-ink); font: 620 12.5px/1.3 var(--ql-mono); }
+.track { height: 5px; border-radius: 999px; background: var(--ql-soft); overflow: hidden; }
+.fill { height: 100%; border-radius: 999px; background: var(--ql-accent); transition: width .35s ease; }
+
+/* Services & Hardware */
+.section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.section-head h2 { margin: 0; font: 660 15.5px/1.35 var(--ql-sans); letter-spacing: -0.01em; }
+.section-head span { color: var(--ql-muted); font-size: 12.5px; }
+.svc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.svc-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 15px 16px;
+  border: 1px solid var(--ql-line);
+  border-radius: 14px;
+  background: var(--ql-paper);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color .12s ease;
+}
+.svc-card:hover { border-color: var(--ql-accent); }
+.svc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.svc-name { font: 640 14px/1.3 var(--ql-sans); color: var(--ql-ink); }
+.badge {
+  padding: 2px 7px;
+  border: 1px solid var(--ql-line);
+  border-radius: 6px;
+  background: var(--ql-soft);
+  color: var(--ql-muted);
+  font: 560 11px/1.3 var(--ql-sans);
+}
+.badge.is-ok { border-color: color-mix(in srgb, var(--ql-accent) 32%, var(--ql-line)); background: var(--ql-tint); color: var(--ql-accent); }
+.badge.is-warn { border-color: var(--ql-direct-border); background: var(--ql-direct-bg); color: var(--ql-direct); }
+.svc-desc { margin: 0; color: var(--ql-muted); font-size: 12.5px; line-height: 1.48; }
+.svc-go { color: var(--ql-accent); font: 580 12px/1.2 var(--ql-sans); }
+
+.hw-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; }
+.panel { border: 1px solid var(--ql-line); border-radius: 16px; background: var(--ql-paper); overflow: hidden; }
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--ql-rule);
+}
+.panel-head h2 { margin: 0; font: 650 14.5px/1.35 var(--ql-sans); }
+.ports { display: grid; grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); gap: 10px; padding: 16px 18px; }
+.port {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 6px;
+  border: 1px solid var(--ql-rule);
+  border-radius: 10px;
+  background: var(--ql-rail);
+}
+.port.is-up { border-color: color-mix(in srgb, var(--ql-accent) 34%, var(--ql-line)); background: var(--ql-tint); }
+.port-socket {
+  width: 28px;
+  height: 22px;
+  border: 1.5px solid var(--ql-muted);
+  border-radius: 4px;
+  position: relative;
+}
+.port.is-up .port-socket { border-color: var(--ql-accent); }
+.port-socket::after {
+  content: "";
+  position: absolute;
+  left: 5px; right: 5px; top: 4px; height: 4px;
+  background: repeating-linear-gradient(to right, currentColor 0 2px, transparent 2px 4px);
+  color: var(--ql-muted);
+}
+.port.is-up .port-socket::after { color: var(--ql-accent); }
+.port-name { font: 650 11.5px/1.2 var(--ql-mono); }
+.port-speed { font: 500 11px/1.2 var(--ql-mono); color: var(--ql-muted); }
+.port.is-up .port-speed { color: var(--ql-accent); font-weight: 600; }
+
+.wifi-list { display: grid; }
+.wifi-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--ql-rule);
+}
+.wifi-row:last-child { border-bottom: 0; }
+.wifi-ssid { font: 620 14px/1.3 var(--ql-sans); }
+.wifi-band { font: 480 12px/1.4 var(--ql-mono); color: var(--ql-muted); margin-top: 2px; }
+.wifi-count {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ql-soft);
+  color: var(--ql-accent);
+  font: 600 12px/1.2 var(--ql-mono);
+}
+
+/* L3 Tunnel Workspace */
+.l3-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--ql-rule);
+}
+.seg-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--ql-line);
+  border-radius: 10px;
+  background: var(--ql-soft);
+}
+.seg-pills button {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ql-muted);
+  font: 560 12.5px/1 var(--ql-sans);
+  cursor: pointer;
+}
+.seg-pills button[aria-pressed="true"] {
+  background: var(--ql-paper);
+  color: var(--ql-accent);
+  font-weight: 660;
+  box-shadow: 0 1px 3px rgb(12 28 22 / 10%);
+}
+.input {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--ql-line);
+  border-radius: 9px;
+  background: var(--ql-paper);
+  color: var(--ql-ink);
+  font-size: 13.5px;
+  outline: none;
+}
+.input:focus { border-color: var(--ql-accent); }
+.l3-row {
+  display: grid;
+  grid-template-columns: minmax(170px, 1.2fr) minmax(170px, 1fr) auto;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--ql-rule);
+}
+.l3-row:last-child { border-bottom: 0; }
+.l3-dev-name { font: 620 14px/1.3 var(--ql-sans); display: flex; align-items: center; gap: 8px; }
+.l3-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ql-muted); }
+.l3-dot.is-l3 { background: #26a674; }
+.l3-dot.is-direct { background: #d4832c; }
+.l3-meta { font: 480 12px/1.4 var(--ql-mono); color: var(--ql-muted); }
+.mode-seg {
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--ql-line);
+  border-radius: 9px;
+  background: var(--ql-soft);
+}
+.mode-seg button {
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ql-muted);
+  font: 560 12px/1 var(--ql-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mode-seg button[aria-pressed="true"][data-m="clash"] {
+  background: var(--ql-paper);
+  border-color: var(--ql-line);
+  color: var(--ql-ink);
+  font-weight: 650;
+}
+.mode-seg button[aria-pressed="true"][data-m="l3"] {
+  background: var(--ql-tint);
+  border-color: color-mix(in srgb, var(--ql-accent) 42%, var(--ql-line));
+  color: var(--ql-accent);
+  font-weight: 660;
+}
+.mode-seg button[aria-pressed="true"][data-m="direct"] {
+  background: var(--ql-direct-bg);
+  border-color: var(--ql-direct-border);
+  color: var(--ql-direct);
+  font-weight: 660;
+}
+
+/* WAN Wizard */
+.ww-body { padding: 20px 22px; display: grid; gap: 18px; }
+.ww-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ww-mode {
+  display: grid;
+  gap: 5px;
+  padding: 14px 16px;
+  border: 1px solid var(--ql-line);
+  border-radius: 12px;
+  background: var(--ql-rail);
+  text-align: start;
+  cursor: pointer;
+}
+.ww-mode[aria-pressed="true"] {
+  border-color: var(--ql-accent);
+  background: var(--ql-tint);
+}
+.ww-mode strong { font: 640 14px/1.3 var(--ql-sans); color: var(--ql-ink); }
+.ww-mode span { font-size: 12.5px; line-height: 1.45; color: var(--ql-muted); }
+.ww-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.field { display: grid; gap: 6px; }
+.field label { font: 580 13px/1.3 var(--ql-sans); }
+.field small { font-size: 12px; color: var(--ql-muted); }
+.pass-wrap { display: flex; gap: 8px; }
+.pass-wrap .input { flex: 1; min-width: 0; }
+.ww-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 22px;
+  border-top: 1px solid var(--ql-rule);
+  background: var(--ql-rail);
+}
+.ww-msg {
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--ql-accent) 32%, var(--ql-line));
+  border-radius: 10px;
+  background: var(--ql-tint);
+  color: var(--ql-accent);
+  font-size: 13px;
+}
+
+/* Split Login View */
+.login-shell {
+  display: grid;
+  grid-template-columns: minmax(300px, 44%) minmax(0, 1fr);
+  min-height: 540px;
+  border: 1px solid var(--ql-line);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--ql-paper);
+}
+.login-aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 36px;
+  background: linear-gradient(155deg, #0d2a22 0%, #143a30 56%, #1b4a3c 100%);
+  color: #edf6ef;
+}
+.login-specs { display: grid; gap: 10px; margin: 0; padding-top: 16px; border-top: 1px solid rgb(191 228 198 / 18%); }
+.login-specs div { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; }
+.login-specs dt { color: #b5d1c1; }
+.login-specs dd { margin: 0; font-family: var(--ql-mono); color: #fff; text-align: end; }
+.login-main { display: flex; flex-direction: column; justify-content: center; padding: 36px; gap: 16px; }
+
+/* 3-Part Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(11 22 18 / 50%);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+.modal-backdrop[hidden] { display: none !important; }
+.modal-card {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  max-height: min(600px, calc(100dvh - 32px));
+  border: 1px solid var(--ql-line);
+  border-radius: 16px;
+  background: var(--ql-paper);
+  overflow: hidden;
+}
+.modal-head, .modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+}
+.modal-head { border-bottom: 1px solid var(--ql-rule); }
+.modal-head h3 { margin: 0; font: 660 16px/1.3 var(--ql-sans); }
+.modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 20px;
+  background: var(--ql-bg);
+  display: grid;
+  gap: 12px;
+}
+.modal-kv {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--ql-line);
+  border-radius: 11px;
+  background: var(--ql-paper);
+}
+.modal-kv label { font: 580 13px/1.35 var(--ql-sans); }
+.modal-foot { border-top: 1px solid var(--ql-rule); justify-content: flex-end; }
+
+/* Command Palette */
+.cmdk-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(13vh, 108px) 16px 24px;
+  background: rgb(11 22 18 / 46%);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+.cmdk-backdrop[hidden] { display: none !important; }
+.cmdk {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  max-height: min(500px, calc(100dvh - 140px));
+  border: 1px solid var(--ql-line);
+  border-radius: 16px;
+  background: var(--ql-paper);
+  box-shadow: 0 24px 64px -16px rgb(9 24 19 / 34%);
+  overflow: hidden;
+}
+.cmdk-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--ql-rule);
+}
+.cmdk-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-size: 14.5px;
+}
+.cmdk-list { flex: 1; overflow-y: auto; padding: 8px; }
+.cmdk-group {
+  padding: 8px 10px 4px;
+  font: 620 11px/1.3 var(--ql-sans);
+  color: var(--ql-muted);
+  text-transform: uppercase;
+}
+.cmdk-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  font: 520 13.5px/1.3 var(--ql-sans);
+  cursor: pointer;
+}
+.cmdk-item.is-active, .cmdk-item:hover {
+  background: var(--ql-tint);
+  border-color: color-mix(in srgb, var(--ql-accent) 26%, var(--ql-line));
+  color: var(--ql-accent);
+}
+.cmdk-foot {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 14px;
+  border-top: 1px solid var(--ql-rule);
+  background: var(--ql-rail);
+  color: var(--ql-muted);
+  font: 500 11.5px/1.3 var(--ql-mono);
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 120;
+  transform: translate(-50%, 14px);
+  opacity: 0;
+  pointer-events: none;
+  padding: 9px 16px;
+  border: 1px solid color-mix(in srgb, var(--ql-accent) 32%, var(--ql-line));
+  border-radius: 10px;
+  background: var(--ql-paper);
+  color: var(--ql-ink);
+  font: 560 13px/1.35 var(--ql-sans);
+  box-shadow: 0 12px 32px -12px rgb(9 24 19 / 32%);
+  transition: opacity .18s ease, transform .18s ease;
+}
+.toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+.scrim { display: none; position: fixed; inset: 0; z-index: 35; background: rgb(11 22 18 / 44%); }
+[hidden] { display: none !important; }
+
+@media (max-width: 1120px) {
+  .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero { grid-column: 1 / -1; }
+  .hw-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 820px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 264px;
+    transform: translateX(-100%);
+    transition: transform .2s ease;
+  }
+  html.drawer-open .sidebar { transform: translateX(0); }
+  html.drawer-open .scrim { display: block; }
+  .menu-btn { display: inline-flex; }
+  .topbar { padding: 0 14px; }
+  .content { padding: 16px 14px 28px; }
+  .ww-modes, .ww-fields, .login-shell { grid-template-columns: minmax(0, 1fr); }
+  .l3-row { grid-template-columns: minmax(0, 1fr); }
+  .modal-kv { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .summary-grid { grid-template-columns: minmax(0, 1fr); }
+  .tbtn .hide-sm { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-mark">Q</span>
+      <div>
+        <div class="brand-title">OpenWrt-Demo</div>
+        <div class="brand-sub">Qinglan v2.1.0</div>
+      </div>
+    </div>
+
+    <button type="button" class="side-search" id="side-search-btn">
+      <span data-i18n="searchPlaceholder">搜索页面或命令…</span>
+      <kbd>⌘K</kbd>
+    </button>
+
+    <nav class="nav-scroll" id="nav-list"></nav>
+
+    <div class="nav-foot">
+      <div class="demo-pill">
+        <span data-i18n="demoMode">演示模式</span>
+        <strong data-i18n="sanitizedData">脱敏交互预览</strong>
+      </div>
+    </div>
+  </aside>
+
+  <div class="scrim" id="scrim"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="menu-btn" id="menu-btn" aria-label="Toggle Menu">☰</button>
+        <div class="crumb" id="crumb"></div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="tbtn" id="cmdk-btn">
+          <span>⌕</span>
+          <span class="hide-sm" data-i18n="paletteBtn">命令</span>
+          <kbd class="hide-sm">⌘K</kbd>
+        </button>
+        <button type="button" class="tbtn" id="lang-btn">EN</button>
+        <button type="button" class="tbtn" id="theme-btn">☾ <span class="hide-sm" data-i18n="darkShort">深色</span></button>
+        <a class="tbtn is-primary" href="https://github.com/ywachao/openwrt_luci_ui" target="_blank" rel="noopener">★ GitHub</a>
+      </div>
+    </header>
+
+    <main class="content" id="view"></main>
+  </div>
+</div>
+
+<!-- Unified 3-Part Modal Demo -->
+<div class="modal-backdrop" id="modal-backdrop" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 data-i18n="modalTitle">编辑接口 · WAN（三段式全局弹窗演示）</h3>
+      <button type="button" class="tbtn" id="modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-kv"><label data-i18n="mProto">协议类型</label><select class="input"><option>PPPoE</option><option>DHCP Client</option><option>Static IP</option></select></div>
+      <div class="modal-kv"><label data-i18n="mDevice">物理设备</label><input class="input" value="eth1 (2.5 GbE)"></div>
+      <div class="modal-kv"><label data-i18n="mMtu">MTU 覆盖值</label><input class="input" value="1492"></div>
+      <div class="modal-kv"><label data-i18n="mZone">防火墙区域</label><input class="input" value="wan (REJECT / ACCEPT)"></div>
+      <div class="modal-kv"><label data-i18n="mIpv6">IPv6 委托前缀</label><input class="input" value="2001:db8:42::/56 (RFC 3849)"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="modal-cancel" data-i18n="cancel">取消</button>
+      <button type="button" class="btn is-cta" id="modal-save" data-i18n="saveApply">保存并应用</button>
+    </div>
+  </div>
+</div>
+
+<!-- Centered Cmd/Ctrl + K Command Palette -->
+<div class="cmdk-backdrop" id="cmdk-backdrop" hidden>
+  <div class="cmdk" role="dialog" aria-modal="true">
+    <div class="cmdk-head">
+      <span>⌕</span>
+      <input type="search" class="cmdk-input" id="cmdk-input" autocomplete="off" spellcheck="false">
+      <button type="button" class="tbtn" id="cmdk-esc" style="height:24px;padding:0 7px;font-size:11px;font-family:var(--ql-mono)">ESC</button>
+    </div>
+    <div class="cmdk-list" id="cmdk-list"></div>
+    <div class="cmdk-foot">
+      <span data-i18n="cmdkHints">↑↓ 选择 · ↵ 执行 · ESC 关闭</span>
+      <span style="color:var(--ql-accent);font-weight:600" data-i18n="cmdkBrand">青岚命令面板</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const state = {
+    lang: 'zh',
+    dark: false,
+    page: 'overview',
+    showL3: true,
+    wanIp: '198.51.100.42',
+    wanPool: ['198.51.100.42', '198.51.100.89', '203.0.113.18', '198.51.100.127'],
+    wanMode: 'pppoe',
+    l3Filter: 'all',
+    l3Query: '',
+    devices: [
+      { id: 1, name: 'MacBook Pro (Work)', ip: '192.168.1.21', mac: '02:00:5e:10:01:21', mode: 'l3', lease: true },
+      { id: 2, name: 'Workstation Linux', ip: '192.168.1.25', mac: '02:00:5e:10:01:25', mode: 'l3', lease: true },
+      { id: 3, name: 'Living Room Apple TV', ip: '192.168.1.40', mac: '02:00:5e:10:01:40', mode: 'clash', lease: true },
+      { id: 4, name: 'Home NAS (Synology)', ip: '192.168.1.50', mac: '02:00:5e:10:01:50', mode: 'direct', lease: true },
+      { id: 5, name: 'iPhone 16 Pro', ip: '192.168.1.68', mac: '02:00:5e:10:01:68', mode: 'clash', lease: false }
+    ]
+  };
+
+  const t = (zh, en) => state.lang === 'zh' ? zh : en;
+
+  const navItems = [
+    { id: 'overview', group: ['控制台', 'Console'], label: ['状态总览', 'Overview'], aliases: 'home ip wan status 首页 概览' },
+    { id: 'l3', group: ['应用与服务', 'Apps & Services'], label: ['L3 透明隧道', 'L3 Tunnel'], aliases: 'wireguard routing direct 分流 隧道' },
+    { id: 'wan', group: ['网络配置', 'Network'], label: ['宽带与接口', 'WAN & Interfaces'], aliases: 'pppoe dhcp static 拨号 宽带' },
+    { id: 'login', group: ['界面体验', 'Experience'], label: ['分屏登录台', 'Split Login Console'], aliases: 'auth password 登录' }
+  ];
+
+  const toastEl = document.getElementById('toast');
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-visible');
+    clearTimeout(toastEl._t);
+    toastEl._t = setTimeout(() => toastEl.classList.remove('is-visible'), 2200);
+  }
+
+  function applyTheme(dark) {
+    state.dark = !!dark;
+    document.documentElement.dataset.darkmode = String(state.dark);
+    document.documentElement.dataset.mode = state.dark ? 'dark' : 'light';
+    const btn = document.getElementById('theme-btn');
+    btn.innerHTML = state.dark
+      ? `☀ <span class="hide-sm">${t('浅色', 'Light')}</span>`
+      : `☾ <span class="hide-sm">${t('深色', 'Dark')}</span>`;
+  }
+
+  function renderChrome() {
+    document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+    document.getElementById('lang-btn').textContent = state.lang === 'zh' ? 'EN' : '中文';
+    applyTheme(state.dark);
+
+    const staticMap = {
+      searchPlaceholder: t('搜索页面或命令…', 'Search or run…'),
+      demoMode: t('演示环境', 'Live Sandbox'),
+      sanitizedData: t('RFC 5737 脱敏', 'RFC 5737 Data'),
+      paletteBtn: t('命令', 'Search'),
+      modalTitle: t('编辑接口 · WAN（三段式全局弹窗）', 'Edit Interface · WAN (3-Part Modal)'),
+      mProto: t('协议类型', 'Protocol'),
+      mDevice: t('物理设备', 'Device'),
+      mMtu: t('MTU 覆盖值', 'MTU'),
+      mZone: t('防火墙区域', 'Firewall Zone'),
+      mIpv6: t('IPv6 委托前缀', 'IPv6 Prefix'),
+      cancel: t('取消', 'Cancel'),
+      saveApply: t('保存并应用', 'Save & Apply'),
+      cmdkHints: t('↑↓ 选择 · ↵ 执行 · ESC 关闭', '↑↓ Navigate · ↵ Run · ESC Close'),
+      cmdkBrand: t('青岚命令面板', 'Qinglan Palette')
+    };
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.dataset.i18n;
+      if (staticMap[k]) el.textContent = staticMap[k];
+    });
+
+    const nav = document.getElementById('nav-list');
+    const grouped = new Map();
+    for (const item of navItems) {
+      const g = t(item.group[0], item.group[1]);
+      if (!grouped.has(g)) grouped.set(g, []);
+      grouped.get(g).push(item);
+    }
+    nav.innerHTML = '';
+    for (const [g, items] of grouped) {
+      const sec = document.createElement('div');
+      sec.innerHTML = `<div class="nav-group-label">${g}</div>`;
+      for (const item of items) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nav-link';
+        if (item.id === state.page) btn.setAttribute('aria-current', 'page');
+        btn.textContent = t(item.label[0], item.label[1]);
+        btn.onclick = () => {
+          state.page = item.id;
+          document.documentElement.classList.remove('drawer-open');
+          renderAll();
+        };
+        sec.append(btn);
+      }
+      nav.append(sec);
+    }
+
+    const cur = navItems.find(x => x.id === state.page) || navItems[0];
+    document.getElementById('crumb').innerHTML = `<span>${t(cur.group[0], cur.group[1])}</span><span>/</span><strong>${t(cur.label[0], cur.label[1])}</strong>`;
+  }
+
+  function renderOverview(host) {
+    const l3Count = state.devices.filter(d => d.mode === 'l3').length;
+    const directCount = state.devices.filter(d => d.mode === 'direct').length;
+
+    host.innerHTML = `
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">
+            <span>OpenWrt Router (Demo)</span><span class="dot"></span>
+            <span>OpenWrt 25.12</span><span class="dot"></span>
+            <span>${t('已运行 14d 06h 22m', 'Up 14d 06h 22m')}</span>
+          </div>
+          <h1>${t('状态总览', 'Overview')}</h1>
+        </div>
+        <div class="head-actions">
+          <button type="button" class="btn" id="toggle-l3-demo">${state.showL3 ? t('切换为无 L3 纯净版', 'Preview Without L3') : t('切换为含 L3 套件版', 'Preview With L3')}</button>
+          <button type="button" class="btn" id="open-modal-btn">${t('体验三段式弹窗', 'Try 3-Part Modal')}</button>
+          <button type="button" class="btn" id="go-wan-btn">${t('宽带拨号设置', 'WAN Setup')}</button>
+        </div>
+      </div>
+
+      <section class="summary-grid">
+        <article class="hero">
+          <div class="hero-top">
+            <span class="state-pill"><span class="led"></span>${t('宽带已连通 · PPPoE', 'Connected · PPPoE')}</span>
+            <span class="iface-chip">pppoe-wan</span>
+          </div>
+          <div class="ip-block">
+            <small>${t('当前公网 IPv4（宽带出口 · RFC 5737 示例）', 'Public IPv4 (WAN Uplink · RFC 5737 Demo)')}</small>
+            <div class="ip-row">
+              <strong class="ip-val" id="ov-ip">${state.wanIp}</strong>
+              <div class="ip-actions">
+                <button type="button" class="hero-btn" id="copy-ip-btn">${t('复制 IP', 'Copy IP')}</button>
+                <button type="button" class="hero-btn" id="redial-btn">${t('重拨换 IP', 'Redial WAN')}</button>
+              </div>
+            </div>
+          </div>
+          <div class="hero-tags">
+            <span class="tag">${t('在线 3d 12h', 'Up 3d 12h')}</span>
+            <span class="tag">IPv6 2001:db8:42::/56</span>
+            <button type="button" class="tag is-link" id="hero-wan-link">${t('修改拨号 →', 'WAN Setup →')}</button>
+          </div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-head">
+            <span class="stat-label">${state.showL3 ? t('L3 透明隧道', 'L3 Tunnel') : t('无线与网关', 'Wireless & Gateway')}</span>
+            <button type="button" class="stat-link" id="card2-link">${state.showL3 ? t('分流管理 →', 'Manage →') : t('宽带设置 →', 'WAN →')}</button>
+          </div>
+          <div class="kv-list">
+            <div class="kv"><span>${state.showL3 ? t('L3 隧道设备', 'L3 Devices') : t('无线在线终端', 'Wi-Fi Clients')}</span><strong class="is-accent">${state.showL3 ? t(l3Count + ' 台', String(l3Count)) : t('12 台', '12')}</strong></div>
+            <div class="kv"><span>${state.showL3 ? t('纯直连设备', 'Direct Devices') : t('广播网络 (SSID)', 'Active SSIDs')}</span><strong class="${state.showL3 ? 'is-direct' : ''}">${state.showL3 ? t(directCount + ' 台', String(directCount)) : t('2 个', '2')}</strong></div>
+          </div>
+          <div class="stat-foot">${state.showL3 ? t('运行中 · 握手 14 秒前 · ↓ 18.4 GB', 'Running · HS 14s ago · ↓ 18.4 GB') : t('网关 198.51.100.1 · IPv6 已就绪', 'GW 198.51.100.1 · IPv6 Ready')}</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-head">
+            <span class="stat-label">${t('连接与终端', 'Traffic & Leases')}</span>
+            <span class="stat-link" style="cursor:default">↑ 12.4 / ↓ 148 Mbps</span>
+          </div>
+          <div class="kv-list">
+            <div class="kv"><span>${t('活跃连接数', 'Active Conns')}</span><strong class="is-accent">${t('842 条', '842')}</strong></div>
+            <div class="kv"><span>${t('DHCP 租约', 'DHCP Leases')}</span><strong>${t('18 条', '18')}</strong></div>
+          </div>
+          <div class="stat-foot">${t('无线在线 12 台 · 网关 198.51.100.1', 'Wi-Fi 12 · GW 198.51.100.1')}</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-head">
+            <span class="stat-label">${t('系统资源', 'System Resources')}</span>
+            <span class="stat-link" style="cursor:default">46 °C</span>
+          </div>
+          <div class="bars">
+            <div>
+              <div class="bar-meta"><span>${t('内存占用', 'Memory')}</span><strong>34%</strong></div>
+              <div class="track"><div class="fill" style="width:34%"></div></div>
+            </div>
+            <div>
+              <div class="bar-meta"><span>${t('闪存空间', 'Storage')}</span><strong>28%</strong></div>
+              <div class="track"><div class="fill" style="width:28%"></div></div>
+            </div>
+          </div>
+          <div class="stat-foot">${t('负载 0.14, 0.18, 0.16', 'Load 0.14, 0.18, 0.16')}</div>
+        </article>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <h2>${t('常用应用与服务', 'Installed Apps & Services')}</h2>
+          <span>${t('自动发现已安装插件 · 点击体验对应交互', 'Auto-discovered from LuCI · Click to explore')}</span>
+        </div>
+        <div class="svc-grid">
+          <button type="button" class="svc-card" data-jump="l3">
+            <div class="svc-top"><span class="svc-name">${t('L3 透明隧道', 'L3 Tunnel')}</span><span class="badge is-ok">${t('运行中', 'Active')}</span></div>
+            <p class="svc-desc">${t(`L3 ${l3Count} 台 · 纯直连 ${directCount} 台 · 点击在线体验三态切换`, `L3 ${l3Count} · Direct ${directCount} · Try 3-state switching`)}</p>
+            <span class="svc-go">${t('打开面板 →', 'Open →')}</span>
+          </button>
+          <button type="button" class="svc-card" data-jump="wan">
+            <div class="svc-top"><span class="svc-name">${t('宽带拨号向导', 'WAN Wizard')}</span><span class="badge is-ok">PPPoE</span></div>
+            <p class="svc-desc">${t('一步切换 PPPoE / DHCP / 静态 IP 并支持一键重拨', 'Configure PPPoE / DHCP / Static IP & one-click redial')}</p>
+            <span class="svc-go">${t('打开面板 →', 'Open →')}</span>
+          </button>
+          <button type="button" class="svc-card" data-jump="login">
+            <div class="svc-top"><span class="svc-name">${t('分屏登录控制台', 'Split Login')}</span><span class="badge">MFA</span></div>
+            <p class="svc-desc">${t('深松设备铭牌 + 独立认证表单，完整保留原生 MFA 接口', 'Deep-pine device plaque + native LuCI auth & MFA')}</p>
+            <span class="svc-go">${t('预览登录页 →', 'Preview →')}</span>
+          </button>
+          <button type="button" class="svc-card" id="svc-cmdk">
+            <div class="svc-top"><span class="svc-name">${t('Cmd/Ctrl + K 命令面板', 'Command Palette')}</span><span class="badge is-warn">v2.1</span></div>
+            <p class="svc-desc">${t('随时搜索页面、切换深浅色、一键复制当前公网 IP', 'Fuzzy jump to any page, toggle theme, copy WAN IP')}</p>
+            <span class="svc-go">${t('立即唤醒 →', 'Launch →')}</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="hw-grid">
+        <div class="panel">
+          <div class="panel-head"><h2>${t('物理网口状态', 'Ethernet Ports')}</h2><span style="font-size:12px;color:var(--ql-muted)">${t('已连接 4 / 5 口', '4 / 5 Up')}</span></div>
+          <div class="ports">
+            ${[
+              ['WAN', true, '2.5 GbE'],
+              ['LAN1', true, '2.5 GbE'],
+              ['LAN2', true, '1 GbE'],
+              ['LAN3', false, t('空闲', 'Idle')],
+              ['LAN4', true, '1 GbE']
+            ].map(([n, up, sp]) => `
+              <div class="port ${up ? 'is-up' : ''}">
+                <div class="port-socket"></div>
+                <div class="port-name">${n}</div>
+                <div class="port-speed">${sp}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>${t('无线网络 (Wi-Fi)', 'Wireless (Wi-Fi)')}</h2><span style="font-size:12px;color:var(--ql-accent)">Wi-Fi 6</span></div>
+          <div class="wifi-list">
+            <div class="wifi-row">
+              <div><div class="wifi-ssid">Qinglan-5G</div><div class="wifi-band">${t('信道 149 (5.745 GHz) · 160 MHz', 'Ch 149 (5.745 GHz) · 160 MHz')}</div></div>
+              <span class="wifi-count">${t('8 台在线', '8 online')}</span>
+            </div>
+            <div class="wifi-row">
+              <div><div class="wifi-ssid">Qinglan-IoT-2.4G</div><div class="wifi-band">${t('信道 6 (2.437 GHz) · 40 MHz', 'Ch 6 (2.437 GHz) · 40 MHz')}</div></div>
+              <span class="wifi-count">${t('4 台在线', '4 online')}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+
+    host.querySelector('#toggle-l3-demo').onclick = () => {
+      state.showL3 = !state.showL3;
+      showToast(state.showL3 ? t('已切换：含 L3 隧道套件视图', 'Switched to L3 Tunnel view') : t('已切换：干净 OpenWrt 通用视图', 'Switched to clean router view'));
+      renderAll();
+    };
+    host.querySelector('#open-modal-btn').onclick = openModal;
+    host.querySelector('#go-wan-btn').onclick = () => { state.page = 'wan'; renderAll(); };
+    host.querySelector('#hero-wan-link').onclick = () => { state.page = 'wan'; renderAll(); };
+    host.querySelector('#card2-link').onclick = () => { state.page = state.showL3 ? 'l3' : 'wan'; renderAll(); };
+    host.querySelector('#copy-ip-btn').onclick = () => {
+      navigator.clipboard?.writeText(state.wanIp).catch(() => {});
+      showToast(t(`已复制示例公网 IP：${state.wanIp}`, `Copied demo WAN IP: ${state.wanIp}`));
+    };
+    const redialBtn = host.querySelector('#redial-btn');
+    redialBtn.onclick = () => {
+      redialBtn.disabled = true;
+      redialBtn.textContent = t('正在断开…', 'Disconnecting…');
+      setTimeout(() => { redialBtn.textContent = t('正在重拨…', 'Redialing…'); }, 650);
+      setTimeout(() => {
+        const nextIdx = (state.wanPool.indexOf(state.wanIp) + 1) % state.wanPool.length;
+        state.wanIp = state.wanPool[nextIdx];
+        host.querySelector('#ov-ip').textContent = state.wanIp;
+        redialBtn.textContent = t('已换新 IP', 'IP Updated');
+        showToast(t(`模拟重拨完成：新公网 IP ${state.wanIp}`, `Simulated redial done: ${state.wanIp}`));
+        setTimeout(() => { redialBtn.disabled = false; redialBtn.textContent = t('重拨换 IP', 'Redial WAN'); }, 1500);
+      }, 1500);
+    };
+    host.querySelectorAll('[data-jump]').forEach(b => {
+      b.onclick = () => { state.page = b.dataset.jump; renderAll(); };
+    });
+    host.querySelector('#svc-cmdk').onclick = openCmdK;
+  }
+
+  function renderL3(host) {
+    const l3Count = state.devices.filter(d => d.mode === 'l3').length;
+    const directCount = state.devices.filter(d => d.mode === 'direct').length;
+    const clashCount = state.devices.filter(d => d.mode === 'clash').length;
+    const q = state.l3Query.trim().toLowerCase();
+    const visible = state.devices.filter(d =>
+      (state.l3Filter === 'all' || d.mode === state.l3Filter) &&
+      (!q || `${d.name} ${d.ip} ${d.mac}`.toLowerCase().includes(q))
+    );
+
+    host.innerHTML = `
+      <div class="page-head">
+        <div>
+          <div class="eyebrow"><span>WireGuard + sing-box</span><span class="dot"></span><span>Fail-Closed Kill-Switch</span></div>
+          <h1>${t('L3 透明隧道与设备三态分流', 'L3 Transparent Tunnel & 3-State Routing')}</h1>
+          <p class="page-desc">${t('点击任意设备右侧按钮，实时体验「OpenClash / L3 隧道 / 纯直连」三态即时切换。', 'Click any device mode button to interactively switch between OpenClash, L3 Tunnel, and Pure Direct.')}</p>
+        </div>
+      </div>
+
+      <section class="summary-grid">
+        <article class="hero">
+          <div class="hero-top"><span class="state-pill"><span class="led"></span>${t('隧道健康 · 握手正常', 'Tunnel Healthy · Fresh Handshake')}</span><span class="iface-chip">wg_us0</span></div>
+          <div class="ip-block"><small>${t('住宅出口节点（示例网段）', 'Residential Exit (RFC 5737 Demo)')}</small><strong class="ip-val">203.0.113.88</strong></div>
+          <div class="hero-tags"><span class="tag">${t('握手 14 秒前', 'HS 14s ago')}</span><span class="tag">↓ 18.4 GB · ↑ 2.1 GB</span><span class="tag">${t('国内 chnroute 直连', 'chnroute Bypass')}</span></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-head"><span class="stat-label">${t('L3 透明隧道', 'L3 Tunnel')}</span></div>
+          <div class="kv-list"><div class="kv"><span>${t('已接管设备', 'Routed Devices')}</span><strong class="is-accent">${l3Count}</strong></div></div>
+          <div class="stat-foot">${t('内核级 WireGuard 防漏保护', 'Kernel WireGuard kill-switch active')}</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-head"><span class="stat-label">${t('纯直连出口', 'Pure Direct')}</span></div>
+          <div class="kv-list"><div class="kv"><span>${t('旁路直连设备', 'Direct Devices')}</span><strong class="is-direct">${directCount}</strong></div></div>
+          <div class="stat-foot">${t('独立 :5354 纯净直连 DNS', 'Dedicated :5354 direct DNS')}</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-head"><span class="stat-label">OpenClash</span></div>
+          <div class="kv-list"><div class="kv"><span>${t('规则代理设备', 'Proxy Devices')}</span><strong>${clashCount}</strong></div></div>
+          <div class="stat-foot">${t('其余局域网终端默认走规则代理', 'Default LAN rule-based routing')}</div>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="l3-toolbar">
+          <div class="seg-pills">
+            ${[
+              ['all', t(`全部 (${state.devices.length})`, `All (${state.devices.length})`)],
+              ['l3', t(`L3 隧道 (${l3Count})`, `L3 (${l3Count})`)],
+              ['direct', t(`纯直连 (${directCount})`, `Direct (${directCount})`)],
+              ['clash', `OpenClash (${clashCount})`]
+            ].map(([k, lbl]) => `<button type="button" data-filter="${k}" aria-pressed="${state.l3Filter === k}">${lbl}</button>`).join('')}
+          </div>
+          <input type="search" class="input" id="l3-search" value="${state.l3Query.replace(/"/g, '&quot;')}" placeholder="${t('搜索设备名 / IP / MAC…', 'Filter device, IP, MAC…')}">
+        </div>
+        <div>
+          ${visible.map(d => `
+            <div class="l3-row">
+              <div>
+                <div class="l3-dev-name"><span class="l3-dot ${d.mode === 'l3' ? 'is-l3' : d.mode === 'direct' ? 'is-direct' : ''}"></span>${d.name}</div>
+                <div class="l3-meta">${d.lease ? t('静态 DHCP 已锁定', 'Static DHCP Lease') : t('动态租约', 'Dynamic Lease')}</div>
+              </div>
+              <div class="l3-meta">${d.ip} · ${d.mac}</div>
+              <div class="mode-seg" data-dev="${d.id}">
+                <button type="button" data-m="clash" aria-pressed="${d.mode === 'clash'}">OpenClash</button>
+                <button type="button" data-m="l3" aria-pressed="${d.mode === 'l3'}">${t('L3 隧道', 'L3 Tunnel')}</button>
+                <button type="button" data-m="direct" aria-pressed="${d.mode === 'direct'}">${t('纯直连', 'Direct')}</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+    `;
+
+    host.querySelectorAll('[data-filter]').forEach(b => {
+      b.onclick = () => { state.l3Filter = b.dataset.filter; renderL3(host); };
+    });
+    const search = host.querySelector('#l3-search');
+    search.oninput = () => {
+      state.l3Query = search.value;
+      const pos = search.selectionStart;
+      renderL3(host);
+      const next = host.querySelector('#l3-search');
+      next.focus();
+      next.setSelectionRange(pos, pos);
+    };
+    host.querySelectorAll('.mode-seg button').forEach(b => {
+      b.onclick = () => {
+        const id = Number(b.parentElement.dataset.dev);
+        const dev = state.devices.find(x => x.id === id);
+        if (!dev || dev.mode === b.dataset.m) return;
+        dev.mode = b.dataset.m;
+        const label = dev.mode === 'l3' ? t('L3 隧道', 'L3 Tunnel') : dev.mode === 'direct' ? t('纯直连', 'Pure Direct') : 'OpenClash';
+        showToast(t(`${dev.name} 已切换为 ${label}`, `${dev.name} → ${label}`));
+        renderL3(host);
+      };
+    });
+  }
+
+  function renderWan(host) {
+    host.innerHTML = `
+      <div class="page-head">
+        <div>
+          <div class="eyebrow"><span>${t('网络配置 · WAN / LAN', 'Network · WAN / LAN')}</span></div>
+          <h1>${t('宽带与接口（快捷拨号向导）', 'WAN & Interfaces (Quick Setup)')}</h1>
+          <p class="page-desc">${t('底层直接写入 LuCI 原生 network.wan 配置，保留防火墙绑定与下方全部原生接口功能。', 'Writes directly to native UCI network.wan while preserving firewall bindings and native tables.')}</p>
+        </div>
+        <div class="head-actions">
+          <button type="button" class="btn" id="wan-modal-btn">${t('打开原生编辑弹窗', 'Open 3-Part Modal')}</button>
+        </div>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>${t('宽带上网方式', 'WAN Connection Mode')}</h2>
+          <span class="badge is-ok">${t(`已连通 · ${state.wanIp}`, `Connected · ${state.wanIp}`)}</span>
+        </div>
+        <div class="ww-body">
+          <div class="ww-modes">
+            ${[
+              ['pppoe', t('宽带拨号 (PPPoE)', 'PPPoE Dial-up'), t('光猫桥接，路由器填写账号密码拨号', 'Bridge modem; dial ISP credentials directly')],
+              ['dhcp', t('自动获取 IP (DHCP)', 'Automatic (DHCP)'), t('上级路由/光猫已拨号，插线即连', 'Obtain IP automatically from upstream')],
+              ['static', t('固定 IP 上网', 'Static IP'), t('专线或旁路由场景，手动填写地址与网关', 'Manually set static IPv4, netmask & gateway')]
+            ].map(([id, title, desc]) => `
+              <button type="button" class="ww-mode" data-wmode="${id}" aria-pressed="${state.wanMode === id}">
+                <strong>${title}</strong><span>${desc}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="ww-fields">
+            ${state.wanMode === 'pppoe' ? `
+              <div class="field"><label>${t('宽带账号', 'PPPoE Username')}</label><input class="input" value="demo_fiber_001"><small>${t('对应原生 PAP/CHAP 用户名', 'Maps to native PAP/CHAP username')}</small></div>
+              <div class="field"><label>${t('宽带密码', 'PPPoE Password')}</label><div class="pass-wrap"><input class="input" id="ww-pass" type="password" value="QinglanDemoPass!"><button type="button" class="btn" id="ww-eye">${t('显示', 'Show')}</button></div><small>${t('点击显示核对明文避免输错', 'Toggle Show to verify credentials')}</small></div>
+            ` : state.wanMode === 'static' ? `
+              <div class="field"><label>${t('IPv4 地址', 'IPv4 Address')}</label><input class="input" value="198.51.100.42"></div>
+              <div class="field"><label>${t('默认网关', 'Gateway')}</label><input class="input" value="198.51.100.1"></div>
+            ` : `
+              <div class="field" style="grid-column:1/-1"><small>${t('已选择 DHCP 自动获取模式，直接点击「保存并立即生效」即可联网。', 'DHCP client selected. Click Save & Apply to connect automatically.')}</small></div>
+            `}
+          </div>
+          <div class="ww-msg" id="ww-msg" hidden></div>
+        </div>
+        <div class="ww-foot">
+          <span style="font-size:12.5px;color:var(--ql-muted)">${t('协议感知重拨按钮：静态 IP 下自动隐藏', 'Protocol-aware reconnect button (hidden on Static IP)')}</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${state.wanMode !== 'static' ? `<button type="button" class="btn" id="ww-redial">${state.wanMode === 'pppoe' ? t('立即重拨（换 IP）', 'Redial (New IP)') : t('重新获取 IP', 'Renew IP')}</button>` : ''}
+            <button type="button" class="btn is-cta" id="ww-save">${state.wanMode === 'pppoe' ? t('保存并立即拨号', 'Save & Dial') : t('保存并立即生效', 'Save & Apply')}</button>
+          </div>
+        </div>
+      </section>
+    `;
+
+    host.querySelector('#wan-modal-btn').onclick = openModal;
+    host.querySelectorAll('[data-wmode]').forEach(b => {
+      b.onclick = () => { state.wanMode = b.dataset.wmode; renderWan(host); };
+    });
+    const eye = host.querySelector('#ww-eye');
+    if (eye) eye.onclick = () => {
+      const inp = host.querySelector('#ww-pass');
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      eye.textContent = show ? t('隐藏', 'Hide') : t('显示', 'Show');
+    };
+    const msg = host.querySelector('#ww-msg');
+    host.querySelector('#ww-save').onclick = () => {
+      msg.hidden = false;
+      msg.textContent = t('演示模式：已模拟写入 UCI network.wan 配置并应用生效。', 'Demo mode: simulated save & apply to UCI network.wan.');
+      showToast(t('宽带配置已模拟应用', 'WAN settings applied (demo)'));
+    };
+    const redial = host.querySelector('#ww-redial');
+    if (redial) redial.onclick = () => {
+      redial.disabled = true;
+      msg.hidden = false;
+      msg.textContent = t('正在断开当前 WAN 会话并重新拨号…', 'Reconnecting WAN interface…');
+      setTimeout(() => {
+        const nextIdx = (state.wanPool.indexOf(state.wanIp) + 1) % state.wanPool.length;
+        state.wanIp = state.wanPool[nextIdx];
+        msg.textContent = t(`重拨完成：当前演示公网 IP 为 ${state.wanIp}。`, `Success: new demo IP is ${state.wanIp}.`);
+        redial.disabled = false;
+        showToast(t(`已换新 IP：${state.wanIp}`, `New IP: ${state.wanIp}`));
+      }, 1100);
+    };
+  }
+
+  function renderLogin(host) {
+    host.innerHTML = `
+      <div class="login-shell">
+        <aside class="login-aside">
+          <div style="display:flex;justify-content:space-between;align-items:center;font:600 12px/1 var(--ql-mono);letter-spacing:.08em">
+            <span>QINGLAN CONSOLE</span><span style="color:#a9e6c1">● LOCAL LAN</span>
+          </div>
+          <div>
+            <div style="font:600 11px/1 var(--ql-mono);color:#a9e6c1;letter-spacing:.12em;margin-bottom:8px">NETWORK GATEWAY</div>
+            <h2 style="margin:0;font:720 34px/1.1 var(--ql-sans);letter-spacing:-0.04em">OpenWrt-Demo</h2>
+            <p style="margin:8px 0 0;color:#c3dbcd;font-size:14px">Qinglan v2.1 · Dual-Mode Split Console</p>
+          </div>
+          <dl class="login-specs">
+            <div><dt>${t('固件版本', 'Firmware')}</dt><dd>OpenWrt 25.12.6</dd></div>
+            <div><dt>${t('硬件平台', 'Platform')}</dt><dd>aarch64 / x86_64</dd></div>
+            <div><dt>${t('认证通道', 'Auth')}</dt><dd>LuCI Local Auth + MFA</dd></div>
+          </dl>
+        </aside>
+        <section class="login-main">
+          <div style="font:600 11px/1 var(--ql-mono);color:var(--ql-accent);letter-spacing:.1em">ADMINISTRATOR ACCESS</div>
+          <h2 style="margin:0;font:700 24px/1.2 var(--ql-sans);letter-spacing:-0.03em">${t('登录管理控制台', 'Sign in to Console')}</h2>
+          <p style="margin:0;color:var(--ql-muted);font-size:13.5px">${t('输入路由器管理员凭证以管理网络接口、无线接入与安全策略。', 'Enter router administrator credentials to manage interfaces, wireless, and security.')}</p>
+          <div class="field"><label>${t('用户名', 'Username')}</label><input class="input" value="root"></div>
+          <div class="field"><label>${t('密码', 'Password')}</label><div class="pass-wrap"><input class="input" id="login-pw" type="password" value="••••••••"><button type="button" class="btn" id="login-eye">${t('显示', 'Show')}</button></div></div>
+          <button type="button" class="btn is-cta" id="login-enter">${t('进入控制台 →', 'Enter Console →')}</button>
+        </section>
+      </div>
+    `;
+    host.querySelector('#login-eye').onclick = () => {
+      const pw = host.querySelector('#login-pw');
+      const show = pw.type === 'password';
+      pw.type = show ? 'text' : 'password';
+      host.querySelector('#login-eye').textContent = show ? t('隐藏', 'Hide') : t('显示', 'Show');
+    };
+    host.querySelector('#login-enter').onclick = () => {
+      state.page = 'overview';
+      showToast(t('已进入青岚控制台', 'Signed in to Qinglan Console'));
+      renderAll();
+    };
+  }
+
+  function renderAll() {
+    renderChrome();
+    const view = document.getElementById('view');
+    if (state.page === 'l3') renderL3(view);
+    else if (state.page === 'wan') renderWan(view);
+    else if (state.page === 'login') renderLogin(view);
+    else renderOverview(view);
+  }
+
+  // Modal
+  const modalBackdrop = document.getElementById('modal-backdrop');
+  function openModal() { modalBackdrop.hidden = false; }
+  function closeModal() { modalBackdrop.hidden = true; }
+  document.getElementById('modal-close').onclick = closeModal;
+  document.getElementById('modal-cancel').onclick = closeModal;
+  document.getElementById('modal-save').onclick = () => { closeModal(); showToast(t('三段式弹窗配置已模拟保存', 'Modal changes saved (demo)')); };
+  modalBackdrop.onclick = e => { if (e.target === modalBackdrop) closeModal(); };
+
+  // Command Palette
+  const cmdkBackdrop = document.getElementById('cmdk-backdrop');
+  const cmdkInput = document.getElementById('cmdk-input');
+  const cmdkList = document.getElementById('cmdk-list');
+  let cmdkEntries = [];
+  let cmdkIdx = 0;
+
+  function setCmdkActive(i) {
+    if (!cmdkEntries.length) return;
+    cmdkIdx = ((i % cmdkEntries.length) + cmdkEntries.length) % cmdkEntries.length;
+    cmdkEntries.forEach((e, idx) => e.el.classList.toggle('is-active', idx === cmdkIdx));
+    cmdkEntries[cmdkIdx].el.scrollIntoView({ block: 'nearest' });
+  }
+
+  function renderCmdk() {
+    const q = cmdkInput.value.trim().toLowerCase();
+    cmdkList.innerHTML = '';
+    cmdkEntries = [];
+    const actions = [
+      { title: state.dark ? t('切换为浅色模式', 'Switch to Light Mode') : t('切换为深色模式', 'Switch to Dark Mode'), hint: t('外观', 'Theme'), kw: 'dark light theme 深色 浅色 主题', run: () => { applyTheme(!state.dark); showToast(state.dark ? t('已切换为深色模式', 'Dark Mode enabled') : t('已切换为浅色模式', 'Light Mode enabled')); } },
+      { title: state.lang === 'zh' ? 'Switch Language to English' : '切换界面语言为简体中文', hint: 'i18n', kw: 'lang english chinese 语言 英文 中文', run: () => { state.lang = state.lang === 'zh' ? 'en' : 'zh'; renderAll(); } },
+      { title: t(`复制当前演示公网 IP (${state.wanIp})`, `Copy Demo WAN IP (${state.wanIp})`), hint: t('快捷操作', 'Action'), kw: 'ip copy wan 公网 复制', run: () => { navigator.clipboard?.writeText(state.wanIp).catch(() => {}); showToast(t(`已复制：${state.wanIp}`, `Copied: ${state.wanIp}`)); } },
+      { title: t('打开三段式全局弹窗演示', 'Open Unified 3-Part Modal Demo'), hint: 'Modal', kw: 'modal dialog 弹窗', run: openModal }
+    ].filter(a => !q || `${a.title} ${a.hint} ${a.kw}`.toLowerCase().includes(q));
+
+    const pages = navItems.filter(p => !q || `${p.label[0]} ${p.label[1]} ${p.aliases}`.toLowerCase().includes(q));
+
+    const addGroup = (name, rows) => {
+      if (!rows.length) return;
+      const g = document.createElement('div');
+      g.className = 'cmdk-group';
+      g.textContent = name;
+      cmdkList.append(g);
+      for (const r of rows) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cmdk-item';
+        b.innerHTML = `<span>${r.title}</span><span class="badge">${r.hint}</span>`;
+        const idx = cmdkEntries.length;
+        b.onmouseenter = () => setCmdkActive(idx);
+        b.onclick = () => { closeCmdK(); r.run(); };
+        cmdkEntries.push({ el: b, run: r.run });
+        cmdkList.append(b);
+      }
+    };
+
+    addGroup(t('快捷操作', 'Quick Actions'), actions);
+    addGroup(t('演示页面', 'Demo Pages'), pages.map(p => ({
+      title: t(p.label[0], p.label[1]),
+      hint: t(p.group[0], p.group[1]),
+      run: () => { state.page = p.id; renderAll(); }
+    })));
+    if (cmdkEntries.length) setCmdkActive(0);
+    else cmdkList.innerHTML = `<div style="padding:24px;text-align:center;color:var(--ql-muted);font-size:13px">${t('没有匹配的页面或操作', 'No matches found')}</div>`;
+  }
+
+  function openCmdK() {
+    cmdkBackdrop.hidden = false;
+    cmdkInput.placeholder = t('搜索页面或快捷操作（深色、英文、IP、L3、弹窗）…', 'Search pages or actions (dark, IP, L3, modal)…');
+    cmdkInput.value = '';
+    renderCmdk();
+    requestAnimationFrame(() => cmdkInput.focus());
+  }
+  function closeCmdK() { cmdkBackdrop.hidden = true; }
+
+  cmdkInput.oninput = renderCmdk;
+  cmdkInput.onkeydown = e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setCmdkActive(cmdkIdx + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setCmdkActive(cmdkIdx - 1); }
+    else if (e.key === 'Enter' && cmdkEntries[cmdkIdx]) { e.preventDefault(); closeCmdK(); cmdkEntries[cmdkIdx].run(); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeCmdK(); }
+  };
+  document.getElementById('cmdk-esc').onclick = closeCmdK;
+  cmdkBackdrop.onclick = e => { if (e.target === cmdkBackdrop) closeCmdK(); };
+
+  // Global controls
+  document.getElementById('cmdk-btn').onclick = openCmdK;
+  document.getElementById('side-search-btn').onclick = openCmdK;
+  document.getElementById('theme-btn').onclick = () => applyTheme(!state.dark);
+  document.getElementById('lang-btn').onclick = () => { state.lang = state.lang === 'zh' ? 'en' : 'zh'; renderAll(); };
+  document.getElementById('menu-btn').onclick = () => document.documentElement.classList.toggle('drawer-open');
+  document.getElementById('scrim').onclick = () => document.documentElement.classList.remove('drawer-open');
+
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (cmdkBackdrop.hidden) openCmdK(); else closeCmdK();
+    } else if (e.key === 'Escape') {
+      if (!cmdkBackdrop.hidden) closeCmdK();
+      else if (!modalBackdrop.hidden) closeModal();
+      else document.documentElement.classList.remove('drawer-open');
+    }
+  });
+
+  if (matchMedia('(prefers-color-scheme: dark)').matches) state.dark = true;
+  renderAll();
+})();
+</script>
+</body>
+</html>

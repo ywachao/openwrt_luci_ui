@@ -25,9 +25,29 @@ const preferred = {
 	// 1. 应用与服务（保留全部真实已安装服务原名，图标严格区分）
 	'admin/services/l3_tunnel': ['workspace', 1, 'layers', 'L3 透明隧道', 'L3 Tunnel', 'l3 隧道 分流 wireguard 直连 设备'],
 	'admin/services/openclash': ['workspace', 2, 'route', 'OpenClash', 'OpenClash', 'clash 代理 科学 节点 规则 mihomo'],
-	'admin/services/oaf': ['workspace', 3, 'sliders-horizontal', '应用管控 · OAF', 'App control · OAF', 'oaf 管控 电视 限速 上网时间 儿童 防沉迷'],
-	'admin/services/ssh_guard': ['workspace', 4, 'lock-keyhole', '受保护 SSH 目标', 'Protected SSH', 'ssh 保护 隧道 防直连'],
-	'admin/services/strict_follow': ['workspace', 5, 'cable', '严格代理联动', 'Strict Follow', '严格 代理 联动'],
+	'admin/services/passwall': ['workspace', 3, 'route', null, null, 'passwall 代理 分流 节点 xray sing-box'],
+	'admin/services/passwall2': ['workspace', 4, 'route', null, null, 'passwall2 代理 分流 节点 xray sing-box'],
+	'admin/services/homeproxy': ['workspace', 5, 'route', null, null, 'homeproxy sing-box 代理 分流 透明代理'],
+	'admin/services/nikki': ['workspace', 6, 'route', null, null, 'nikki mihomo clash 透明代理 分流'],
+	'admin/services/mihomo': ['workspace', 7, 'route', null, null, 'mihomo clash 透明代理 分流'],
+	'admin/services/oaf': ['workspace', 8, 'sliders-horizontal', '应用管控 · OAF', 'App control · OAF', 'oaf 管控 电视 限速 上网时间 儿童 防沉迷'],
+	'admin/services/ssh_guard': ['workspace', 9, 'lock-keyhole', '受保护 SSH 目标', 'Protected SSH', 'ssh 保护 隧道 防直连'],
+	'admin/services/strict_follow': ['workspace', 10, 'cable', '严格代理联动', 'Strict Follow', '严格 代理 联动'],
+	'admin/services/adguardhome': ['workspace', 11, 'shield-check', null, null, 'adguard adguardhome 广告 过滤 dns'],
+	'admin/services/smartdns': ['workspace', 12, 'globe', null, null, 'smartdns dns 加速 解析 测速'],
+	'admin/services/tailscale': ['workspace', 13, 'network', null, null, 'tailscale vpn 组网 内网穿透 wireguard'],
+	'admin/vpn/tailscale': ['workspace', 13, 'network', null, null, 'tailscale vpn 组网 内网穿透 wireguard'],
+	'admin/services/zerotier': ['workspace', 14, 'network', null, null, 'zerotier vpn 组网 虚拟局域网'],
+	'admin/vpn/zerotier': ['workspace', 14, 'network', null, null, 'zerotier vpn 组网 虚拟局域网'],
+	'admin/services/lucky': ['workspace', 15, 'cable', null, null, 'lucky 穿透 反代 ddns stun 端口转发'],
+	'admin/services/ddns': ['workspace', 16, 'globe', null, null, 'ddns 动态域名 公网 ip'],
+	'admin/services/ddns-go': ['workspace', 17, 'globe', null, null, 'ddns-go 动态域名 公网 ip ipv6'],
+	'admin/docker/overview': ['workspace', 18, 'package', null, null, 'docker dockerman 容器 镜像'],
+	'admin/services/dockerman': ['workspace', 18, 'package', null, null, 'docker dockerman 容器 镜像'],
+	'admin/services/ttyd': ['workspace', 19, 'terminal', null, null, 'ttyd 终端 命令行 shell'],
+	'admin/services/samba4': ['workspace', 20, 'hard-drive', null, null, 'samba smb 共享 nas 存储'],
+	'admin/nas/samba4': ['workspace', 20, 'hard-drive', null, null, 'samba smb 共享 nas 存储'],
+	'admin/services/istore': ['workspace', 21, 'blocks', null, null, 'istore 商店 应用市场 插件'],
 
 	// 2. 网络配置（精炼短名，清晰语义图标）
 	'admin/network/network': ['network', 0, 'ethernet-port', '宽带与接口', 'WAN & Interfaces', 'pppoe 拨号 宽带 账号 密码 光猫 wan lan 接口 网口'],
@@ -89,12 +109,17 @@ function groupFor(path) {
 		status: 'monitor',
 		statistics: 'monitor',
 		network: 'network',
-		vpn: 'network',
+		vpn: 'workspace',
 		services: 'workspace',
 		nas: 'workspace',
+		docker: 'workspace',
 		system: 'system'
 	})[section] || 'other';
 }
+
+// Hide third-party theme-specific config pages (e.g. luci-app-argon-config)
+// that have no effect while Qinglan is the active LuCI theme.
+const hiddenPaths = /^admin\/system\/argon(?:[_-]?config)?(?:\/|$)/i;
 
 function collect(mode) {
 	const pages = [];
@@ -103,6 +128,7 @@ function collect(mode) {
 	const matches = path => [current, requested].some(p => p === path || p.startsWith(path + '/'));
 
 	function visit(node, path, ancestors, menuLevel, inherited, source = node) {
+		if (hiddenPaths.test(path) && !matches(path)) return;
 		const setting = preferred[path];
 		const nativeTitle = _(node.title);
 		let title = setting?.[3] ? local(setting[3], setting[4]) : nativeTitle;
@@ -164,7 +190,7 @@ function anchor(page, active, result = false) {
 	return a;
 }
 
-function bindDrawer(sidebar, search) {
+function bindDrawer(sidebar, search, openCmdK) {
 	const toggle = document.querySelector('.showSide'), scrim = document.querySelector('.darkMask');
 	if (!toggle || !scrim) return;
 	toggle.replaceChildren(glyph('menu'));
@@ -182,18 +208,269 @@ function bindDrawer(sidebar, search) {
 	narrow.addEventListener('change', () => setOpen(false));
 	document.addEventListener('keydown', event => {
 		const typing = event.target.closest?.('input, textarea, select, [contenteditable="true"], [role="textbox"]');
-		if (event.key === '/' && !typing && !event.ctrlKey && !event.altKey && !event.metaKey && !document.querySelector('.modal-overlay-active')) {
+		if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
 			event.preventDefault();
-			if (narrow.matches) setOpen(true);
-			else search.focus();
-		} else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+			if (root.classList.contains('ql-menu-open')) setOpen(false);
+			openCmdK?.();
+		} else if (event.key === '/' && !typing && !event.ctrlKey && !event.altKey && !event.metaKey && !document.querySelector('.modal-overlay-active')) {
 			event.preventDefault();
-			if (narrow.matches) setOpen(true);
+			if (narrow.matches) openCmdK?.();
 			else search.focus();
 		} else if (root.classList.contains('ql-menu-open')) {
 			if (event.key === 'Escape') { event.preventDefault(); setOpen(false, true); }
 		}
 	});
+}
+
+function showToast(message) {
+	let toast = document.getElementById('ql-cmdk-toast');
+	if (!toast) {
+		toast = element('div', 'ql-cmdk-toast');
+		toast.id = 'ql-cmdk-toast';
+		toast.setAttribute('role', 'status');
+		toast.setAttribute('aria-live', 'polite');
+		document.body.append(toast);
+	}
+	toast.textContent = message;
+	toast.classList.add('is-visible');
+	clearTimeout(toast._qlTimer);
+	toast._qlTimer = setTimeout(() => toast.classList.remove('is-visible'), 2400);
+}
+
+function applyAppearanceMode(mode) {
+	const html = document.documentElement;
+	const isDark = mode === 'dark' || (mode === 'normal' && matchMedia('(prefers-color-scheme: dark)').matches);
+	html.dataset.qinglanMode = mode;
+	html.dataset.darkmode = String(isDark);
+	html.style.colorScheme = isDark ? 'dark' : 'light';
+	try { localStorage.setItem('luci-theme-qinglan-mode', mode); } catch {}
+	const host = document.getElementById('qinglan-appearance');
+	if (host) {
+		host.dataset.mode = mode;
+		const radio = host.querySelector(`input[name="qinglan-appearance-mode"][value="${mode}"]`);
+		if (radio) radio.checked = true;
+	}
+}
+
+function mountCommandPalette(pages, logout) {
+	const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+	const shortcutLabel = isMac ? '⌘K' : 'Ctrl K';
+
+	const backdrop = element('div', 'ql-cmdk-backdrop');
+	backdrop.hidden = true;
+	const dialog = element('div', 'ql-cmdk');
+	dialog.setAttribute('role', 'dialog');
+	dialog.setAttribute('aria-modal', 'true');
+	dialog.setAttribute('aria-label', local('命令面板', 'Command Palette'));
+
+	const head = element('div', 'ql-cmdk-head');
+	const input = element('input', 'ql-cmdk-input');
+	input.type = 'search';
+	input.autocomplete = 'off';
+	input.spellcheck = false;
+	input.placeholder = local('搜索页面或执行快捷操作（如：深色、IP、无线、防火墙）…', 'Search pages or run actions (dark, IP, Wi-Fi, firewall)…');
+	const escBtn = element('button', 'ql-cmdk-esc', 'ESC');
+	escBtn.type = 'button';
+	escBtn.setAttribute('aria-label', local('关闭命令面板', 'Close command palette'));
+	head.append(glyph('search'), input, escBtn);
+
+	const list = element('div', 'ql-cmdk-list');
+	list.setAttribute('role', 'listbox');
+
+	const foot = element('div', 'ql-cmdk-foot');
+	foot.append(
+		element('span', '', local('↑↓ 选择 · ↵ 执行 · ESC 关闭', '↑↓ Navigate · ↵ Run · ESC Close')),
+		element('span', 'ql-cmdk-brand', local('青岚命令面板', 'Qinglan Palette'))
+	);
+
+	dialog.append(head, list, foot);
+	backdrop.append(dialog);
+	document.body.append(backdrop);
+
+	const actions = () => {
+		const isDark = document.documentElement.dataset.darkmode === 'true';
+		const items = [
+			{
+				id: 'toggle-theme',
+				icon: isDark ? 'sun' : 'moon',
+				title: isDark ? local('切换为浅色模式', 'Switch to Light Mode') : local('切换为深色模式', 'Switch to Dark Mode'),
+				hint: local('外观', 'Theme'),
+				keywords: 'dark light theme appearance 深色 浅色 夜间 白天 主题 外观 切换',
+				run: () => {
+					const next = isDark ? 'light' : 'dark';
+					applyAppearanceMode(next);
+					showToast(next === 'dark' ? local('已切换为深色模式', 'Switched to Dark Mode') : local('已切换为浅色模式', 'Switched to Light Mode'));
+				}
+			},
+			{
+				id: 'system-theme',
+				icon: 'monitor-smartphone',
+				title: local('外观模式：跟随系统', 'Theme: Follow System'),
+				hint: local('外观', 'Theme'),
+				keywords: 'system auto theme follow 跟随 系统 自动 主题 外观',
+				run: () => {
+					applyAppearanceMode('normal');
+					showToast(local('已切换为跟随系统外观', 'Appearance set to Follow System'));
+				}
+			},
+			{
+				id: 'copy-wan-ip',
+				icon: 'globe',
+				title: local('复制当前公网 IPv4 地址', 'Copy Current Public WAN IPv4'),
+				hint: local('快捷操作', 'Action'),
+				keywords: 'ip wan public copy ipv4 公网 复制 宽带 地址',
+				run: async () => {
+					let ip = '';
+					const ovIp = document.querySelector('.ql-ov-ip-value')?.textContent?.trim();
+					if (ovIp && /^\d+(?:\.\d+){3}$/.test(ovIp)) ip = ovIp;
+					if (!ip && typeof window.L?.require === 'function') {
+						try {
+							const net = await L.require('network');
+							const wans = await net?.getWANNetworks?.();
+							if (Array.isArray(wans) && wans[0]) ip = wans[0].getIPAddr?.() || '';
+							if (!ip) ip = (await net?.getNetwork?.('wan'))?.getIPAddr?.() || '';
+						} catch {}
+					}
+					if (ip && /^\d+(?:\.\d+){3}$/.test(ip)) {
+						try { await navigator.clipboard?.writeText(ip); } catch {}
+						showToast(local(`已复制公网 IP：${ip}`, `Copied WAN IP: ${ip}`));
+					} else {
+						showToast(local('暂未获取到公网 IPv4 地址', 'No WAN IPv4 address available'));
+					}
+				}
+			}
+		];
+		if (logout) {
+			items.push({
+				id: 'logout',
+				icon: 'log-out',
+				title: local('退出当前管理会话', 'Log Out of Console'),
+				hint: local('会话', 'Session'),
+				keywords: 'logout exit signout 退出 注销 登出',
+				run: () => { window.location.href = L.url(...logout.path.split('/')); }
+			});
+		}
+		return items;
+	};
+
+	let flatEntries = [];
+	let activeIdx = 0;
+	let returnEl = null;
+
+	const setActive = (idx) => {
+		if (!flatEntries.length) return;
+		activeIdx = ((idx % flatEntries.length) + flatEntries.length) % flatEntries.length;
+		flatEntries.forEach((entry, i) => {
+			entry.el.classList.toggle('is-active', i === activeIdx);
+			entry.el.setAttribute('aria-selected', String(i === activeIdx));
+		});
+		flatEntries[activeIdx]?.el.scrollIntoView({ block: 'nearest' });
+	};
+
+	const close = (restore = true) => {
+		if (backdrop.hidden) return;
+		backdrop.hidden = true;
+		document.documentElement.classList.remove('ql-cmdk-open');
+		if (restore && returnEl && typeof returnEl.focus === 'function') returnEl.focus();
+	};
+
+	const renderList = () => {
+		const q = input.value.trim().toLocaleLowerCase();
+		list.replaceChildren();
+		flatEntries = [];
+
+		const matchedActions = actions().filter(a => !q || `${a.title} ${a.hint} ${a.keywords}`.toLocaleLowerCase().includes(q));
+		const matchedPages = pages
+			.filter(p => p !== logout)
+			.filter(p => !q || [p.title, p.nativeTitle, p.aliases, p.path, ...p.parents].join(' ').toLocaleLowerCase().includes(q))
+			.slice(0, q ? 24 : 12);
+
+		const appendGroup = (label, rows) => {
+			if (!rows.length) return;
+			list.append(element('div', 'ql-cmdk-group', label));
+			for (const row of rows) {
+				const btn = element('button', 'ql-cmdk-item');
+				btn.type = 'button';
+				btn.setAttribute('role', 'option');
+				btn.setAttribute('aria-selected', 'false');
+				const labelSpan = element('span', 'ql-cmdk-item-title', row.title);
+				const hintSpan = element('span', 'ql-cmdk-item-hint', row.hint);
+				btn.append(glyph(row.icon), labelSpan, hintSpan);
+				const idx = flatEntries.length;
+				btn.addEventListener('mouseenter', () => setActive(idx));
+				btn.addEventListener('click', () => {
+					close(false);
+					row.run();
+				});
+				flatEntries.push({ el: btn, run: row.run });
+				list.append(btn);
+			}
+		};
+
+		appendGroup(local('快捷操作', 'Quick Actions'), matchedActions);
+		appendGroup(
+			q ? local(`匹配页面 (${matchedPages.length})`, `Pages (${matchedPages.length})`) : local('常用页面', 'Pages'),
+			matchedPages.map(p => ({
+				icon: p.icon,
+				title: p.title,
+				hint: p.parents.length ? p.parents[0] : (p.group === 'home' ? local('总览', 'Home') : ''),
+				run: () => { window.location.href = L.url(...p.path.split('/')); }
+			}))
+		);
+
+		if (!flatEntries.length) {
+			list.append(element('div', 'ql-cmdk-empty', local('没有匹配的页面或操作', 'No matching pages or actions')));
+		} else {
+			setActive(0);
+		}
+	};
+
+	const open = () => {
+		if (!backdrop.hidden) {
+			close(true);
+			return;
+		}
+		returnEl = document.activeElement;
+		backdrop.hidden = false;
+		document.documentElement.classList.add('ql-cmdk-open');
+		input.value = '';
+		renderList();
+		requestAnimationFrame(() => input.focus());
+	};
+
+	input.addEventListener('input', renderList);
+	input.addEventListener('keydown', event => {
+		if (event.key === 'ArrowDown') { event.preventDefault(); setActive(activeIdx + 1); }
+		else if (event.key === 'ArrowUp') { event.preventDefault(); setActive(activeIdx - 1); }
+		else if (event.key === 'Enter') {
+			event.preventDefault();
+			const current = flatEntries[activeIdx];
+			if (current) { close(false); current.run(); }
+		} else if (event.key === 'Escape') {
+			event.preventDefault();
+			close(true);
+		}
+	});
+	escBtn.addEventListener('click', () => close(true));
+	backdrop.addEventListener('click', event => { if (event.target === backdrop) close(true); });
+
+	// Add subtle Command Palette trigger pill into topbar
+	const headerActions = document.querySelector('header .header-actions');
+	if (headerActions && !headerActions.querySelector('.ql-cmdk-trigger')) {
+		const trigger = element('button', 'ql-cmdk-trigger');
+		trigger.type = 'button';
+		trigger.title = local(`打开命令面板 (${shortcutLabel})`, `Open Command Palette (${shortcutLabel})`);
+		trigger.setAttribute('aria-label', trigger.title);
+		trigger.append(
+			glyph('search'),
+			element('span', 'ql-cmdk-trigger-label', local('命令', 'Search')),
+			element('kbd', '', shortcutLabel)
+		);
+		trigger.addEventListener('click', open);
+		headerActions.prepend(trigger);
+	}
+
+	return open;
 }
 
 function renderSidebar(mode) {
@@ -234,7 +511,7 @@ function renderSidebar(mode) {
 
 	// Expose discovered services for Overview so it always reflects the user's real installed plugins
 	const services = sidebarPages
-		.filter(p => p.path.startsWith('admin/services/'))
+		.filter(p => p.group === 'workspace')
 		.sort((a, b) => a.rank - b.rank)
 		.map(p => ({ path: p.path, title: p.title, url: L.url(...p.path.split('/')), icon: p.icon }));
 	window.QinglanNav = { pages, services, current };
@@ -355,7 +632,8 @@ function renderSidebar(mode) {
 	list.scrollTop = saved.top || 0;
 	window.addEventListener('pagehide', rememberState);
 	document.addEventListener('visibilitychange', () => { if (document.hidden) rememberState(); });
-	bindDrawer(host, input);
+	const openCmdK = mountCommandPalette(pages, logout);
+	bindDrawer(host, input, openCmdK);
 
 	const crumb = document.querySelector('.ql-breadcrumb');
 	if (crumb && current) {

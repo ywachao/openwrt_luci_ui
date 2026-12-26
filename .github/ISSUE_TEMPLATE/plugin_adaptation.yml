@@ -1,0 +1,33 @@
+name: Plugin Adaptation Request / 第三方插件适配申请
+description: Request non-invasive visual adaptation for a third-party LuCI plugin.
+title: "[Plugin]: "
+labels: [ "enhancement", "plugin-compat" ]
+body:
+  - type: input
+    id: plugin_name
+    attributes:
+      label: Plugin Name & Repository（插件名称与仓库链接）
+      placeholder: e.g. luci-app-passwall2 (https://github.com/...)
+    validations:
+      required: true
+
+  - type: input
+    id: luci_route
+    attributes:
+      label: LuCI Menu Path（LuCI 路由路径）
+      description: Check the URL after /cgi-bin/luci/, e.g. admin/services/passwall2
+      placeholder: admin/services/...
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Visual Issues Observed（当前显示问题，浅色 / 深色 / 移动端）
+      description: Mention any misaligned tables, unreadable dark-mode text, duplicate tab borders, or missing sidebar icons.
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots（当前界面截图）
+      description: Screenshots in Light and Dark mode help speed up adaptation significantly.

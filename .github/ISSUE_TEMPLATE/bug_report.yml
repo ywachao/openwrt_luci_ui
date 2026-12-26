@@ -1,0 +1,41 @@
+name: Bug Report / 问题反馈
+description: Report a layout issue, visual glitch, or compatibility bug in Qinglan Theme.
+title: "[Bug]: "
+labels: [ "bug" ]
+body:
+  - type: input
+    id: openwrt_version
+    attributes:
+      label: OpenWrt / Firmware Version（固件版本）
+      description: e.g. OpenWrt 25.12.6 / OpenWrt 24.10.1 / ImmortalWrt 24.10
+      placeholder: OpenWrt 25.12.x
+    validations:
+      required: true
+
+  - type: input
+    id: theme_version
+    attributes:
+      label: Qinglan Theme Version（主题版本）
+      placeholder: v2.1.0-r1
+    validations:
+      required: true
+
+  - type: input
+    id: device_browser
+    attributes:
+      label: Device & Browser（路由器型号与浏览器）
+      placeholder: GL-MT6000 / x86_64, Chrome 135 (Dark mode)
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the Bug（问题描述与复现步骤）
+      description: Clearly explain what page is affected and what looks or behaves wrong.
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots & Console Errors（截图或浏览器控制台报错）
+      description: Drag and drop screenshots (light/dark or mobile/desktop) here.

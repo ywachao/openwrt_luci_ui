@@ -1,0 +1,134 @@
+name: Lint, Build (.apk & .ipk) & Release
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  lint:
+    name: Syntax & Asset Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate JavaScript syntax
+        run: |
+          set -e
+          for f in htdocs/luci-static/qinglan/*.js htdocs/luci-static/resources/*.js htdocs/luci-static/resources/view/qinglan/*.js; do
+            echo "Checking $f"
+            if [ "$f" = "htdocs/luci-static/qinglan/navigation.js" ]; then
+              node --input-type=module --check < "$f"
+            else
+              node --check "$f"
+            fi
+          done
+
+      - name: Validate JSON files
+        run: |
+          python3 -c '
+          import glob, json
+          for p in sorted(glob.glob("root/usr/share/**/*.json", recursive=True)):
+              with open(p, encoding="utf-8") as fh:
+                  json.load(fh)
+              print("Valid JSON:", p)
+          '
+
+      - name: Validate shell scripts
+        run: |
+          set -e
+          sh -n root/usr/libexec/luci-theme-qinglan/register
+          head -n 1 root/usr/libexec/rpcd/qinglan_l3 | grep -q 'ucode'
+          echo "Scripts OK"
+
+  build:
+    name: Build ${{ matrix.label }}
+    needs: lint
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: OpenWrt 25.12 (.apk)
+            sdk_image: ghcr.io/openwrt/sdk:x86-64-openwrt-25.12
+            pkg_ext: apk
+          - label: OpenWrt 24.10 (.ipk)
+            sdk_image: ghcr.io/openwrt/sdk:x86-64-openwrt-24.10
+            pkg_ext: ipk
+    container:
+      image: ${{ matrix.sdk_image }}
+      options: --user root
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          path: src/luci-theme-qinglan
+
+      - name: Compile luci-theme-qinglan (${{ matrix.pkg_ext }})
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /builder
+          [ -x ./setup.sh ] && [ ! -d ./scripts ] && ./setup.sh
+          ./scripts/feeds update luci
+          ./scripts/feeds install luci-base
+          rm -rf package/luci-theme-qinglan
+          ln -s "$GITHUB_WORKSPACE/src/luci-theme-qinglan" package/luci-theme-qinglan
+          make defconfig
+          make package/luci-theme-qinglan/compile V=s
+
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          found=0
+          while IFS= read -r -d '' pkg; do
+            base="$(basename "$pkg")"
+            cp "$pkg" "$GITHUB_WORKSPACE/dist/$base"
+            (cd "$GITHUB_WORKSPACE/dist" && sha256sum "$base" > "$base.sha256")
+            echo "Built: $base"
+            found=1
+          done < <(find bin/packages -type f -name "luci-theme-qinglan*.${{ matrix.pkg_ext }}" -print0)
+
+          if [ "$found" -ne 1 ]; then
+            echo "Error: No .${{ matrix.pkg_ext }} package produced!" >&2
+            exit 1
+          fi
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: luci-theme-qinglan-${{ matrix.pkg_ext }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download built artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: List release assets
+        run: ls -la release-assets
+
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-assets/*

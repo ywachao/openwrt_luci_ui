@@ -116,6 +116,20 @@ body.ql-theme[data-page^="admin-services-oaf"] #maincontent .cbi-section.cbi-tbl
     padding: 0 !important;
     overflow: hidden;
 }
+body.ql-theme[data-page^="admin-services-oaf"] #maincontent :is(
+    .rules-list,
+    #rules-list-container,
+    .tab-body,
+    .online-list-wrap,
+    .custom-table-wrap,
+    .oaf-whitelist-table-wrap
+) {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-inline: contain;
+}
 body.ql-theme[data-page^="admin-services-oaf"] #maincontent .user-view-toolbar {
     padding: 14px 20px !important;
     margin: 0 !important;
@@ -203,12 +217,16 @@ body.ql-theme[data-page^="admin-services-oaf"] #maincontent .app-icon-letter {
 body.ql-theme[data-page^="admin-services-oaf"] #maincontent .user-table-container,
 body.ql-theme[data-page^="admin-services-oaf"] #maincontent .table-container {
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-inline: contain;
     border-radius: 14px;
     border: 1px solid var(--ql-line);
     background: var(--ql-paper);
 }
 body.ql-theme[data-page^="admin-services-oaf"] #maincontent .cbi-tblsection .user-table-wrapper {
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-inline: contain;
 }
 body.ql-theme[data-page^="admin-services-oaf"] #maincontent table th,
 body.ql-theme[data-page^="admin-services-oaf"] #maincontent .user-mac,
@@ -611,5 +629,222 @@ body.ql-theme[data-page^="admin-services-strict"] #strict-follow-view :is(h1, h2
                 text-align: center;
             }
         }
+    }
+}
+
+/* ==========================================================================
+   Universal Third-Party Plugin Surface Fusion
+   Harmonizes PassWall/PassWall2, HomeProxy, Nikki/Mihomo, AdGuardHome,
+   SmartDNS, Tailscale, ZeroTier, Lucky, DDNS, DockerMan, ttyd, Samba4, etc.
+   without mutating any plugin DOM or JS lifecycle.
+   ========================================================================== */
+body.ql-theme:is(
+    [data-page^="admin-services-"],
+    [data-page^="admin-vpn-"],
+    [data-page^="admin-nas-"],
+    [data-page^="admin-docker-"]
+):not([data-page^="admin-services-l3_tunnel"]) #maincontent {
+    --background-color-high: var(--ql-paper);
+    --background-color-medium: var(--ql-rail);
+    --background-color-low: var(--ql-soft);
+    --text-color-high: var(--ql-ink);
+    --text-color-medium: var(--ql-muted);
+    --border-color-high: var(--ql-strong-line);
+    --border-color-medium: var(--ql-line);
+    --border-color-low: var(--ql-rule);
+    --primary-color: var(--ql-accent);
+    --primary-color-high: var(--ql-accent);
+}
+
+body.ql-theme:is(
+    [data-page^="admin-services-"],
+    [data-page^="admin-vpn-"],
+    [data-page^="admin-nas-"],
+    [data-page^="admin-docker-"]
+):not(
+    [data-page^="admin-services-l3_tunnel"],
+    [data-page^="admin-services-oaf"],
+    [data-page^="admin-services-openclash"],
+    [data-page^="admin-services-ssh"],
+    [data-page^="admin-services-strict"]
+) #maincontent #tabmenu {
+    margin: 0 0 20px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+body.ql-theme:is(
+    [data-page^="admin-services-"],
+    [data-page^="admin-vpn-"],
+    [data-page^="admin-nas-"],
+    [data-page^="admin-docker-"]
+):not(
+    [data-page^="admin-services-l3_tunnel"],
+    [data-page^="admin-services-oaf"],
+    [data-page^="admin-services-openclash"],
+    [data-page^="admin-services-ssh"],
+    [data-page^="admin-services-strict"]
+) #maincontent > .container > h1.ql-page-title {
+    margin: 0 0 16px !important;
+    font: 720 clamp(26px, 2.5vw, 32px)/1.18 var(--ql-sans) !important;
+    letter-spacing: -0.04em !important;
+    color: var(--ql-ink) !important;
+}
+
+body.ql-theme:is(
+    [data-page^="admin-services-"],
+    [data-page^="admin-vpn-"],
+    [data-page^="admin-nas-"],
+    [data-page^="admin-docker-"]
+):not(
+    [data-page^="admin-services-l3_tunnel"],
+    [data-page^="admin-services-oaf"],
+    [data-page^="admin-services-openclash"],
+    [data-page^="admin-services-ssh"],
+    [data-page^="admin-services-strict"]
+) #maincontent :is(.cbi-map > .cbi-section, #view > .cbi-section) {
+    border: 1px solid var(--ql-line) !important;
+    border-radius: 16px !important;
+    background: var(--ql-paper) !important;
+    box-shadow: none !important;
+}
+
+body.ql-theme:is(
+    [data-page^="admin-services-"],
+    [data-page^="admin-vpn-"],
+    [data-page^="admin-nas-"],
+    [data-page^="admin-docker-"]
+):not(
+    [data-page^="admin-services-l3_tunnel"],
+    [data-page^="admin-services-oaf"],
+    [data-page^="admin-services-openclash"],
+    [data-page^="admin-services-ssh"],
+    [data-page^="admin-services-strict"]
+) #maincontent .cbi-section > h3 {
+    color: var(--ql-ink);
+    font: 660 16px/1.4 var(--ql-sans);
+}
+
+body.ql-theme:is(
+    [data-page^="admin-services-"],
+    [data-page^="admin-vpn-"],
+    [data-page^="admin-nas-"],
+    [data-page^="admin-docker-"]
+):not(
+    [data-page^="admin-services-l3_tunnel"],
+    [data-page^="admin-services-oaf"],
+    [data-page^="admin-services-openclash"],
+    [data-page^="admin-services-ssh"],
+    [data-page^="admin-services-strict"]
+) #maincontent :is(.cbi-map-descr, .cbi-section-descr) {
+    color: var(--ql-muted);
+}
+
+/* ==========================================================================
+   Mobile Safeguards: Unclipped Horizontal Scroll & Accessible Action Columns
+   Prevents right-side action buttons from being clipped on narrow screens
+   across OAF (上网控制 / 应用过滤 / 应用记录 / 特征库 / 用户列表), OpenClash,
+   and all third-party LuCI plugins.
+   ========================================================================== */
+@media (max-width: 1152px) {
+    body.ql-theme[data-page="admin-services-oaf-app_record"] #maincontent :is(#online-record-table, #history-record-table) {
+        display: table !important;
+        table-layout: auto !important;
+        min-width: 760px !important;
+    }
+    body.ql-theme[data-page="admin-services-oaf-app_record"] #maincontent :is(#online-record-table, #history-record-table) > :is(thead, tbody) {
+        display: table-row-group !important;
+    }
+    body.ql-theme[data-page="admin-services-oaf-app_record"] #maincontent :is(#online-record-table, #history-record-table) > thead {
+        display: table-header-group !important;
+    }
+    body.ql-theme[data-page="admin-services-oaf-app_record"] #maincontent :is(#online-record-table, #history-record-table) tr {
+        display: table-row !important;
+    }
+    body.ql-theme[data-page="admin-services-oaf-app_record"] #maincontent :is(#online-record-table, #history-record-table) :is(th, td) {
+        display: table-cell !important;
+    }
+}
+
+@media (max-width: 820px) {
+    /* OAF Rules (上网控制 / 应用过滤): keep full table scrollable so right-side .rule-actions are always reachable */
+    body.ql-theme[data-page^="admin-services-oaf"] #maincontent .rules-toolbar,
+    body.ql-theme[data-page^="admin-services-oaf"] #maincontent .user-view-toolbar,
+    body.ql-theme[data-page^="admin-services-oaf"] #maincontent .custom-toolbar,
+    body.ql-theme[data-page^="admin-services-oaf"] #maincontent .online-actions,
+    body.ql-theme[data-page^="admin-services-oaf"] #maincontent .feature-editor-toolbar,
+    body.ql-theme[data-page^="admin-services-oaf"] #maincontent .oaf-whitelist-selection-toolbar {
+        flex-wrap: wrap !important;
+        gap: 8px 10px !important;
+        padding: 12px 14px !important;
+    }
+
+    body.ql-theme[data-page^="admin-services-oaf"] #maincontent .rules-list .common-table,
+    body.ql-theme[data-page^="admin-services-oaf"] #maincontent :is(.online-table, .custom-table) {
+        width: 100% !important;
+        min-width: 680px !important;
+    }
+
+    body.ql-theme[data-page^="admin-services-oaf"] #maincontent .rules-list .rule-actions {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 6px !important;
+        white-space: nowrap !important;
+    }
+
+    body.ql-theme[data-page^="admin-services-oaf"] #maincontent .rules-list .rule-actions button {
+        min-height: 32px !important;
+        padding: 4px 10px !important;
+        white-space: nowrap !important;
+    }
+
+    body.ql-theme[data-page^="admin-services-oaf"] #maincontent #add-rule-modal .modal-content {
+        width: calc(100vw - 20px) !important;
+        max-width: calc(100vw - 20px) !important;
+        max-height: 90dvh !important;
+        padding: 16px !important;
+    }
+
+    body.ql-theme[data-page^="admin-services-oaf"] #maincontent #add-rule-modal .time-rule-item {
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+    }
+
+    /* OpenClash: prevent clipped tables and oversized min-width inputs on narrow screens */
+    body.ql-theme[data-page^="admin-services-openclash"] #maincontent :is(.cbi-section, .cbi-tabcontainer) {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-inline: contain;
+    }
+
+    body.ql-theme:is([data-page="admin-services-openclash-settings"], [data-page="admin-services-openclash-config-overwrite"])
+        #maincontent #cbi-openclash .cbi-tabcontainer .cbi-value {
+        padding: 14px 16px !important;
+    }
+
+    body.ql-theme:is([data-page="admin-services-openclash-settings"], [data-page="admin-services-openclash-config-overwrite"])
+        #maincontent #cbi-openclash .cbi-tabcontainer .cbi-value-field :is(select, input[type="text"], input[type="password"], input[type="number"]) {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
+    body.ql-theme[data-page^="admin-services-openclash"] #maincontent :is(.card-actions, .subscription-action-buttons, .config-upload-actions) {
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+    }
+
+    /* Universal third-party plugin table safeguard */
+    body.ql-theme:is(
+        [data-page^="admin-services-"],
+        [data-page^="admin-vpn-"],
+        [data-page^="admin-nas-"],
+        [data-page^="admin-docker-"]
+    ):not([data-page^="admin-services-l3_tunnel"]) #maincontent :is(.cbi-section, .cbi-tblsection) {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-inline: contain;
     }
 }

@@ -3571,3 +3571,71 @@ body.ql-theme[data-page="admin-system-attendedsysupgrade-configuration"] #view.q
   .qlasu-steps,
   .qlasuc-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ============================================================================
+   Mobile Safeguards: Prevent Right-Side Action Clipping Across Native Consoles
+   Covers Wireless clients, Interfaces/Devices, Firewall, Static Routes,
+   DHCP/DNS, Package Manager, and Admin sections on <= 820px viewports.
+   ============================================================================ */
+@media (max-width: 820px) {
+  /* Wireless associated clients: stack 5-column row cleanly so right-side Disconnect button is never clipped */
+  .qlw-client-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    padding: 14px 16px;
+  }
+
+  /* Network Global Options: stack 2-column row so right-side inputs never overflow */
+  body.ql-theme[data-page="admin-network-network"] #view #cbi-network-globals .cbi-value:not(.hidden, [hidden], .cbi-value-hidden) {
+    grid-template-columns: minmax(0, 1fr) !important;
+    padding: 14px 16px !important;
+    row-gap: 8px !important;
+  }
+  body.ql-theme[data-page="admin-network-network"] #view #cbi-network-globals .cbi-value > .cbi-value-field {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+    justify-self: stretch !important;
+    width: 100% !important;
+  }
+
+  /* Interfaces, Devices, Static Routes, Packages, Firewall & Admin tables:
+     replace overflow:hidden with touch-friendly horizontal scroll so right-side actions stay reachable */
+  body.ql-theme[data-page="admin-network-network"] #view .cbi-section:not(#cbi-network-interface),
+  body.ql-theme[data-page="admin-network-network"] #view #cbi-network-device:not([data-tab-active="false"]),
+  body.ql-theme[data-page="admin-network-network"] #view #cbi-network-interface > .cbi-section-table,
+  body.ql-theme[data-page="admin-network-network"] #view #cbi-network-interface > table.table,
+  body.ql-theme[data-page="admin-network-routes"] #cbi-network-route > .table,
+  body.ql-theme[data-page="admin-system-package-manager"] #view.qlpkg-ready .table,
+  body.ql-theme[data-page="admin-system-opkg"] #view.qlpkg-ready .table,
+  body.ql-theme[data-page^="admin-system-admin"] #view .cbi-section,
+  body.ql-theme[data-page^="admin-network-firewall"] #view .cbi-section {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-inline: contain;
+  }
+
+  body.ql-theme[data-page="admin-network-network"] #view tr.cbi-section-table-row:has(> td[data-name="_ifacebox"]) {
+    margin: 10px 12px !important;
+    width: calc(100% - 24px) !important;
+  }
+
+  .qldh-row {
+    padding: 12px 14px;
+    gap: 8px 12px;
+  }
+
+  .qldns-add-row {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .qlw-specs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .qlw-clients-head,
+  .qlfw-panel-head {
+    flex-wrap: wrap;
+    padding: 14px 16px;
+  }
+}

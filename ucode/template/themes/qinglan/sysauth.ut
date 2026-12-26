@@ -5,11 +5,13 @@
 	const model = striptags(board.model ?? '');
 	const release = striptags(board.release?.description ?? 'OpenWrt');
 	const target = striptags(board.release?.target ?? '');
+	const is_zh = !!match(dispatcher.lang ?? '', /^zh/i);
+	function t(cn, en) { return is_zh ? cn : en; }
 -%}
 {% include('themes/qinglan/out_header_login') %}
 <div class="login-page ql-split-login" data-login-style="split">
 	<main class="login-container ql-login-shell" id="maincontent">
-		<aside class="ql-login-aside" aria-label="设备信息">
+		<aside class="ql-login-aside" aria-label="{{ entityencode(t('设备信息', 'Device information'), true) }}">
 			<div class="ql-login-aside-top">
 				<div class="ql-login-brand">
 					<span class="ql-brand-symbol" aria-hidden="true"></span>
@@ -28,33 +30,36 @@
 
 			<dl class="ql-login-specs">
 				<div>
-					<dt>固件版本</dt>
+					<dt>{{ t('固件版本', 'Firmware') }}</dt>
 					<dd>{{ entityencode(release) }}</dd>
 				</div>
 				<div>
-					<dt>硬件平台</dt>
+					<dt>{{ t('硬件平台', 'Platform') }}</dt>
 					<dd>{{ entityencode(target || 'OpenWrt Linux') }}</dd>
 				</div>
 				<div>
-					<dt>认证通道</dt>
+					<dt>{{ t('认证通道', 'Auth') }}</dt>
 					<dd>LuCI Local Auth</dd>
 				</div>
 			</dl>
 		</aside>
 
-		<section class="login-form ql-login-main" aria-label="管理员登录">
+		<section class="login-form ql-login-main" aria-label="{{ entityencode(t('管理员登录', 'Administrator login'), true) }}">
 			<div class="ql-login-topbar">
 				<span class="ql-login-host-chip">{{ entityencode(host) }}</span>
-				<button type="button" class="ql-login-mode-btn" id="ql-login-mode-toggle" aria-label="切换浅色或深色模式">切换深色</button>
+				<button type="button" class="ql-login-mode-btn" id="ql-login-mode-toggle"
+					data-light-label="{{ entityencode(t('切换浅色', 'Light Mode'), true) }}"
+					data-dark-label="{{ entityencode(t('切换深色', 'Dark Mode'), true) }}"
+					aria-label="{{ entityencode(t('切换浅色或深色模式', 'Toggle light or dark mode'), true) }}">{{ t('切换深色', 'Dark Mode') }}</button>
 			</div>
 			<div class="ql-login-form-wrap">
 				<div class="ql-login-head">
 					<span class="ql-login-eyebrow">ADMINISTRATOR ACCESS</span>
-					<h2>登录管理控制台</h2>
-					<p>输入路由器管理员凭证以管理网络接口、无线接入与安全策略。</p>
+					<h2>{{ t('登录管理控制台', 'Sign in to Console') }}</h2>
+					<p>{{ t('输入路由器管理员凭证以管理网络接口、无线接入与安全策略。', 'Enter router administrator credentials to manage interfaces, wireless, and security policies.') }}</p>
 				</div>
 				{% include('themes/qinglan/login_form') %}
-				<p class="ql-login-footnote">仅限本地局域网管理会话 · 底层完整保留 LuCI 认证与 MFA 接口</p>
+				<p class="ql-login-footnote">{{ t('仅限本地局域网管理会话 · 底层完整保留 LuCI 认证与 MFA 接口', 'Local LAN management session · Full native LuCI Auth & MFA compatibility') }}</p>
 			</div>
 		</section>
 	</main>
@@ -62,11 +67,14 @@
 <script>
 (() => {
   const root = document.documentElement;
+  const isZh = /^zh\b/i.test((root.lang || '').replace(/_/g, '-'));
   const modeBtn = document.getElementById('ql-login-mode-toggle');
   const syncModeLabel = () => {
     if (!modeBtn) return;
     const isDark = root.dataset.qinglanMode === 'dark' || root.dataset.darkmode === 'true';
-    modeBtn.textContent = isDark ? '切换浅色' : '切换深色';
+    modeBtn.textContent = isDark
+      ? (modeBtn.dataset.lightLabel || (isZh ? '切换浅色' : 'Light Mode'))
+      : (modeBtn.dataset.darkLabel || (isZh ? '切换深色' : 'Dark Mode'));
   };
   if (modeBtn) {
     syncModeLabel();
@@ -82,15 +90,17 @@
   }
   const pw = document.querySelector('.form-login input[type="password"]');
   if (pw && pw.parentElement && !pw.parentElement.querySelector('.ql-pw-toggle')) {
+    const showTxt = isZh ? '显示' : 'Show';
+    const hideTxt = isZh ? '隐藏' : 'Hide';
     const eye = document.createElement('button');
     eye.type = 'button';
     eye.className = 'ql-pw-toggle';
-    eye.textContent = '显示';
-    eye.setAttribute('aria-label', '显示或隐藏密码');
+    eye.textContent = showTxt;
+    eye.setAttribute('aria-label', isZh ? '显示或隐藏密码' : 'Toggle password visibility');
     eye.addEventListener('click', () => {
       const shown = pw.type === 'text';
       pw.type = shown ? 'password' : 'text';
-      eye.textContent = shown ? '显示' : '隐藏';
+      eye.textContent = shown ? showTxt : hideTxt;
     });
     pw.parentElement.appendChild(eye);
   }

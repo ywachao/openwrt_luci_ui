@@ -35,7 +35,7 @@
 		is_interfaces: route == 'admin/network/network',
 		is_channel_analysis: route == 'admin/status/channel_analysis',
 		is_sqm: route == 'admin/network/sqm',
-		is_plugin_layout: !!match(route, /^admin\/services\/(oaf|openclash|ssh_guard|strict_follow)(\/|$)/),
+		is_plugin_layout: !!match(route, /^admin\/(services|vpn|nas|docker)(\/|$)/) && route != 'admin/services/l3_tunnel',
 		is_l3_tunnel: route == 'admin/services/l3_tunnel',
 		is_system_editor: route == 'admin/system/system',
 		is_network_service: route == 'admin/network/dhcp' || route == 'admin/network/dns',

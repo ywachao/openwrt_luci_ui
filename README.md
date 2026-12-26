@@ -2,13 +2,16 @@
 
 # 青岚 · Qinglan Theme for OpenWrt LuCI
 
-**面向 OpenWrt 25.12+ 的现代极简 LuCI 主题（v2.0）与配套可选路由应用套件**
+**面向 OpenWrt 24.10 / 25.12+ 的现代极简 LuCI 主题（v2.1）与配套可选路由应用套件**
 
 暖矿石浅色 · 沉稳深松深色 · 全站 1px 线性精密设计 · 100% 原生 LuCI 兼容 · 可选扩展服务
 
-[![OpenWrt](https://img.shields.io/badge/OpenWrt-25.12%2B-116653?style=flat-square&logo=openwrt&logoColor=white)](https://openwrt.org/)
-[![Version](https://img.shields.io/badge/Qinglan-v2.0.0-17604d?style=flat-square)](Makefile)
-[![Architecture](https://img.shields.io/badge/Arch-noarch-28624d?style=flat-square)](Makefile)
+**简体中文** · [English](README_EN.md) · [**🚀 在线交互预览（Live Demo）**](https://ywachao.github.io/openwrt_luci_ui/) · [UI 设计规范](docs/UI-SPEC.md) · [更新日志](CHANGELOG.md)
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-在线体验-116653?style=flat-square)](https://ywachao.github.io/openwrt_luci_ui/)
+[![OpenWrt](https://img.shields.io/badge/OpenWrt-24.10%20%7C%2025.12%2B-116653?style=flat-square&logo=openwrt&logoColor=white)](https://openwrt.org/)
+[![Version](https://img.shields.io/badge/Qinglan-v2.1.0-17604d?style=flat-square)](Makefile)
+[![Architecture](https://img.shields.io/badge/Arch-all%20%2F%20noarch-28624d?style=flat-square)](Makefile)
 [![License](https://img.shields.io/badge/License-Apache--2.0%20%7C%20GPL--2.0-566963?style=flat-square)](LICENSE.md)
 
 </div>
@@ -30,12 +33,12 @@
 - **双色精密视觉体系（v2.0 规范）**：以**暖矿石浅色**（`#f6f7f4`）与**沉稳深松深色**（`#121b19`）为核心，1px 线性边框替代厚重阴影，严格统一 `20px` 页面网格间距与 `Geist + IBM Plex Mono` 等宽数据排版（完整规范见 [docs/UI-SPEC.md](docs/UI-SPEC.md)）。
 - **浅色 / 深色 / 跟随系统一键切换**：顶栏与登录页均内置外观切换按钮，无闪烁响应系统主题偏好。
 - **全站原生页面结构级重塑**：
-  - **分屏登录控制台**：左侧深松设备铭牌（型号、固件版本、架构、认证通道），右侧独立认证表单，完整保留原生 LuCI 认证与 MFA 接口。
-  - **状态总览仪表盘**：深松公网 IPv4/IPv6 Hero 卡（一键复制 IP / 直达拨号）、物理网口速率状态、无线双频概览、已安装应用自动发现卡片，并保留「展开原生详情」完整入口。
-  - **内置宽带拨号向导（PPPoE / DHCP / 静态 IP）**：在「网络配置 → 宽带与接口」内一步完成宽带拨号配置，免去在原生接口列表中反复切换协议，底层 100% 写入原生 `network.wan`。
+  - **分屏登录控制台**：左侧深松设备铭牌（型号、固件版本、架构、认证通道），右侧独立认证表单，支持中英双语自动切换并完整保留原生 LuCI 认证与 MFA 接口。
+  - **自适应状态总览仪表盘**：深松公网 IPv4/IPv6 Hero 卡（一键复制 IP / 协议感知的一键重拨换 IP）、自适应物理网口速率状态、无线双频概览、已安装应用自动发现卡片（未装第三方插件或 x86 无无线/无网口探测时自动优雅降级），并保留「展开原生详情」完整入口。
+  - **内置宽带拨号向导（PPPoE / DHCP / 静态 IP）**：在「网络配置 → 宽带与接口」内一步完成宽带拨号配置与一键重拨，自动识别实际 WAN 接口名，底层 100% 写入原生 `network.<wan>`。
   - **统一三段式全局弹窗**：彻底消除 LuCI 弹窗内容错位瀑布流，固定顶栏 + 单列水平键值滚动区 + 固定底栏操作区。
-  - **可搜索侧栏与快捷键**：读取当前账号真实 LuCI 权限菜单，按 `/` 或 `Cmd/Ctrl + K` 随时模糊检索任意功能页（支持中文别名与拼音关键词）。
-- **第三方复杂插件无侵入视觉融合**：不对 OpenClash、OAF、SQM 等第三方插件的内部 DOM/JS 做破坏性重写，通过 `plugin-layout.css` 自动融合色板、圆角、按钮、胶囊标签与深色模式，插件升级零冲突。
+  - **居中命令面板（`Cmd/Ctrl + K`）与侧栏搜索（`/`）**：按 `Cmd/Ctrl + K`（或点击顶栏搜索胶囊）随时呼出居中毛玻璃命令面板，支持模糊跳转任意 LuCI 页面（中英文与拼音别名），并可直接执行「切换深/浅色模式」「外观跟随系统」「一键复制当前公网 IPv4」「退出登录」等快捷操作。
+- **第三方复杂插件无侵入视觉融合**：不对第三方插件的内部 DOM/JS 做破坏性重写，通过 `plugin-layout.css` 自动融合 **OpenClash、PassWall / PassWall 2、HomeProxy、Nikki / Mihomo、AdGuard Home、SmartDNS、Tailscale、ZeroTier、Lucky、DDNS-Go、DockerMan、ttyd、Samba4、OAF、SQM** 等常用插件的色板、圆角、按钮、胶囊标签与深色模式，插件升级零冲突。
 - **主题本体零强制依赖 + 4 套自研应用可选安装**：仅需 `luci-base` 即可独立运行主题；若需要设备三态分流、SSH 防直连、OpenClash 适配版 OAF 或严格代理联动，可按需在 [extras/](extras/) 中单独安装。
 
 ---
@@ -140,47 +143,56 @@ sh /tmp/l3-tunnel/install.sh
 
 ## 主题安装指南
 
-已在 **GL.iNet GL-MT6000（OpenWrt 25.12.6 / APK）** 上长期实机验证。安装包架构为 `noarch`，仅依赖 `luci-base`。
+已在 **GL.iNet GL-MT6000（OpenWrt 25.12.6 / APK）** 上长期实机验证。安装包架构为 `all` / `noarch`，仅依赖 `luci-base`，同时支持 **OpenWrt 25.12+（`.apk`）** 与 **OpenWrt 24.10 / 23.05 / ImmortalWrt（`.ipk`）**。
 
-### 方式一：从源码使用 OpenWrt SDK 编译（推荐）
+### 方式一：安装预编译 Release 包（推荐）
 
-使用与目标固件匹配的 OpenWrt SDK（以 OpenWrt 25.12 为例）：
+每次发布版本都会通过 GitHub Actions 自动编译并上传 `.apk`（25.12+）与 `.ipk`（24.10/23.05）安装包及 `.sha256` 校验文件至 [GitHub Releases](https://github.com/ywachao/openwrt_luci_ui/releases)。
 
-```sh
-git clone https://github.com/ywachao/openwrt_luci_ui.git luci-theme-qinglan
-theme_src="$(cd luci-theme-qinglan && pwd -P)"
-
-cd /path/to/openwrt-sdk
-./scripts/feeds update -a
-./scripts/feeds install -a
-ln -s "$theme_src" package/luci-theme-qinglan
-make menuconfig
-# 在 LuCI -> Themes 中将 luci-theme-qinglan 选为模块 (M) 并保存
-
-make package/luci-theme-qinglan/compile V=s
-find bin/packages -name 'luci-theme-qinglan-*.apk'
-```
-
-将生成的 `noarch` 安装包上传至路由器 `/tmp` 并安装：
-
-```sh
-apk add --allow-untrusted /tmp/luci-theme-qinglan-2.0.0-r1.apk
-```
-
-### 方式二：安装预编译 Release 包
-
-若已在 [GitHub Releases](https://github.com/ywachao/openwrt_luci_ui/releases) 发布对应版本的 `.apk` 与 `.sha256` 校验文件，可直接在路由器上核验安装：
+**OpenWrt 25.12+（使用 `apk`）：**
 
 ```sh
 cd /tmp || exit 1
-ver=v2.0.0-r1
-pkg=luci-theme-qinglan-2.0.0-r1.apk
+ver=v2.1.0-r1
+pkg=luci-theme-qinglan-2.1.0-r1.apk
 base=https://github.com/ywachao/openwrt_luci_ui/releases/download/$ver
 wget -O "$pkg" "$base/$pkg" &&
   wget -O "$pkg.sha256" "$base/$pkg.sha256" &&
   sha256sum -c "$pkg.sha256" &&
   apk add --allow-untrusted "./$pkg"
 ```
+
+**OpenWrt 24.10 / 23.05 / ImmortalWrt（使用 `opkg`）：**
+
+```sh
+cd /tmp || exit 1
+ver=v2.1.0-r1
+pkg=luci-theme-qinglan_2.1.0-r1_all.ipk
+base=https://github.com/ywachao/openwrt_luci_ui/releases/download/$ver
+wget -O "$pkg" "$base/$pkg" &&
+  wget -O "$pkg.sha256" "$base/$pkg.sha256" &&
+  sha256sum -c "$pkg.sha256" &&
+  opkg install "./$pkg"
+```
+
+### 方式二：从源码使用 OpenWrt SDK 编译
+
+使用与目标固件匹配的 OpenWrt SDK（24.10 或 25.12 均可）：
+
+```sh
+git clone https://github.com/ywachao/openwrt_luci_ui.git luci-theme-qinglan
+theme_src="$(cd luci-theme-qinglan && pwd -P)"
+
+cd /path/to/openwrt-sdk
+./scripts/feeds update luci
+./scripts/feeds install luci-base
+ln -s "$theme_src" package/luci-theme-qinglan
+make defconfig
+make package/luci-theme-qinglan/compile V=s
+find bin/packages -name 'luci-theme-qinglan*'
+```
+
+将生成的 `all` / `noarch` 安装包上传至路由器 `/tmp` 后，按固件包管理器执行 `apk add --allow-untrusted /tmp/luci-theme-qinglan-*.apk` 或 `opkg install /tmp/luci-theme-qinglan_*.ipk` 即可。
 
 ### 启用与切换主题
 
