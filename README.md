@@ -184,8 +184,8 @@ git clone https://github.com/ywachao/openwrt_luci_ui.git luci-theme-qinglan
 theme_src="$(cd luci-theme-qinglan && pwd -P)"
 
 cd /path/to/openwrt-sdk
-./scripts/feeds update luci
-./scripts/feeds install luci-base
+./scripts/feeds update -a
+./scripts/feeds install -a
 ln -s "$theme_src" package/luci-theme-qinglan
 make defconfig
 make package/luci-theme-qinglan/compile V=s

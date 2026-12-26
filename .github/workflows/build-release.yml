@@ -83,12 +83,13 @@ jobs:
           set -euo pipefail
           cd /builder
           [ -x ./setup.sh ] && [ ! -d ./scripts ] && ./setup.sh
-          ./scripts/feeds update luci
-          ./scripts/feeds install luci-base
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
           rm -rf package/luci-theme-qinglan
           ln -s "$GITHUB_WORKSPACE/src/luci-theme-qinglan" package/luci-theme-qinglan
+          printf 'CONFIG_PACKAGE_luci-theme-qinglan=m\n' >> .config
           make defconfig
-          make package/luci-theme-qinglan/compile V=s
+          make package/luci-theme-qinglan/compile -j"$(nproc)" V=s
 
           mkdir -p "$GITHUB_WORKSPACE/dist"
           found=0
