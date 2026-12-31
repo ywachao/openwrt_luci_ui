@@ -281,7 +281,7 @@
         current.ssids.push({
           sid,
           row,
-          ssid: ssidMatch ? ssidMatch[1].trim() : (groups.length === 1 ? 'Qinglan-Home' : 'Qinglan-Home-5G'),
+          ssid: ssidMatch ? ssidMatch[1].trim() : (sid || '读取中…'),
           disabled,
           btnToggle: findBtn(/启用|禁用|enable|disable/i),
           btnEdit: findBtn(/编辑|edit/i),
@@ -368,18 +368,21 @@
         triggerNative(primary.btnToggle);
       });
 
-      const extraSsids = g.ssids.slice(1).map(s =>
-        el('div', { class: 'qlw-extra-ssid', style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border:1px solid var(--ql-rule);border-radius:8px;background:var(--ql-bg);' }, [
+      const extraSsidRefs = [];
+      const extraSsids = g.ssids.slice(1).map(s => {
+        const nameEl = el('strong', { style: 'font-size:13px;color:var(--ql-ink);', text: s.ssid });
+        extraSsidRefs.push({ sid: s.sid, nameEl });
+        return el('div', { class: 'qlw-extra-ssid', style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border:1px solid var(--ql-rule);border-radius:8px;background:var(--ql-bg);' }, [
           el('div', { style: 'display:flex;align-items:center;gap:8px;min-width:0;' }, [
-            el('strong', { style: 'font-size:13px;color:var(--ql-ink);', text: s.ssid }),
+            nameEl,
             el('span', { class: `qlp-pill${s.disabled ? '' : ' is-ok'}`, text: s.disabled ? '已停用' : '广播中' })
           ]),
           el('div', { style: 'display:flex;align-items:center;gap:6px;flex-shrink:0;' }, [
             el('button', { type: 'button', class: 'qlp-btn is-sm', text: s.disabled ? '启用' : '禁用', onclick: () => triggerNative(s.btnToggle) }),
             el('button', { type: 'button', class: 'qlp-btn is-sm', text: '编辑', onclick: () => triggerNative(s.btnEdit) })
           ])
-        ])
-      );
+        ]);
+      });
 
       card.append(
         el('div', { class: 'qlw-radio-top' }, [
@@ -412,7 +415,7 @@
         ])
       );
 
-      cardRefs.push({ g, primary, ssidEl, encVal, chVal, setSecret: (k) => {
+      cardRefs.push({ g, primary, ssidEl, extraSsidRefs, encVal, chVal, setSecret: (k) => {
         secretKey = k || '';
         if (!secretKey) { pwVal.textContent = '无密码（开放网络）'; eyeBtn.style.display = 'none'; copyPwBtn.style.display = 'none'; }
         else { pwVal.textContent = revealed ? secretKey : '••••••••••••'; eyeBtn.style.display = ''; copyPwBtn.style.display = ''; }
@@ -422,10 +425,14 @@
 
     if (window.L?.uci?.load) {
       L.uci.load('wireless').then(() => {
-        cardRefs.forEach(({ g, primary, ssidEl, encVal, chVal, setSecret }) => {
+        cardRefs.forEach(({ g, primary, ssidEl, extraSsidRefs, encVal, chVal, setSecret }) => {
           const dev = L.uci.get('wireless', g.sid);
           const iface = primary.sid ? L.uci.get('wireless', primary.sid) : null;
           if (iface?.ssid) ssidEl.textContent = iface.ssid;
+          extraSsidRefs.forEach(({ sid, nameEl }) => {
+            const ex = sid ? L.uci.get('wireless', sid) : null;
+            if (ex?.ssid) nameEl.textContent = ex.ssid;
+          });
           setSecret(iface?.key || '');
           if (iface?.encryption) {
             const encMap = { 'sae-mixed': 'WPA2 / WPA3', sae: 'WPA3-SAE', 'psk2+ccmp': 'WPA2-PSK', psk2: 'WPA2-PSK', none: '无加密' };

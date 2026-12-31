@@ -18,6 +18,13 @@ var callSetDevice = rpc.declare({
 	expect: { '': {} }
 });
 
+var callSetLanPort = rpc.declare({
+	object: 'qinglan_l3',
+	method: 'set_lan_port',
+	params: [ 'port', 'bridge' ],
+	expect: { '': {} }
+});
+
 var callRestart = rpc.declare({
 	object: 'qinglan_l3',
 	method: 'restart',
@@ -241,6 +248,26 @@ return view.extend({
 			'click': function() { self.handleManualAdd('direct'); }
 		}, [ svgIcon('direct'), '设为纯直连' ]);
 
+		this.lanPortBusy = {};
+		this.lanPortsMeta = E('span', { 'class': 'ql-l3-relay-meta' });
+		this.lanPortsGrid = E('div', { 'class': 'ql-l3-list', 'style': 'padding:0;' });
+		this.lanPortsCard = E('section', { 'class': 'ql-l3-workspace', 'style': 'display:none', 'aria-label': '有线 LAN 口专网分配' }, [
+			E('div', { 'class': 'ql-l3-toolbar' }, [
+				E('div', { 'class': 'ql-l3-relay-title-wrap' }, [
+					E('div', { 'class': 'ql-l3-relay-title' }, [
+						svgIcon('devices'),
+						E('h2', {}, '有线 LAN 口专网分配（普通网 / 专网锁定 L3）')
+					]),
+					this.lanPortsMeta
+				])
+			]),
+			E('div', { 'class': 'ql-l3-tip' }, [
+				svgIcon('info'),
+				E('span', {}, '可按需将任意物理 LAN 口划入「专网锁定 L3（br-l3）」：插在该网口的电脑、二级路由或有线 AP 将整段走纯 IPv4 L3 隧道且永不脱管；其余网口留在「普通网（br-lan）」走常规分流与原生 IPv6。为防失联，普通网至少保留 1 个 LAN 口；切换后对应有线设备建议重新插拔网线或刷新 DHCP。')
+			]),
+			this.lanPortsGrid
+		]);
+
 		var page = E('div', { 'class': 'ql-l3-page' }, [
 			E('div', { 'class': 'ql-l3-head' }, [
 				E('div', { 'class': 'ql-l3-head-main' }, [
@@ -284,7 +311,8 @@ return view.extend({
 				]),
 				this.listBox,
 				this.footBox
-			])
+			]),
+			this.lanPortsCard
 		]);
 
 		if (!document.querySelector('link[href*="l3-tunnel.css"]')) {
@@ -332,6 +360,7 @@ return view.extend({
 		this.renderHeaderMeta();
 		this.renderSummary();
 		this.renderList();
+		this.renderLanPorts();
 	},
 
 	renderHealthAlerts: function() {
@@ -529,16 +558,21 @@ return view.extend({
 				var mode = deviceMode(dev);
 				var busy = !!self.busyKeys[key] || self.restarting;
 				var displayName = dev.name ? dev.name : '未命名设备';
+				var isWorkLocked = !!dev.work_locked;
 				var badges = [];
-				if (dev.static_lease)
+				if (isWorkLocked)
+					badges.push(E('span', { 'class': 'ql-l3-badge is-pinned' }, '专网锁定 L3'));
+				else if (dev.static_lease)
 					badges.push(E('span', { 'class': 'ql-l3-badge is-pinned' }, '已固定 IP'));
 				badges.push(E('span', { 'class': 'ql-l3-badge' }, dev.online ? '在线' : '离线'));
 
 				var segButtons = MODE_OPTIONS.map(function(opt) {
 					var isActive = (mode === opt.key);
-					var unavailable = (opt.key === 'direct' && !dev.mac) || (opt.key === 'l3' && !dev.ip);
+					var unavailable = (isWorkLocked && opt.key !== 'l3') || (opt.key === 'direct' && !dev.mac) || (opt.key === 'l3' && !dev.ip);
 					var title = opt.title;
-					if (opt.key === 'direct' && !dev.mac)
+					if (isWorkLocked)
+						title = '已连入纯 IPv4 专网（br-l3），整网段始终强制走 L3 隧道';
+					else if (opt.key === 'direct' && !dev.mac)
 						title = '未检测到该设备 MAC，无法启用纯直连（可在上方手动输入 MAC）';
 					else if (opt.key === 'l3' && !dev.ip)
 						title = '该离线记录暂无局域网 IP，无法启用 L3 隧道';
@@ -776,6 +810,96 @@ return view.extend({
 			self.restartBtn.disabled = false;
 			self.restartBtn.classList.remove('is-busy');
 			self.renderList();
+		});
+	},
+
+	renderLanPorts: function() {
+		var self = this;
+		var lp = this.state && this.state.lan_ports;
+		if (!this.lanPortsCard)
+			return;
+		if (!lp || !lp.available || !Array.isArray(lp.ports) || !lp.ports.length) {
+			this.lanPortsCard.style.display = 'none';
+			return;
+		}
+		this.lanPortsCard.style.display = '';
+		this.lanPortsMeta.textContent = '共 ' + lp.ports.length + ' 个物理 LAN 口 · 专网锁定 L3：' + (lp.br_l3_count || 0) + ' 个 · 普通网（br-lan）：' + (lp.br_lan_count || 0) + ' 个';
+
+		var rows = lp.ports.map(function(p) {
+			var isL3 = (p.bridge === 'br-l3');
+			var busy = !!self.lanPortBusy[p.name] || self.restarting;
+			var lastLanGuard = (!isL3 && (lp.br_lan_count || 0) <= 1);
+			var speedLabel = p.linked
+				? (p.speed >= 2500 ? '已插线 2.5G' : (p.speed >= 1000 ? '已插线 1000M' : (p.speed > 0 ? ('已插线 ' + p.speed + 'M') : '已插线')))
+				: '未插线';
+
+			var opts = [
+				{ key: 'br-lan', cls: 'openclash', label: '普通网 (br-lan)', title: '划入 br-lan（192.168.1.x），走常规分流与原生 IPv6', disabled: false },
+				{ key: 'br-l3', cls: 'l3', label: '专网锁定 L3', title: lastLanGuard ? '普通局域网至少需保留 1 个物理 LAN 口防止失联' : '划入 br-l3（192.168.10.x），纯 IPv4 整段锁定 L3 隧道', disabled: lastLanGuard }
+			];
+
+			var btns = opts.map(function(opt) {
+				var active = (p.bridge === opt.key);
+				var dis = busy || opt.disabled;
+				return E('button', {
+					'type': 'button',
+					'role': 'radio',
+					'class': 'ql-l3-seg-btn is-' + opt.cls + (active ? ' is-active' : ''),
+					'aria-checked': active ? 'true' : 'false',
+					'title': opt.title,
+					'disabled': dis ? 'disabled' : null,
+					'click': function() {
+						if (active || dis)
+							return;
+						self.handleSetLanPort(p.name, opt.key);
+					}
+				}, opt.label);
+			});
+
+			return E('div', { 'class': 'ql-l3-row' + (isL3 ? ' is-l3' : '') }, [
+				E('div', { 'class': 'ql-l3-device-info' }, [
+					E('span', { 'class': 'ql-l3-online-dot' + (p.linked ? ' is-online' : ''), 'title': speedLabel }),
+					E('div', { 'class': 'ql-l3-name-wrap' }, [
+						E('div', { 'class': 'ql-l3-name-line' }, [
+							E('span', { 'class': 'ql-l3-name' }, p.name.toUpperCase()),
+							E('span', { 'class': 'ql-l3-badge' + (isL3 ? ' is-pinned' : '') }, isL3 ? '专网锁定 L3 (192.168.10.x)' : '普通网 (192.168.1.x)'),
+							E('span', { 'class': 'ql-l3-badge' }, speedLabel)
+						])
+					])
+				]),
+				E('div', { 'class': 'ql-l3-addr' }, [
+					E('span', { 'class': 'ql-l3-ip' }, p.bridge),
+					E('span', { 'class': 'ql-l3-mac' }, isL3 ? '纯 IPv4 · 无脱管风险' : '支持逐设备三态切换')
+				]),
+				E('div', { 'class': 'ql-l3-mode-cell' }, [
+					busy ? E('span', { 'class': 'ql-l3-switching' }, '切换中…') : E('span', {}),
+					E('div', { 'class': 'ql-l3-seg', 'role': 'radiogroup', 'aria-label': '设置 ' + p.name.toUpperCase() + ' 归属网络' }, btns)
+				])
+			]);
+		});
+
+		this.lanPortsGrid.replaceChildren.apply(this.lanPortsGrid, rows);
+	},
+
+	handleSetLanPort: function(port, bridge) {
+		var self = this;
+		this.lanPortBusy[port] = true;
+		this.renderLanPorts();
+
+		return callSetLanPort(port, bridge).then(function(res) {
+			if (res && res.status && res.status.ok)
+				self.state = res.status;
+			if (!res || !res.ok) {
+				self.pushNotice('error', (res && res.error) || ('切换网口 ' + port.toUpperCase() + ' 归属失败'));
+				return;
+			}
+			var label = (bridge === 'br-l3') ? '专网锁定 L3（br-l3 / 192.168.10.x）' : '普通局域网（br-lan / 192.168.1.x）';
+			self.pushNotice('info', '已将有线网口 ' + port.toUpperCase() + ' 划入「' + label + '」。如该口已接设备/二级路由，请重新插拔网线或重新获取 DHCP。');
+		}).catch(function(err) {
+			self.pushNotice('error', '切换网口归属请求失败：' + ((err && err.message) || String(err)));
+		}).finally(function() {
+			delete self.lanPortBusy[port];
+			self.renderAll();
 		});
 	},
 

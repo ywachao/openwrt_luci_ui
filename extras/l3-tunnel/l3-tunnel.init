@@ -4,21 +4,32 @@ START=25
 STOP=10
 USE_PROCD=1
 
+ensure_ip_rule() {
+    pattern="$1"
+    shift
+    if ! ip rule show 2>/dev/null | grep -qF "$pattern"; then
+        ip rule add "$@"
+    fi
+}
+
 setup_wg() {
     modprobe wireguard 2>/dev/null || true
+    # Keep fail-closed blackhole & fwmark policy rules active BEFORE recreating wg_us0 (zero race window)
+    ip route replace blackhole default table 199 metric 9999
+    ensure_ip_rule "fwmark 0x199/0x199 lookup 199" fwmark 0x199/0x199 lookup 199 pref 100
+
     ip link del wg_us0 2>/dev/null || true
     ip link add dev wg_us0 type wireguard
     wg setconf wg_us0 /etc/l3-tunnel/wg_us0.conf
     ip addr add 10.99.0.2/30 dev wg_us0
-    ip link set dev wg_us0 mtu 1500 txqueuelen 5000 up
+    ip link set dev wg_us0 mtu 1280 txqueuelen 200 up
     sysctl -w net.ipv4.conf.wg_us0.rp_filter=0 >/dev/null 2>&1 || true
     sysctl -w net.ipv4.conf.br-lan.rp_filter=0 >/dev/null 2>&1 || true
+    if [ -d /proc/sys/net/ipv4/conf/br-l3 ]; then
+        sysctl -w net.ipv4.conf.br-l3.rp_filter=0 >/dev/null 2>&1 || true
+    fi
     ip route replace default dev wg_us0 table 199 metric 100
-    ip route replace blackhole default table 199 metric 9999
-    ip rule del fwmark 0x199/0x199 lookup 199 2>/dev/null || true
-    ip rule add fwmark 0x199/0x199 lookup 199 pref 100
-    ip rule del oif wg_us0 lookup 199 2>/dev/null || true
-    ip rule add oif wg_us0 lookup 199 pref 95
+    ensure_ip_rule "oif wg_us0 lookup 199" oif wg_us0 lookup 199 pref 95
 }
 
 start_service() {
@@ -34,8 +45,7 @@ start_service() {
 }
 
 stop_service() {
-    # Keep blackhole in table 199 and l3_tunnel forward_killswitch active so stopping NEVER leaks to WAN!
+    # Keep blackhole in table 199, fwmark 0x199 rule, and l3_tunnel forward_killswitch active so stopping NEVER leaks to WAN!
     ip route replace blackhole default table 199 metric 9999 2>/dev/null || true
-    ip rule del oif wg_us0 lookup 199 2>/dev/null || true
     ip link del wg_us0 2>/dev/null || true
 }

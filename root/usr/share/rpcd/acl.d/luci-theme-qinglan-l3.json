@@ -8,7 +8,7 @@
 		},
 		"write": {
 			"ubus": {
-				"qinglan_l3": [ "set_device", "restart" ]
+				"qinglan_l3": [ "set_device", "set_lan_port", "restart" ]
 			}
 		}
 	}

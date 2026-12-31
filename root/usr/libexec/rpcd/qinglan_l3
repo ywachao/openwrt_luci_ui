@@ -62,6 +62,12 @@ function is_valid_lan_ip(ip) {
 	return !!match(ip, /^192\.168\.1\.([2-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-4])$/);
 }
 
+function is_valid_l3_work_ip(ip) {
+	if (type(ip) != 'string')
+		return false;
+	return !!match(ip, /^192\.168\.10\.([2-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-4])$/);
+}
+
 function normalize_mac(mac) {
 	if (type(mac) != 'string')
 		return null;
@@ -150,6 +156,136 @@ function extract_host_macs(val) {
 			push(macs, m);
 	}
 	return macs;
+}
+
+function is_physical_lan_port(p) {
+	if (type(p) != 'string')
+		return false;
+	return !!match(p, /^(lan[0-9]+|eth[0-9]+)$/);
+}
+
+function port_sort_key(name) {
+	let m = match(name, /^([a-z]+)([0-9]+)$/);
+	if (m)
+		return sprintf('%s%04d', m[1], int(m[2]));
+	return name;
+}
+
+function normalize_port_list(val) {
+	let out = [];
+	let seen = {};
+	let arr = (type(val) == 'array') ? val : (type(val) == 'string' ? split(trim(val), /\s+/) : []);
+	for (let p in arr) {
+		p = trim(p);
+		if (!length(p) || exists(seen, p))
+			continue;
+		seen[p] = true;
+		push(out, p);
+	}
+	return out;
+}
+
+function read_lan_ports_raw() {
+	let br_lan_sec = null;
+	let br_l3_sec = null;
+	let br_lan_ports = [];
+	let br_l3_ports = [];
+
+	try {
+		let c = uci.cursor();
+		c.foreach('network', 'device', (s) => {
+			if (s.type != 'bridge')
+				return;
+			if (s.name == 'br-lan') {
+				br_lan_sec = s['.name'];
+				br_lan_ports = normalize_port_list(s.ports);
+			} else if (s.name == 'br-l3') {
+				br_l3_sec = s['.name'];
+				br_l3_ports = normalize_port_list(s.ports);
+			}
+		});
+	} catch (e) {}
+
+	if (!br_lan_sec || !br_l3_sec) {
+		return {
+			available: false,
+			br_lan_sec,
+			br_l3_sec,
+			br_lan_ports,
+			br_l3_ports,
+			br_lan_count: 0,
+			br_l3_count: 0,
+			ports: []
+		};
+	}
+
+	let port_bridge = {};
+	let port_names = [];
+	for (let p in br_lan_ports) {
+		if (!is_physical_lan_port(p))
+			continue;
+		port_bridge[p] = 'br-lan';
+		push(port_names, p);
+	}
+	for (let p in br_l3_ports) {
+		if (!is_physical_lan_port(p))
+			continue;
+		if (!exists(port_bridge, p))
+			push(port_names, p);
+		port_bridge[p] = 'br-l3';
+	}
+
+	sort(port_names, (a, b) => {
+		let ka = port_sort_key(a);
+		let kb = port_sort_key(b);
+		return (ka < kb) ? -1 : (ka > kb ? 1 : 0);
+	});
+
+	let ports = [];
+	let br_lan_count = 0;
+	let br_l3_count = 0;
+	for (let p in port_names) {
+		let br = port_bridge[p];
+		if (br == 'br-lan')
+			br_lan_count++;
+		else if (br == 'br-l3')
+			br_l3_count++;
+		let carrier_raw = fs.readfile('/sys/class/net/' + p + '/carrier');
+		let linked = (carrier_raw != null && trim(carrier_raw) == '1');
+		let speed = 0;
+		if (linked) {
+			let sp_raw = fs.readfile('/sys/class/net/' + p + '/speed');
+			if (sp_raw != null && match(trim(sp_raw), /^[0-9]+$/))
+				speed = int(trim(sp_raw));
+		}
+		push(ports, {
+			name: p,
+			bridge: br,
+			linked,
+			speed
+		});
+	}
+
+	return {
+		available: (length(ports) > 0),
+		br_lan_sec,
+		br_l3_sec,
+		br_lan_ports,
+		br_l3_ports,
+		br_lan_count,
+		br_l3_count,
+		ports
+	};
+}
+
+function read_lan_ports() {
+	let r = read_lan_ports_raw();
+	return {
+		available: r.available,
+		br_lan_count: r.br_lan_count,
+		br_l3_count: r.br_l3_count,
+		ports: r.ports
+	};
 }
 
 function read_status() {
@@ -268,9 +404,10 @@ function read_status() {
 				mac: '',
 				online: false,
 				neigh_state: '',
-				l3_enabled: !!enabled_map[ip],
+				l3_enabled: !!(enabled_map[ip] || is_valid_l3_work_ip(ip)),
 				direct_enabled: false,
-				mode: enabled_map[ip] ? 'l3' : 'openclash',
+				work_locked: is_valid_l3_work_ip(ip),
+				mode: (enabled_map[ip] || is_valid_l3_work_ip(ip)) ? 'l3' : 'openclash',
 				static_lease: false
 			};
 		}
@@ -306,7 +443,7 @@ function read_status() {
 			let mac = normalize_mac(cols[1]);
 			let ip = cols[2];
 			let hostname = cols[3];
-			if (!is_valid_lan_ip(ip))
+			if (!is_valid_lan_ip(ip) && !is_valid_l3_work_ip(ip))
 				continue;
 			let d = ensure_dev(ip);
 			if (mac && !d.mac)
@@ -341,6 +478,38 @@ function read_status() {
 			let parts = split(trimmed, /[[:space:]]+/);
 			let ip = parts[0];
 			if (!is_valid_lan_ip(ip))
+				continue;
+			let mac = null;
+			for (let i = 1; i < length(parts) - 1; i++) {
+				if (parts[i] == 'lladdr') {
+					mac = normalize_mac(parts[i + 1]);
+					break;
+				}
+			}
+			let st = parts[length(parts) - 1] ?? '';
+			let is_active = (st == 'REACHABLE' || st == 'DELAY' || st == 'PROBE' || st == 'STALE' || st == 'PERMANENT');
+			if (is_active && mac) {
+				let d = ensure_dev(ip);
+				if (!d.mac)
+					d.mac = mac;
+				d.online = true;
+				d.neigh_state = st;
+			} else if (exists(dev_map, ip)) {
+				dev_map[ip].neigh_state = st;
+			}
+		}
+	}
+
+	// 4b) IPv4 neighbors on br-l3 (pure-IPv4 dedicated L3 work subnet)
+	let neigh4_l3 = run_capture(['/sbin/ip', '-4', 'neigh', 'show', 'dev', 'br-l3']);
+	if (neigh4_l3.rc == 0) {
+		for (let line in split(neigh4_l3.output, '\n')) {
+			let trimmed = trim(line);
+			if (!length(trimmed))
+				continue;
+			let parts = split(trimmed, /[[:space:]]+/);
+			let ip = parts[0];
+			if (!is_valid_l3_work_ip(ip))
 				continue;
 			let mac = null;
 			for (let i = 1; i < length(parts) - 1; i++) {
@@ -417,17 +586,19 @@ function read_status() {
 		});
 	}
 
-	function mode_rank(m) {
-		if (m == 'l3')
+	function mode_rank(d) {
+		if (d.work_locked)
+			return -1;
+		if (d.mode == 'l3')
 			return 0;
-		if (m == 'direct')
+		if (d.mode == 'direct')
 			return 1;
 		return 2;
 	}
 
 	sort(devices, (a, b) => {
-		let ra = mode_rank(a.mode);
-		let rb = mode_rank(b.mode);
+		let ra = mode_rank(a);
+		let rb = mode_rank(b);
 		if (ra != rb)
 			return ra - rb;
 		if (a.online != b.online)
@@ -525,10 +696,11 @@ function read_status() {
 			relay_ip: endpoints.relay_ip,
 			exit_ip: endpoints.exit_ip,
 			nft_active,
-			enabled_count: length(keys(enabled_map)),
+			enabled_count: length(filter(devices, (d) => d.mode == 'l3')),
 			direct_count,
 			server_time: now
 		},
+		lan_ports: read_lan_ports(),
 		devices
 	};
 }
@@ -625,6 +797,8 @@ function handle_set_device(args) {
 	if (mode != 'l3' && mode != 'direct' && mode != 'openclash')
 		return { ok: false, error: '参数 mode 必须为 openclash、l3 或 direct' };
 
+	if (ip != '' && is_valid_l3_work_ip(ip))
+		return { ok: false, error: '该设备位于纯 IPv4 工作专网（br-l3），始终锁定 L3 隧道，无需且不可手动切换' };
 	if (ip != '' && !is_valid_lan_ip(ip))
 		return { ok: false, error: '仅允许操作局域网 IP（192.168.1.2 - 192.168.1.254），禁止包含路由器网关 192.168.1.1' };
 
@@ -688,6 +862,93 @@ function handle_set_device(args) {
 	};
 }
 
+function handle_set_lan_port(args) {
+	if (type(args) != 'object')
+		return { ok: false, error: '请求参数格式无效' };
+
+	let port = (type(args.port) == 'string') ? lc(trim(args.port)) : '';
+	let bridge = (type(args.bridge) == 'string') ? lc(trim(args.bridge)) : '';
+
+	if (!is_physical_lan_port(port))
+		return { ok: false, error: '无效的物理 LAN 网口名：' + port };
+	if (bridge != 'br-lan' && bridge != 'br-l3')
+		return { ok: false, error: '目标网桥必须为 br-lan 或 br-l3' };
+
+	let info = read_lan_ports_raw();
+	if (!info.available || !info.br_lan_sec || !info.br_l3_sec)
+		return { ok: false, error: '路由器尚未配置 br-l3 专网网桥，无法切换网口归属' };
+
+	let found = null;
+	for (let item in info.ports) {
+		if (item.name == port) {
+			found = item;
+			break;
+		}
+	}
+	if (!found)
+		return { ok: false, error: '网口「' + port + '」不属于可管理的局域网交换口（禁止修改 WAN 口）' };
+
+	if (found.bridge == bridge) {
+		return {
+			ok: true,
+			changed: false,
+			port,
+			bridge,
+			status: read_status()
+		};
+	}
+
+	if (found.bridge == 'br-lan' && bridge == 'br-l3' && info.br_lan_count <= 1) {
+		return {
+			ok: false,
+			error: '为防止有线管理失联，普通局域网（br-lan）至少需保留 1 个物理 LAN 口'
+		};
+	}
+
+	let new_lan = filter(info.br_lan_ports, (p) => p != port);
+	let new_l3 = filter(info.br_l3_ports, (p) => p != port);
+	if (bridge == 'br-lan')
+		push(new_lan, port);
+	else
+		push(new_l3, port);
+
+	sort(new_lan, (a, b) => {
+		let ka = port_sort_key(a), kb = port_sort_key(b);
+		return (ka < kb) ? -1 : (ka > kb ? 1 : 0);
+	});
+	sort(new_l3, (a, b) => {
+		let ka = port_sort_key(a), kb = port_sort_key(b);
+		return (ka < kb) ? -1 : (ka > kb ? 1 : 0);
+	});
+
+	let c = uci.cursor();
+	if (length(new_lan) > 0)
+		c.set('network', info.br_lan_sec, 'ports', new_lan);
+	else
+		c.delete('network', info.br_lan_sec, 'ports');
+
+	if (length(new_l3) > 0)
+		c.set('network', info.br_l3_sec, 'ports', new_l3);
+	else
+		c.delete('network', info.br_l3_sec, 'ports');
+
+	c.commit('network');
+
+	let r_net = run_capture(['/bin/ubus', 'call', 'network', 'reload']);
+	system(['/bin/sleep', '1']);
+	run_capture(['/sbin/sysctl', '-w', 'net.ipv4.conf.br-l3.rp_filter=0']);
+	let r_sw = run_capture([L3_SWITCH, 'apply']);
+
+	return {
+		ok: (r_net.rc == 0 && r_sw.rc == 0),
+		changed: true,
+		port,
+		bridge,
+		error: (r_net.rc == 0 && r_sw.rc == 0) ? null : ('重载网桥失败：' + trim(r_net.output + ' ' + r_sw.output)),
+		status: read_status()
+	};
+}
+
 function handle_restart() {
 	let r1 = run_capture([L3_INIT, 'restart']);
 	system(['/bin/sleep', '2']);
@@ -727,6 +988,10 @@ if (ARGV[0] == 'list') {
 			mac: '00:00:00:00:00:00',
 			name: 'device'
 		},
+		set_lan_port: {
+			port: 'lan5',
+			bridge: 'br-l3'
+		},
 		restart: {}
 	});
 	exit(0);
@@ -745,6 +1010,15 @@ if (ARGV[0] == 'call') {
 			exit(0);
 		}
 		respond(handle_set_device(args));
+		exit(0);
+	}
+	if (method == 'set_lan_port') {
+		let args = parse_stdin_json();
+		if (args == null) {
+			respond({ ok: false, error: 'JSON 请求体解析失败' });
+			exit(0);
+		}
+		respond(handle_set_lan_port(args));
 		exit(0);
 	}
 	if (method == 'restart') {

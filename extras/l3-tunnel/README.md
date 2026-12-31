@@ -8,8 +8,13 @@
 
 - **单设备三态一键切换**：
   - **OpenClash**：默认走 OpenClash / Mihomo 规则分流。
-  - **L3 透明隧道**：海外流量经 `wg_us0`（WireGuard）+ `sing-box` 透明隧道转发，国内流量按 `chnroute.txt` 直连；自动屏蔽非本地 IPv6 防止漏出；路由表 `199` 永久保留 `blackhole` 兜底与 `forward_killswitch` 硬断流保护。
+  - **L3 透明隧道**：海外流量经 `wg_us0`（WireGuard）+ `sing-box` 透明隧道转发，国内流量按 `chnroute.txt` 直连；自动屏蔽非本地 IPv6（`prerouting_v6` + `forward_killswitch` 双层拦截）；路由表 `199` 永久保留 `blackhole` 兜底、策略路由幂等零竞态刷新，以及白名单式 `forward_killswitch` 硬 `drop` 防漏。
   - **纯直连**：按设备 MAC 自动同步 OpenClash 绕过集合，走运营商原生 IPv4 / IPv6，并将该设备 DNS 透明重定向至独立 `:5354` 纯净运营商 DNS（不经过代理核心），同时保留自定义防直连 `nftset` 规则。
+- **纵深防泄漏加固**：
+  - **WebRTC STUN/TURN 阻断**：在放行 `chnroute` 前，TCP+UDP 双拦全部标准 STUN/TURN 端口（`3478, 3479, 5349, 19302-19309`，连国内 IP 一并拦死），防止网页顺国内路由探出真实公网 IP。
+  - **白名单硬防漏**：`forward_killswitch` 仅放行 `wg_us0` 出站与校验过的国内 WAN `@bypass_v4`（自动剔除 Cloudflare CDN / `104.28.0.0/16` / Anthropic / 海外公共 DNS），其余一切非隧道出站一律硬 `drop`，不依赖枚举 Cloudflare IP 且免疫 `fw4 reload` / PPPoE 重拨 / OpenClash 重启空窗。
+  - **全链路加密 DoH & 防绕过**：`sing-box` `:10553` 海外与国内上游均采用纯 IP 加密 DoH（`1.1.1.1` 经 `wg-direct`、`223.5.5.5` 直连无引导循环），`NXDOMAIN` 劝退 Firefox/DDR 自动升级 DoH，同时在 `forward_killswitch` 封禁客户端直连 DoT（`853`）与常见公共 DoH（`443`）。
+  - **可选纯 IPv4 专用工作子网（`br-l3` / `192.168.10.0/24`）**：若在路由器配置了 `br-l3` 纯 IPv4 接口（关闭 RA/DHCPv6）与独立工作 SSID，`l3-switch` 会自动识别并将整个 `br-l3` 网段纳入 OpenClash 绕过与 L3 白名单防漏，从根源消除设备持有公网 IPv6 及随机 MAC 脱管风险。
 - **一键锁定静态 DHCP**：开启 L3 隧道时可顺带将设备 IP/MAC 写入静态租约，防止租约变动导致规则失效。
 - **实时隧道遥测**：LuCI 页面实时展示 WireGuard 握手状态、收发流量统计、中转/出口节点状态、纯直连健康校验与设备在线状态。
 

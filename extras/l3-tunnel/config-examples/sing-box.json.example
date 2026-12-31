@@ -1,51 +1,104 @@
 {
   "log": {
-    "level": "warn"
+    "level": "warn",
+    "timestamp": true
   },
   "dns": {
     "servers": [
       {
-        "tag": "dns_remote",
-        "address": "https://1.1.1.1/dns-query",
-        "detour": "relay_out"
+        "tag": "dns-us",
+        "type": "https",
+        "server": "1.1.1.1",
+        "server_port": 443,
+        "path": "/dns-query",
+        "detour": "wg-direct"
       },
       {
-        "tag": "dns_local",
-        "address": "223.5.5.5",
-        "detour": "direct"
+        "tag": "dns-cn",
+        "type": "https",
+        "server": "223.5.5.5",
+        "server_port": 443,
+        "path": "/dns-query"
       }
     ],
     "rules": [
       {
-        "rule_set": ["geosite-cn"],
-        "server": "dns_local"
+        "domain_suffix": [
+          "in-addr.arpa",
+          "ip6.arpa",
+          "local",
+          "home.arpa",
+          "use-application-dns.net",
+          "_dns.resolver.arpa"
+        ],
+        "action": "predefined",
+        "rcode": "NXDOMAIN"
+      },
+      {
+        "domain_suffix": [
+          "anthropic.com",
+          "anthropic.auth0.com",
+          "auth0.com",
+          "browser-intake-datadoghq.com",
+          "challenges.cloudflare.com",
+          "claude.ai",
+          "claude.com",
+          "claudeusercontent.com",
+          "cloudflare-ech.com",
+          "cloudflareinsights.com",
+          "datadoghq.com",
+          "featuregates.org",
+          "growthbook.dev",
+          "growthbook.io",
+          "intercom.io",
+          "launchdarkly.com",
+          "persona.co",
+          "segment.io",
+          "sentry.io",
+          "statsig.com",
+          "statsigapi.net",
+          "stripe.com",
+          "turnstile.cloudflare.com",
+          "withpersona.com"
+        ],
+        "server": "dns-us"
+      },
+      {
+        "rule_set": "geosite-cn",
+        "server": "dns-cn"
       }
     ],
-    "final": "dns_remote"
+    "final": "dns-us",
+    "strategy": "ipv4_only"
   },
   "inbounds": [
+    {
+      "type": "direct",
+      "tag": "wg-udp-in",
+      "listen": "127.0.0.1",
+      "listen_port": 51820,
+      "network": "udp",
+      "override_address": "127.0.0.1",
+      "override_port": 51820
+    },
     {
       "type": "direct",
       "tag": "dns-in",
       "listen": "::",
       "listen_port": 10553
-    },
-    {
-      "type": "direct",
-      "tag": "wg-relay-in",
-      "listen": "127.0.0.1",
-      "listen_port": 51820,
-      "network": "udp",
-      "override_address": "198.51.100.20",
-      "override_port": 51820
     }
   ],
   "outbounds": [
     {
       "type": "socks",
-      "tag": "relay_out",
+      "tag": "relay-exit",
       "server": "203.0.113.10",
       "server_port": 1080
+    },
+    {
+      "type": "direct",
+      "tag": "wg-direct",
+      "bind_interface": "wg_us0"
     },
     {
       "type": "direct",
@@ -53,15 +106,25 @@
     }
   ],
   "route": {
+    "default_domain_resolver": "dns-cn",
     "rules": [
       {
-        "inbound": ["dns-in"],
+        "inbound": "dns-in",
         "action": "hijack-dns"
       },
       {
-        "inbound": ["wg-relay-in"],
-        "outbound": "relay_out"
+        "inbound": "wg-udp-in",
+        "outbound": "relay-exit"
       }
-    ]
+    ],
+    "rule_set": [
+      {
+        "tag": "geosite-cn",
+        "type": "local",
+        "format": "binary",
+        "path": "/etc/l3-tunnel/geosite-cn.srs"
+      }
+    ],
+    "final": "wg-direct"
   }
 }
